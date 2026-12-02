@@ -123,6 +123,16 @@ export default defineConfig(() => {
               },
             },
             {
+              // Teks Al-Qur'an & terjemahan per halaman: simpan agar bisa dibaca luring
+              urlPattern: /^https:\/\/api\.alquran\.cloud\/v1\/page\/.*/i,
+              handler: 'CacheFirst',
+              options: {
+                cacheName: 'quran-pages',
+                expiration: { maxEntries: 1300, maxAgeSeconds: 60 * 60 * 24 * 365 },
+                cacheableResponse: { statuses: [0, 200] },
+              },
+            },
+            {
               // Poster fawaid & gambar berita di Supabase Storage
               urlPattern: /^https:\/\/[a-z0-9]+\.supabase\.co\/storage\/v1\/object\/public\/konten\/.*/i,
               handler: 'CacheFirst',

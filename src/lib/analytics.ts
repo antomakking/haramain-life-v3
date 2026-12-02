@@ -123,7 +123,8 @@ export type EventName =
   | 'sign_in'
   | 'journal_add'
   | 'belajar_step_done'
-  | 'play_video';
+  | 'play_video'
+  | 'quran_mark';
 
 export function trackEvent(name: EventName, props: Record<string, string | number | boolean> = {}) {
   if (!analyticsEnabled()) return;

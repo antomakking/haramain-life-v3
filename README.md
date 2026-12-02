@@ -53,7 +53,7 @@ docs/SUPABASE.md           Panduan penyiapan Supabase
 | `/jadwal-shalat` | Jadwal shalat & pengingat adzan |
 | `/imam` | Imam & muadzin + profil ulama |
 | `/estimasi` | Estimasi manasik umroh |
-| `/peta` | Peta gerbang & layanan |
+| `/peta` | Peta Haramain (gerbang & layanan) |
 | `/tren` | Tren keramaian mingguan |
 | `/cuaca` | Prakiraan cuaca (Open-Meteo) + saran ibadah |
 | `/audio-adzan` | Audio adzan Haramain, talbiyah, tilawah |
@@ -63,6 +63,7 @@ docs/SUPABASE.md           Panduan penyiapan Supabase
 | `/berita`, `/berita/:id` | Berita dari admin + berita otomatis hanya dari SPA (kantor berita resmi Saudi) & media dalam negeri Saudi (EN/AR, lewat `/api/news`) |
 | `/fawaid` | Poster ringkasan kajian (unggahan admin), penampil layar penuh, bagikan & unduh |
 | `/video-kajian` | Video pilihan admin + video terbaru kanal YouTube resmi (lewat `/api/videos`) |
+| `/quran`, `/quran/hal/:page`, `/quran/tadarus` | Al-Qur'an Mushaf Madinah (604 hal.), penanda batas bacaan, terjemah Kemenag, rekap tadarus harian/pekanan/bulanan/tahunan + rata-rata |
 | `/kajian` | Jadwal kajian Masjidil Haram & Masjid Nabawi (filter kota & hari, perkiraan jam, lokasi pintu) |
 | `/jurnal`, `/riwayat` | Wajib login (aktif di tahap 2) |
 | `/store` | Store buku digital & oleh-oleh |
@@ -71,6 +72,13 @@ docs/SUPABASE.md           Panduan penyiapan Supabase
 | `/admin` | Dasbor admin (statistik & log) |
 
 ## Riwayat perubahan
+
+### Al-Qur'an & Rekap Tadarus
+
+- Pembaca Mushaf Madinah per halaman (teks Utsmani Hafs dari api.alquran.cloud, metadata halaman/juz/surah di `src/data/quranMeta.ts` dari paket quran-meta), terjemah Kemenag, geser kanan/kiri seperti mushaf, halaman tersimpan untuk luring.
+- Ketuk ayat → tandai batas bacaan; bacaan sejak penanda sebelumnya otomatis tercatat (halaman pecahan & jumlah ayat), termasuk khatam lalu mulai lagi.
+- `/quran/tadarus`: grafik & tabel harian/pekanan/bulanan/tahunan, rata-rata per hari/pekan/bulan/tahun, hari beruntun, setara khatam, catatan manual.
+- Data di perangkat; bila masuk, disinkronkan ke tabel `quran_logs` & `quran_marks` (SQL `0006`).
 
 ### Berita, Fawaid & Video Kajian
 

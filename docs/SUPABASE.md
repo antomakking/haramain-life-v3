@@ -75,6 +75,10 @@ Jalankan `supabase/migrations/0005_konten_berita_fawaid_video.sql`. File ini mem
 
 Berita media dan daftar video kanal YouTube diambil otomatis oleh fungsi server Vercel (`api/news.ts`, `api/videos.ts`), tidak memerlukan kunci API.
 
+## 9. Al-Qur'an: penanda & rekap tadarus
+
+Jalankan `supabase/migrations/0006_quran_tadarus.sql`. File ini membuat tabel `quran_logs` (catatan tadarus) dan `quran_marks` (batas bacaan terakhir), masing-masing hanya bisa dibaca dan diubah pemiliknya. Tanpa SQL ini fitur tetap jalan, tetapi data hanya tersimpan di perangkat.
+
 ## Keamanan kunci
 
 - **Publishable key** (`sb_publishable_…`) boleh ada di aplikasi.
