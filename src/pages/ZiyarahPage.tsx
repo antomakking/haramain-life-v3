@@ -1,6 +1,6 @@
 import { useMemo, useState, type ReactNode } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
-import { AlertTriangle, BookMarked, ChevronLeft, History, Info, Lightbulb, MapPin, Navigation, ShieldCheck, Sparkles } from 'lucide-react';
+import { AlertTriangle, BookMarked, ScrollText, ChevronLeft, History, Info, Lightbulb, MapPin, Navigation, ShieldCheck, Sparkles } from 'lucide-react';
 import { pick, useI18n } from '../i18n';
 import { useAppState } from '../state/AppState';
 import { ZIYARAH, ZIYARAH_GENERAL, type Dalil, type Ziyarah } from '../data/ziyarah';
@@ -146,6 +146,19 @@ export default function ZiyarahPage() {
             setSelected(null);
           }}
         />
+        <Link
+          to={`/ziyarah/sejarah/${city}`}
+          className="flex min-h-12 items-center gap-3 rounded-2xl border border-gold/40 bg-ink-2 px-3.5 text-white"
+        >
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gold text-ink">
+            <ScrollText aria-hidden size={19} />
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block text-sm font-extrabold">{t(city === 'makkah' ? 'city_history_btn_makkah' : 'city_history_btn_madinah')}</span>
+            <span className="block text-[11px] text-sub">{t('city_history_btn_sub')}</span>
+          </span>
+          <ChevronLeft aria-hidden size={18} className="rotate-180 text-gold" />
+        </Link>
       </PageHeader>
       <Page>
         <div className="overflow-hidden rounded-[20px] border border-line">

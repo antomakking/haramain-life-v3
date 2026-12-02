@@ -65,6 +65,7 @@ docs/SUPABASE.md           Panduan penyiapan Supabase
 | `/video-kajian` | Video pilihan admin + video terbaru kanal YouTube resmi (lewat `/api/videos`) |
 | `/quran`, `/quran/hal/:page`, `/quran/tadarus` | Al-Qur'an Mushaf Madinah (604 hal.), penanda batas bacaan, terjemah Kemenag, rekap tadarus harian/pekanan/bulanan/tahunan + rata-rata |
 | `/ziyarah`, `/ziyarah/:id` | Tempat ziyarah Makkah & Madinah: sejarah, keutamaan berdalil shahih, faidah, adab, peta & Google Maps |
+| `/ziyarah/sejarah/:city`, `/ziyarah/sejarah/:city/:bab` | Sejarah Kota Makkah (7 bagian) & Madinah (6 bagian) dari Al-Qur'an, hadits shahih & kitab sirah |
 | `/kajian` | Jadwal kajian Masjidil Haram & Masjid Nabawi (filter kota & hari, perkiraan jam, lokasi pintu) |
 | `/jurnal`, `/riwayat` | Wajib login (aktif di tahap 2) |
 | `/store` | Store buku digital & oleh-oleh |
@@ -73,6 +74,11 @@ docs/SUPABASE.md           Panduan penyiapan Supabase
 | `/admin` | Dasbor admin (statistik & log) |
 
 ## Riwayat perubahan
+
+### Sejarah Kota Makkah & Madinah
+
+- `src/data/sejarahKota.ts`: Makkah 7 bagian (Ibrahim–Hajar–Ismail hingga masa kini), Madinah 6 bagian (Yatsrib hingga masa kini). Dalil Al-Qur'an & hadits shahih dengan nomor; peristiwa dari kitab sirah ditandai.
+- Tombol "Sejarah Kota …" di halaman Tempat Ziyarah sesuai kota terpilih; halaman daftar bagian + halaman bacaan dengan navigasi sebelumnya/berikutnya.
 
 ### Fitur gratis vs wajib login
 
