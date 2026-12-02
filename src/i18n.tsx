@@ -251,7 +251,7 @@ const dict = {
   // Menu tambahan
   menu_weather: { id: 'Cuaca', en: 'Weather' },
   menu_audio: { id: 'Audio Adzan', en: 'Adhan Audio' },
-  menu_dua: { id: 'Doa & Wirid', en: 'Duas & Dhikr' },
+  menu_dua: { id: 'Dzikir & Doa', en: 'Dhikr & Duas' },
   menu_roaming: { id: 'Paket Roaming', en: 'Roaming Data' },
   menu_kajian: { id: 'Jadwal Kajian', en: 'Lessons' },
 
@@ -536,8 +536,22 @@ const dict = {
   audio_note: { id: 'Audio diputar dari archive.org dan mp3quran.net, membutuhkan koneksi internet.', en: 'Audio streams from archive.org and mp3quran.net and needs an internet connection.' },
 
   // Doa & wirid
-  dua_title: { id: 'Doa & Wirid', en: 'Duas & Dhikr' },
-  dua_sub: { id: 'Dzikir ba\'da shalat, istighfar & doa masjid', en: 'Post-prayer dhikr, istighfar & mosque duas' },
+  dua_title: { id: 'Dzikir & Doa', en: 'Dhikr & Duas' },
+  dua_sub: { id: 'Kumpulan dzikir dan doa untuk semua aktivitas dan waktu', en: 'Dhikr and duas for every activity and time' },
+  dz_save: { id: 'Simpan doa', en: 'Save dua' },
+  dz_unsave: { id: 'Hapus dari tersimpan', en: 'Remove from saved' },
+  dz_saved: { id: 'Doa Tersimpan', en: 'Saved Duas' },
+  dz_saved_sub: { id: 'Dzikir & doa yang Anda tandai', en: 'Dhikr & duas you bookmarked' },
+  dz_saved_empty: { id: 'Belum ada doa tersimpan. Ketuk ikon penanda pada doa untuk menyimpannya.', en: 'No saved duas yet. Tap the bookmark icon on a dua to save it.' },
+  dz_search: { id: 'Cari dzikir & doa', en: 'Search dhikr & duas' },
+  dz_search_ph: { id: 'Cari: tidur, hujan, safar…', en: 'Search (Indonesian): tidur, hujan, safar…' },
+  dz_clear: { id: 'Hapus pencarian', en: 'Clear search' },
+  dz_results: { id: '{n} hasil', en: '{n} results' },
+  dz_count: { id: '{n} bacaan', en: '{n} items' },
+  dz_guide: { id: 'Tuntunan', en: 'Guidance' },
+  dz_all_cat: { id: 'Semua kategori', en: 'All categories' },
+  dz_en_note: { id: '', en: 'Translations and notes are currently available in Indonesian; the Arabic text and references are universal.' },
+  dz_source_note: { id: 'Setiap bacaan disertai dalil dari Al-Qur’an atau hadits shahih/hasan (Bukhari, Muslim, dan kitab Sunan dengan penilaian para ulama hadits). Atsar sahabat diberi tanda “atsar”.', en: 'Every item cites the Qur’an or an authentic (sahih/hasan) hadith from Bukhari, Muslim and the Sunan collections as graded by hadith scholars. Companion reports are marked “atsar”.' },
   tab_wirid: { id: 'Wirid', en: 'Wirid' },
   tab_sayyidul: { id: 'Istighfar', en: 'Istighfar' },
   tab_masjid: { id: 'Masjid', en: 'Mosque' },

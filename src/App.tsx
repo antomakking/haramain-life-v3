@@ -60,6 +60,7 @@ export default function App() {
           <Route path="jurnal" element={<Lazy><JournalPage /></Lazy>} />
           <Route path="audio-adzan" element={<Lazy><AudioPage /></Lazy>} />
           <Route path="doa" element={<Lazy><DuaPage /></Lazy>} />
+          <Route path="doa/:cat" element={<Lazy><DuaPage /></Lazy>} />
           <Route path="roaming" element={<Lazy><RoamingPage /></Lazy>} />
           <Route path="kajian" element={<Lazy><KajianPage /></Lazy>} />
           <Route path="belajar/:jenis" element={<Lazy><BelajarPage /></Lazy>} />
