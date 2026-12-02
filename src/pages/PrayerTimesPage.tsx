@@ -3,7 +3,7 @@ import { Bell, CloudSun, Moon, Sun, Sunrise, Sunset } from 'lucide-react';
 import { useI18n } from '../i18n';
 import { useAppState } from '../state/AppState';
 import { useNow } from '../hooks/useNow';
-import { AST_TZ, nextPrayer, prayerTimesFor, type PrayerKey } from '../lib/prayer';
+import { AST_TZ, hijriLabel, nextPrayer, prayerTimesFor, type PrayerKey } from '../lib/prayer';
 import { PageHeader } from '../components/PageHeader';
 import { trackEvent } from '../lib/analytics';
 import { CityToggle, Page } from '../components/ui';
@@ -16,19 +16,6 @@ const icons: Record<PrayerKey, typeof Sun> = {
   maghrib: Sunset,
   isha: Moon,
 };
-
-function hijriLabel(now: Date, lang: string): string {
-  try {
-    return new Intl.DateTimeFormat(`${lang === 'en' ? 'en' : 'id'}-u-ca-islamic-umalqura`, {
-      day: 'numeric',
-      month: 'long',
-      year: 'numeric',
-      timeZone: AST_TZ,
-    }).format(now);
-  } catch {
-    return '';
-  }
-}
 
 export default function PrayerTimesPage() {
   const { t, lang } = useI18n();

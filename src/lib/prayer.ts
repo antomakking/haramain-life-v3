@@ -43,6 +43,34 @@ export function astDateParts(now: Date): { y: number; m: number; d: number; week
 }
 
 /** Bulan Hijriah (1-12) menurut kalender Umm Al-Qura. */
+const HIJRI_MONTHS = {
+  id: ['Muharram', 'Safar', 'Rabiul Awal', 'Rabiul Akhir', 'Jumadil Awal', 'Jumadil Akhir', 'Rajab', "Sya'ban", 'Ramadhan', 'Syawal', "Dzulqa'dah", 'Dzulhijjah'],
+  en: ['Muharram', 'Safar', "Rabi' al-Awwal", "Rabi' al-Thani", 'Jumada al-Ula', 'Jumada al-Akhirah', 'Rajab', "Sha'ban", 'Ramadan', 'Shawwal', "Dhu al-Qa'dah", 'Dhu al-Hijjah'],
+};
+
+/** Tanggal Hijriah (kalender Umm al-Qura, waktu Saudi), mis. "22 Jumadil Akhir 1448 H". */
+export function hijriLabel(date: Date, lang: string): string {
+  try {
+    // Ambil angka saja lalu pakai nama bulan sendiri: sebagian peramban (mis. Chrome Android
+    // berbahasa Indonesia) menampilkan nama bulan Masehi dan akhiran "SM" untuk kalender Islam.
+    const parts = new Intl.DateTimeFormat('en-US-u-ca-islamic-umalqura-nu-latn', {
+      day: 'numeric',
+      month: 'numeric',
+      year: 'numeric',
+      timeZone: AST_TZ,
+    }).formatToParts(date);
+    const num = (type: string) => parseInt(parts.find((p) => p.type === type)?.value ?? '', 10);
+    const d = num('day');
+    const m = num('month');
+    const y = num('year');
+    if (!d || !m || !y || m < 1 || m > 12) return '';
+    const en = lang === 'en';
+    return `${d} ${(en ? HIJRI_MONTHS.en : HIJRI_MONTHS.id)[m - 1]} ${y} ${en ? 'AH' : 'H'}`;
+  } catch {
+    return '';
+  }
+}
+
 function hijriMonth(date: Date): number {
   try {
     const parts = new Intl.DateTimeFormat('en-US-u-ca-islamic-umalqura', { month: 'numeric', timeZone: AST_TZ }).formatToParts(date);
