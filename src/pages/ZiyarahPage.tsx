@@ -1,6 +1,6 @@
 import { useMemo, useState, type ReactNode } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
-import { AlertTriangle, BookMarked, ScrollText, ChevronLeft, History, Info, Lightbulb, MapPin, Navigation, ShieldCheck, Sparkles } from 'lucide-react';
+import { AlertTriangle, BookMarked, ScrollText, ChevronLeft, GraduationCap, History, Landmark, Info, Lightbulb, MapPin, Navigation, ShieldCheck, Sparkles } from 'lucide-react';
 import { pick, useI18n } from '../i18n';
 import { useAppState } from '../state/AppState';
 import { ZIYARAH, ZIYARAH_GENERAL, type Dalil, type Ziyarah } from '../data/ziyarah';
@@ -159,6 +159,20 @@ export default function ZiyarahPage() {
           </span>
           <ChevronLeft aria-hidden size={18} className="rotate-180 text-gold" />
         </Link>
+        <div className="grid grid-cols-2 gap-2">
+          <Link to={`/ziyarah/pejabat/${city}`} className="flex min-h-12 items-center gap-2.5 rounded-2xl border border-ink-edge bg-ink-2 px-3 text-white">
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white/10 text-gold">
+              <Landmark aria-hidden size={17} />
+            </span>
+            <span className="text-[13px] leading-tight font-extrabold">Pejabat Kota</span>
+          </Link>
+          <Link to={`/ziyarah/kampus/${city}`} className="flex min-h-12 items-center gap-2.5 rounded-2xl border border-ink-edge bg-ink-2 px-3 text-white">
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white/10 text-gold">
+              <GraduationCap aria-hidden size={17} />
+            </span>
+            <span className="text-[13px] leading-tight font-extrabold">Kampus</span>
+          </Link>
+        </div>
       </PageHeader>
       <Page>
         <div className="overflow-hidden rounded-[20px] border border-line">
