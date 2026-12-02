@@ -15,9 +15,24 @@ export const SAUDI_SOURCES = {
 } as const;
 
 const TOPICS = {
-  en: '(Haram OR "Grand Mosque" OR "Prophet\'s Mosque" OR Umrah OR Hajj OR Makkah OR Madinah OR "Two Holy Mosques")',
-  ar: '("المسجد الحرام" OR "المسجد النبوي" OR العمرة OR الحج OR الحرمين OR "مكة المكرمة" OR "المدينة المنورة")',
+  en: '("Grand Mosque" OR "Prophet\'s Mosque" OR "Two Holy Mosques" OR Umrah OR Hajj OR pilgrims OR worshippers OR Kaaba OR Haramain OR "Masjid al-Haram" OR "Masjid an-Nabawi")',
+  ar: '("المسجد الحرام" OR "المسجد النبوي" OR العمرة OR الحج OR المعتمرين OR الحجاج OR "ضيوف الرحمن" OR الكعبة OR "شؤون الحرمين")',
 } as const;
+
+/**
+ * Saringan judul: berita harus menyebut Haramain / ibadah / kajian secara langsung.
+ * Gelar "Custodian of the Two Holy Mosques" / "خادم الحرمين الشريفين" dibuang dulu
+ * agar ucapan selamat & berita diplomatik Raja tidak ikut lolos.
+ */
+const RELEVANT = {
+  en: /grand mosque|masjid al-?haram|\bharam\b|prophet'?s mosque|nabawi|two holy mosques|haramain|umrah|\bhajj|pilgrim|worshipper|kaaba|ka'bah|zamzam|mataf|rawdah|raudhah|friday sermon|imam of|quran|qur'an|nusuk|\bmina\b|arafat|muzdalifah|jamarat|quba mosque|religious affairs|islamic lesson|scientific lessons/i,
+  ar: /المسجد الحرام|الحرم المكي|المسجد النبوي|الحرم النبوي|الحرمين|العمرة|معتمر|المعتمرين|الحج(?!ز)|الحجاج|حجاج|ضيوف الرحمن|الكعبة|زمزم|المطاف|الروضة|خطبة|خطيب|إمام|الدروس|الدرس|القرآن|نسك|منى|عرفات|مزدلفة|الجمرات|قباء|الشؤون الدينية/,
+} as const;
+const STRIP = /custodian of the two holy mosques|خادم الحرمين الشريفين/gi;
+
+export function isRelevant(title: string, lang: 'en' | 'ar'): boolean {
+  return RELEVANT[lang].test(title.replace(STRIP, ' '));
+}
 
 const LOCALE = {
   en: { hl: 'en-US', gl: 'US', ceid: 'US:en' },
@@ -36,6 +51,7 @@ export default async function handler(req: Request): Promise<Response> {
     const res = await fetch(feedUrl, { headers: { 'user-agent': 'Mozilla/5.0 (compatible; HaramainLife/3.0)' } });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const items = parseRss(await res.text())
+      .filter((i) => isRelevant(i.title, lang))
       .map((i) => ({ ...i, official: /saudi press agency|spa\b|واس|وكالة الأنباء السعودية/i.test(i.source) }))
       .sort((a, b) => b.published.localeCompare(a.published))
       .slice(0, 40);
