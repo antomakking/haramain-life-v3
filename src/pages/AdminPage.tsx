@@ -9,6 +9,7 @@ import { useAuth } from '../state/Auth';
 import { AST_TZ } from '../lib/prayer';
 import { downloadCsv, fetchDashboard, fetchEvents, fetchPageViews, fetchUsers, sendPasswordReset, LOG_PAGE, type AdminUser, type Dashboard, type EventRow, type KeyCount, type PageViewRow } from '../lib/admin';
 import { whatsappUrl } from '../lib/phone';
+import ContentAdmin from './admin/ContentAdmin';
 import { PageHeader } from '../components/PageHeader';
 import { Card, Chips, DarkSegmented, Page, SectionTitle } from '../components/ui';
 
@@ -35,6 +36,9 @@ const PAGE_NAMES: Record<string, string> = {
   '/kajian': 'Jadwal Kajian',
   '/belajar/haji': 'Belajar Haji',
   '/belajar/umrah': 'Belajar Umrah',
+  '/berita': 'Berita',
+  '/fawaid': 'Fawaid',
+  '/video-kajian': 'Video Kajian',
   '/tentang': 'Tentang',
   '/privasi': 'Kebijakan Privasi',
   '/admin': 'Admin',
@@ -52,6 +56,7 @@ const EVENT_NAMES: Record<string, string> = {
   sign_in: 'Masuk akun',
   journal_add: 'Tambah jurnal',
   belajar_step_done: 'Tandai langkah manasik',
+  play_video: 'Putar video kajian',
 };
 
 const LABELS: Record<string, string> = {
@@ -609,13 +614,13 @@ function Users() {
 
 export default function AdminPage() {
   const { user, isAdmin, loading } = useAuth();
-  const [tab, setTab] = useState<'overview' | 'users' | 'logs'>('overview');
+  const [tab, setTab] = useState<'overview' | 'users' | 'logs' | 'content'>('overview');
 
   return (
     <>
       <PageHeader title="Dasbor Admin" subtitle="Statistik & log pengunjung Haramain Life">
         {isAdmin && (
-          <DarkSegmented<'overview' | 'users' | 'logs'>
+          <DarkSegmented<'overview' | 'users' | 'logs' | 'content'>
             label="Bagian dasbor"
             value={tab}
             onChange={setTab}
@@ -623,6 +628,7 @@ export default function AdminPage() {
               { value: 'overview', label: 'Ringkasan' },
               { value: 'users', label: 'Pengguna' },
               { value: 'logs', label: 'Log' },
+              { value: 'content', label: 'Konten' },
             ]}
           />
         )}
@@ -647,6 +653,8 @@ export default function AdminPage() {
           <Overview />
         ) : tab === 'users' ? (
           <Users />
+        ) : tab === 'content' ? (
+          <ContentAdmin />
         ) : (
           <Logs />
         )}

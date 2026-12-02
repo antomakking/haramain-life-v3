@@ -60,6 +60,9 @@ docs/SUPABASE.md           Panduan penyiapan Supabase
 | `/doa` | Doa & wirid + tasbih digital |
 | `/roaming` | Info paket roaming & eSIM (pulsa.haramainlife.com) |
 | `/belajar/haji`, `/belajar/umrah` | Panduan manasik langkah demi langkah, rukun & wajib, larangan ihram, progres belajar |
+| `/berita`, `/berita/:id` | Berita dari admin + berita media otomatis (Google News, lewat `/api/news`) |
+| `/fawaid` | Poster ringkasan kajian (unggahan admin), penampil layar penuh, bagikan & unduh |
+| `/video-kajian` | Video pilihan admin + video terbaru kanal YouTube resmi (lewat `/api/videos`) |
 | `/kajian` | Jadwal kajian Masjidil Haram & Masjid Nabawi (filter kota & hari, perkiraan jam, lokasi pintu) |
 | `/jurnal`, `/riwayat` | Wajib login (aktif di tahap 2) |
 | `/store` | Store buku digital & oleh-oleh |
@@ -68,6 +71,12 @@ docs/SUPABASE.md           Panduan penyiapan Supabase
 | `/admin` | Dasbor admin (statistik & log) |
 
 ## Riwayat perubahan
+
+### Berita, Fawaid & Video Kajian
+
+- Menu baru **Video Kajian**, **Fawaid**, **Berita** (grid beranda kini 16 menu).
+- Fungsi server Vercel Edge: `api/videos.ts` (feed RSS kanal YouTube resmi di `src/data/videoChannels.ts`, daftar putih) dan `api/news.ts` (Google News RSS). Cache CDN 30 menit.
+- Tabel `content_items` + bucket Storage `konten` (SQL `0005`), dikelola di dasbor admin tab **Konten**.
 
 ### Belajar Haji & Umrah
 

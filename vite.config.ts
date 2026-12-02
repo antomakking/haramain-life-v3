@@ -107,7 +107,28 @@ export default defineConfig(() => {
               handler: 'StaleWhileRevalidate',
               options: {
                 cacheName: 'youtube-thumbnails',
-                expiration: { maxEntries: 10, maxAgeSeconds: 60 * 60 * 24 },
+                expiration: { maxEntries: 120, maxAgeSeconds: 60 * 60 * 24 * 7 },
+                cacheableResponse: { statuses: [0, 200] },
+              },
+            },
+            {
+              // Berita & video kajian: utamakan jaringan, simpan salinan untuk dibuka luring
+              urlPattern: ({ url }) => url.origin === self.location.origin && /^\/api\/(news|videos)/.test(url.pathname),
+              handler: 'NetworkFirst',
+              options: {
+                cacheName: 'konten-api-cache',
+                networkTimeoutSeconds: 8,
+                expiration: { maxEntries: 20, maxAgeSeconds: 60 * 60 * 24 * 3 },
+                cacheableResponse: { statuses: [200] },
+              },
+            },
+            {
+              // Poster fawaid & gambar berita di Supabase Storage
+              urlPattern: /^https:\/\/[a-z0-9]+\.supabase\.co\/storage\/v1\/object\/public\/konten\/.*/i,
+              handler: 'CacheFirst',
+              options: {
+                cacheName: 'konten-gambar',
+                expiration: { maxEntries: 120, maxAgeSeconds: 60 * 60 * 24 * 30 },
                 cacheableResponse: { statuses: [0, 200] },
               },
             },
