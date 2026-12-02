@@ -18,6 +18,7 @@ import {
   Wifi,
   Landmark,
   Map,
+  MapPinned,
   Mic2,
   Users,
   type LucideIcon,
@@ -237,6 +238,22 @@ export default function HomePage() {
           </Link>
         ))}
       </section>
+
+      {/* Tempat Ziyarah */}
+      <div className="px-5 pt-3">
+        <Link to="/ziyarah" className="flex items-center gap-3.5 rounded-[22px] border border-line bg-white p-4">
+          <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-[18px] bg-mint text-pine">
+            <MapPinned aria-hidden size={28} />
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block text-[15px] font-extrabold">{t('ziy_title')}</span>
+            <span className="block text-xs leading-snug text-muted">{t('ziy_home_desc')}</span>
+          </span>
+          <span aria-hidden className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-sand text-pine">
+            <ArrowRight size={18} />
+          </span>
+        </Link>
+      </div>
 
       {/* Sorotan */}
       <section className="pt-7 pl-5">
