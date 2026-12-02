@@ -405,6 +405,21 @@ const dict = {
     en: 'Compiled from the Quran and hadiths graded authentic/sound by hadith scholars (Bukhari, Muslim, the Sunan) and works of sirah. Weak hadiths are not used to establish virtues. For fiqh questions, consult your scholars or guides.',
   },
 
+  city_history_label: { id: 'Sejarah Kota', en: 'City History' },
+  city_history_btn_makkah: { id: 'Sejarah Kota Makkah', en: 'History of Makkah' },
+  city_history_btn_madinah: { id: 'Sejarah Kota Madinah', en: 'History of Madinah' },
+  city_history_btn_sub: { id: 'Dari masa Nabi Ibrahim hingga kini, berdasarkan dalil shahih', en: 'From Ibrahim to today, from authentic sources' },
+  city_history_part: { id: 'BAGIAN {n} DARI {total}', en: 'PART {n} OF {total}' },
+  city_history_prev: { id: 'Sebelumnya', en: 'Previous' },
+  city_history_next: { id: 'Berikutnya', en: 'Next' },
+  city_history_toc: { id: 'Daftar bagian', en: 'Contents' },
+  city_history_sources: { id: 'Rujukan', en: 'Sources' },
+  city_history_note: {
+    id: 'Peristiwa yang hanya dikenal dari kitab sirah/sejarah ditandai “(sirah)” atau “(sejarawan)”; tahun Masehi bersifat perkiraan.',
+    en: 'Events known only from sirah/history works are marked “(sirah)” or “(sejarawan)”; Gregorian years are approximate.',
+  },
+  city_history_lang_note: { id: '', en: 'This history is currently available in Indonesian.' },
+
   // Rekap tadarus
   tadarus_title: { id: 'Rekap Tadarus', en: 'Recitation Recap' },
   tadarus_sub: { id: 'Harian, pekanan, bulanan & tahunan', en: 'Daily, weekly, monthly & yearly' },
