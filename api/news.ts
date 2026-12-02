@@ -1,10 +1,10 @@
 /**
- * GET /api/news?lang=en|ar
+ * GET /api/news?lang=en|ar&to=id|en
  * Berita seputar Masjidil Haram, Masjid Nabawi, umrah & haji — HANYA dari
  * kantor berita resmi Arab Saudi (SPA) dan media dalam negeri Saudi.
  * Diambil lewat Google News RSS yang dibatasi ke domain-domain berikut.
  */
-import { parseRss } from './_feeds';
+import { parseRss, translateMany } from './_feeds';
 
 export const config = { runtime: 'edge' };
 
@@ -25,7 +25,10 @@ const LOCALE = {
 } as const;
 
 export default async function handler(req: Request): Promise<Response> {
-  const lang = new URL(req.url).searchParams.get('lang') === 'ar' ? 'ar' : 'en';
+  const params = new URL(req.url).searchParams;
+  const lang = params.get('lang') === 'ar' ? 'ar' : 'en';
+  // Bahasa terjemahan: Indonesia (bawaan) atau Inggris; tidak menerjemahkan ke bahasa yang sama
+  const to = params.get('to') === 'en' ? 'en' : 'id';
   const sites = SAUDI_SOURCES[lang].map((d) => `site:${d}`).join(' OR ');
   const q = `${TOPICS[lang]} (${sites}) when:14d`;
   const feedUrl = `https://news.google.com/rss/search?${new URLSearchParams({ q, ...LOCALE[lang] })}`;
@@ -36,7 +39,9 @@ export default async function handler(req: Request): Promise<Response> {
       .map((i) => ({ ...i, official: /saudi press agency|spa\b|واس|وكالة الأنباء السعودية/i.test(i.source) }))
       .sort((a, b) => b.published.localeCompare(a.published))
       .slice(0, 40);
-    return new Response(JSON.stringify({ items, lang, generated_at: new Date().toISOString() }), {
+    const translated = to === lang ? items.map(() => null) : await translateMany(items.map((i) => i.title), to);
+    const withTr = items.map((i, k) => ({ ...i, title_tr: translated[k] }));
+    return new Response(JSON.stringify({ items: withTr, lang, to, generated_at: new Date().toISOString() }), {
       headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'public, s-maxage=1800, stale-while-revalidate=86400' },
     });
   } catch (e) {

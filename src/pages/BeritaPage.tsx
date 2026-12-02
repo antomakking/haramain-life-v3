@@ -91,11 +91,11 @@ function BeritaList() {
   }, []);
   const loadAuto = () => {
     setAuto(null);
-    fetchAutoNews(newsLang)
+    fetchAutoNews(newsLang, lang)
       .then(setAuto)
       .catch(() => setAuto('error'));
   };
-  useEffect(loadAuto, [newsLang]);
+  useEffect(loadAuto, [newsLang, lang]);
 
   return (
     <div>
@@ -168,16 +168,24 @@ function BeritaList() {
                       <bdi>{n.source}</bdi>
                       <span className="font-semibold text-muted">· {timeAgo(n.published, lang)}</span>
                     </span>
-                    <span dir="auto" className="mt-0.5 line-clamp-3 block text-[13px] leading-snug font-bold">
+                    <span dir="auto" lang={newsLang} className="mt-0.5 line-clamp-3 block text-[13px] leading-snug font-bold">
                       {n.title}
                     </span>
+                    {n.title_tr && (
+                      <span className="mt-1.5 block border-l-2 border-gold pl-2 text-[12.5px] leading-snug text-muted">
+                        <span className="mb-0.5 block text-[9.5px] font-extrabold tracking-wide text-gold-deep">{t('news_translation')}</span>
+                        {n.title_tr}
+                      </span>
+                    )}
                   </span>
                   <ExternalLink aria-hidden size={15} className="mt-1 shrink-0 text-muted" />
                 </a>
               ))}
             </Card>
           )}
-          <p className="m-0 mt-2 text-[11px] leading-snug text-muted">{t('news_media_note')}</p>
+          <p className="m-0 mt-2 text-[11px] leading-snug text-muted">
+            {t('news_media_note')} {t('news_translation_note')}
+          </p>
         </section>
         <div className="h-2" />
       </Page>

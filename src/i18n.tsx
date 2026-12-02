@@ -289,6 +289,8 @@ const dict = {
   },
   news_lang: { id: 'Bahasa berita', en: 'News language' },
   news_official: { id: 'RESMI', en: 'OFFICIAL' },
+  news_translation: { id: 'TERJEMAHAN OTOMATIS', en: 'AUTO TRANSLATION' },
+  news_translation_note: { id: 'Terjemahan dibuat otomatis oleh mesin dan bisa kurang tepat; rujukan utama tetap teks aslinya.', en: 'Translations are machine-generated and may be imprecise; the original text is authoritative.' },
   news_source: { id: 'Baca di sumber', en: 'Read at source' },
   news_not_found: { id: 'Berita tidak ditemukan.', en: 'News item not found.' },
   news_back: { id: 'Kembali ke berita', en: 'Back to news' },

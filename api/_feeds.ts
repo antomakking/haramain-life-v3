@@ -77,3 +77,29 @@ export function parseRss(xml: string): FeedNews[] {
   }
   return out;
 }
+
+/**
+ * Terjemahkan banyak teks sekaligus lewat layanan Google Translate tanpa kunci (client=gtx).
+ * Mengembalikan array sepanjang input; teks yang gagal diterjemahkan bernilai null.
+ */
+export async function translateMany(texts: string[], to: string): Promise<(string | null)[]> {
+  if (!texts.length) return [];
+  // Penanda unik per baris agar hasil bisa dipecah kembali dengan aman
+  const SEP = '\n⁂\n';
+  const joined = texts.map((t) => t.replace(/\s+/g, ' ').trim()).join(SEP);
+  try {
+    const res = await fetch(`https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=${encodeURIComponent(to)}&dt=t`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/x-www-form-urlencoded;charset=UTF-8', 'user-agent': 'Mozilla/5.0' },
+      body: new URLSearchParams({ q: joined }),
+    });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = (await res.json()) as [Array<[string, string]>?];
+    const out = (data[0] ?? []).map((seg) => seg[0] ?? '').join('');
+    const parts = out.split(/\s*⁂\s*/).map((s) => s.trim());
+    if (parts.length !== texts.length) return texts.map(() => null);
+    return parts.map((p, i) => (p && p !== texts[i] ? p : null));
+  } catch {
+    return texts.map(() => null);
+  }
+}

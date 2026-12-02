@@ -104,6 +104,8 @@ export interface FeedNews {
   published: string;
   source: string;
   official?: boolean;
+  /** Terjemahan judul (otomatis), null bila tidak tersedia. */
+  title_tr?: string | null;
 }
 
 export type NewsLang = 'en' | 'ar';
@@ -115,8 +117,8 @@ export async function fetchChannelVideos(handles: string[]): Promise<FeedVideo[]
   return json.videos ?? [];
 }
 
-export async function fetchAutoNews(lang: NewsLang): Promise<FeedNews[]> {
-  const res = await fetch(`/api/news?lang=${lang}`);
+export async function fetchAutoNews(lang: NewsLang, to: string): Promise<FeedNews[]> {
+  const res = await fetch(`/api/news?lang=${lang}&to=${to === 'en' ? 'en' : 'id'}`);
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
   const json = (await res.json()) as { items?: FeedNews[] };
   return json.items ?? [];
