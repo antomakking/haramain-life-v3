@@ -59,6 +59,7 @@ docs/SUPABASE.md           Panduan penyiapan Supabase
 | `/audio-adzan` | Audio adzan Haramain, talbiyah, tilawah |
 | `/doa` | Doa & wirid + tasbih digital |
 | `/roaming` | Info paket roaming & eSIM (pulsa.haramainlife.com) |
+| `/kajian` | Jadwal kajian Masjidil Haram & Masjid Nabawi (filter kota & hari, perkiraan jam, lokasi pintu) |
 | `/jurnal`, `/riwayat` | Wajib login (aktif di tahap 2) |
 | `/store` | Store buku digital & oleh-oleh |
 | `/masuk` | Masuk / daftar |
@@ -66,6 +67,11 @@ docs/SUPABASE.md           Panduan penyiapan Supabase
 | `/admin` | Dasbor admin (statistik & log) |
 
 ## Riwayat perubahan
+
+### Fitur Kajian
+
+- Menu baru **Jadwal Kajian** (`/kajian`): 8 kajian di Masjid Nabawi dan 8 di Masjidil Haram, data di `src/data/kajian.ts`.
+- Filter kota dan hari (bawaan: hari ini menurut waktu Saudi), label Hari ini / Periodik / Musiman / Bahasa Indonesia, perkiraan jam dari waktu shalat, lokasi pintu, panduan praktis, dan penafian kalender akademik.
 
 ### Tahap 3b — data pengguna
 
