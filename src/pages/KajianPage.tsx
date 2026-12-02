@@ -7,6 +7,7 @@ import { useNow } from '../hooks/useNow';
 import { astDateParts, prayerTimesFor, type City, type PrayerKey } from '../lib/prayer';
 import { KAJIAN, KAJIAN_OFFICIAL_URL, KAJIAN_TIPS, type Kajian } from '../data/kajian';
 import { PageHeader } from '../components/PageHeader';
+import { SectionTabs } from '../components/SectionTabs';
 import { Card, Chips, CityToggle, Page, SectionTitle } from '../components/ui';
 
 const DAY_KEYS: TKey[] = ['day_sun', 'day_mon', 'day_tue', 'day_wed', 'day_thu', 'day_fri', 'day_sat'];
@@ -87,6 +88,13 @@ export default function KajianPage() {
   return (
     <div>
       <PageHeader title={t('kajian_title')} subtitle={t('kajian_sub')}>
+        <SectionTabs
+          label={t('menu_kajian_all')}
+          tabs={[
+            { to: '/kajian', label: t('tab_kajian_schedule') },
+            { to: '/video-kajian', label: t('tab_kajian_video') },
+          ]}
+        />
         <CityToggle value={city} onChange={setCity} />
       </PageHeader>
       <Page>

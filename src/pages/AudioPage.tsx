@@ -4,6 +4,7 @@ import { pick, useI18n } from '../i18n';
 import { TRACKS, type Track } from '../data/audio';
 import { trackEvent } from '../lib/analytics';
 import { PageHeader } from '../components/PageHeader';
+import { SectionTabs } from '../components/SectionTabs';
 import { Card, Page, SectionTitle } from '../components/ui';
 
 const kindIcon: Record<Track['kind'], typeof Mic2> = { adhan: Mic2, talbiyah: Users, quran: BookOpen };
@@ -82,7 +83,15 @@ export default function AudioPage() {
 
   return (
     <>
-      <PageHeader title={t('audio_title')} subtitle={t('audio_sub')} />
+      <PageHeader title={t('audio_title')} subtitle={t('audio_sub')}>
+        <SectionTabs
+          label={t('menu_imam')}
+          tabs={[
+            { to: '/imam', label: t('tab_imam_profile') },
+            { to: '/audio-adzan', label: t('tab_imam_audio') },
+          ]}
+        />
+      </PageHeader>
       <Page>
         <section className="flex flex-col gap-4 rounded-[22px] bg-ink p-5 text-white" aria-label={t('now_playing')}>
           <div className="flex items-center gap-3.5">

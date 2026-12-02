@@ -7,6 +7,7 @@ import { astDateParts, nextPrayer, prayerTimesFor, type City } from '../lib/pray
 import { DAY_KEYS, IMAM_PERIOD, IMAMS, MUADZINS } from '../data/portal';
 import { findScholar, type ScholarProfile } from '../data/scholars';
 import { PageHeader } from '../components/PageHeader';
+import { SectionTabs } from '../components/SectionTabs';
 import { Card, CityToggle, Page, SectionTitle } from '../components/ui';
 
 function ProfileSheet({ name, onClose }: { name: string; onClose: () => void }) {
@@ -127,6 +128,13 @@ export default function ImamPage() {
   return (
     <>
       <PageHeader title={t('imam_title')} subtitle={t('imam_sub')}>
+        <SectionTabs
+          label={t('menu_imam')}
+          tabs={[
+            { to: '/imam', label: t('tab_imam_profile') },
+            { to: '/audio-adzan', label: t('tab_imam_audio') },
+          ]}
+        />
         <CityToggle />
       </PageHeader>
       <Page>
