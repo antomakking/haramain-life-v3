@@ -21,6 +21,7 @@ const WeatherPage = lazy(() => import('./pages/WeatherPage'));
 const AudioPage = lazy(() => import('./pages/AudioPage'));
 const DuaPage = lazy(() => import('./pages/DuaPage'));
 const RoamingPage = lazy(() => import('./pages/RoamingPage'));
+const AdminPage = lazy(() => import('./pages/AdminPage'));
 const NotFoundPage = lazy(() => import('./pages/NotFoundPage'));
 
 export default function App() {
@@ -45,6 +46,7 @@ export default function App() {
         <Route path="audio-adzan" element={<Lazy><AudioPage /></Lazy>} />
         <Route path="doa" element={<Lazy><DuaPage /></Lazy>} />
         <Route path="roaming" element={<Lazy><RoamingPage /></Lazy>} />
+        <Route path="admin" element={<Lazy><AdminPage /></Lazy>} />
         <Route path="tentang" element={<Lazy><InfoPage kind="about" /></Lazy>} />
         <Route path="privasi" element={<Lazy><InfoPage kind="privacy" /></Lazy>} />
         <Route path="*" element={<Lazy><NotFoundPage /></Lazy>} />

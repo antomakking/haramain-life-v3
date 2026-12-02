@@ -63,8 +63,15 @@ docs/SUPABASE.md           Panduan penyiapan Supabase
 | `/store` | Store buku digital & oleh-oleh |
 | `/masuk` | Masuk / daftar |
 | `/profil`, `/tentang`, `/privasi` | Profil & pengaturan |
+| `/admin` | Dasbor admin (statistik & log) |
 
 ## Riwayat perubahan
+
+### Tahap 3 — dasbor admin
+
+- Halaman `/admin` (khusus admin): ringkasan pengunjung, halaman dibuka, pengunjung baru, akun, pemakaian sebagai aplikasi; grafik harian & per jam; halaman terpopuler; aksi pengunjung; perangkat, OS, peramban, bahasa, kota, sumber kunjungan.
+- Log kunjungan & aksi dengan "muat lebih banyak" dan unduh CSV.
+- SQL: `supabase/migrations/0002_tahap3_dasbor_admin.sql`.
 
 ### Tahap 2 — database Supabase
 

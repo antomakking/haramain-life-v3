@@ -55,7 +55,11 @@ insert into public.admins (user_id)
 select id from auth.users where email = 'EMAIL_ANDA@contoh.com';
 ```
 
-Admin dapat membaca log kunjungan (halaman admin dibuat di tahap 3).
+Admin dapat membaca log kunjungan di halaman **/admin** (tautan "Dasbor admin" muncul di Profil).
+
+## 6. Dasbor admin (tahap 3)
+
+Jalankan juga `supabase/migrations/0002_tahap3_dasbor_admin.sql` di SQL Editor. File ini membuat fungsi `admin_dashboard` yang merangkum statistik (hanya bisa dipanggil admin).
 
 ## Keamanan kunci
 

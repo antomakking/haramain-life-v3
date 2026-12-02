@@ -361,6 +361,7 @@ const dict = {
   checkout_soon: { id: 'Pembayaran Store akan aktif pada tahap berikutnya.', en: 'Store payments will be enabled in a later stage.' },
 
   tab_orders: { id: 'Pesanan', en: 'Orders' },
+  admin_dashboard: { id: 'Dasbor admin', en: 'Admin dashboard' },
   journal_add: { id: 'Catat ibadah', en: 'Log worship' },
   journal_kind: { id: 'Jenis', en: 'Type' },
   jk_tawaf: { id: 'Thawaf', en: 'Tawaf' },
