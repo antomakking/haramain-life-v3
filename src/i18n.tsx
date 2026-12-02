@@ -593,6 +593,7 @@ const dict = {
   admin_dashboard: { id: 'Dasbor admin', en: 'Admin dashboard' },
   journal_add: { id: 'Catat ibadah', en: 'Log worship' },
   journal_kind: { id: 'Jenis', en: 'Type' },
+  journal_makkah_only: { id: 'Thawaf dan sa’i hanya dilakukan di Masjidil Haram, Makkah.', en: 'Tawaf and sa’i are only performed at al-Masjid al-Haram, Makkah.' },
   jk_tawaf: { id: 'Thawaf', en: 'Tawaf' },
   jk_sai: { id: "Sa'i", en: "Sa'i" },
   jk_quran: { id: 'Tilawah', en: 'Quran' },
