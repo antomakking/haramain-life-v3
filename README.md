@@ -64,6 +64,7 @@ docs/SUPABASE.md           Panduan penyiapan Supabase
 | `/fawaid` | Poster ringkasan kajian (unggahan admin), penampil layar penuh, bagikan & unduh |
 | `/video-kajian` | Video pilihan admin + video terbaru kanal YouTube resmi (lewat `/api/videos`) |
 | `/quran`, `/quran/hal/:page`, `/quran/tadarus` | Al-Qur'an Mushaf Madinah (604 hal.), penanda batas bacaan, terjemah Kemenag, rekap tadarus harian/pekanan/bulanan/tahunan + rata-rata |
+| `/ziyarah`, `/ziyarah/:id` | Tempat ziyarah Makkah & Madinah: sejarah, keutamaan berdalil shahih, faidah, adab, peta & Google Maps |
 | `/kajian` | Jadwal kajian Masjidil Haram & Masjid Nabawi (filter kota & hari, perkiraan jam, lokasi pintu) |
 | `/jurnal`, `/riwayat` | Wajib login (aktif di tahap 2) |
 | `/store` | Store buku digital & oleh-oleh |
@@ -72,6 +73,11 @@ docs/SUPABASE.md           Panduan penyiapan Supabase
 | `/admin` | Dasbor admin (statistik & log) |
 
 ## Riwayat perubahan
+
+### Tempat Ziyarah
+
+- `src/data/ziyarah.ts`: 11 tempat di Makkah & 9 di Madinah. Keutamaan hanya dari Al-Qur'an & hadits shahih/hasan (dengan rujukan); tempat tanpa dalil keutamaan khusus ditandai "nilai sejarah" beserta catatan dan adab (hal yang tidak ada tuntunannya).
+- Halaman daftar dengan peta Leaflet per kota + halaman detail (sejarah, keutamaan & dalil, faidah, adab, peta, tombol Google Maps). Kartu di beranda.
 
 ### Al-Qur'an & Rekap Tadarus
 

@@ -362,6 +362,29 @@ const dict = {
   quran_marked_logged: { id: 'Tersimpan · +{n} hal. ({a} ayat)', en: 'Saved · +{n} pages ({a} verses)' },
   quran_copy: { id: 'Salin ayat', en: 'Copy verse' },
 
+  // Ziyarah
+  ziy_title: { id: 'Tempat Ziyarah', en: 'Places to Visit' },
+  ziy_sub: { id: 'Sejarah, keutamaan & faidah berdasarkan dalil shahih', en: 'History, virtues & lessons from authentic evidence' },
+  ziy_home_desc: { id: 'Sejarah, keutamaan berdalil & lokasi peta', en: 'History, evidenced virtues & map locations' },
+  ziy_count: { id: '{n} tempat', en: '{n} places' },
+  ziy_history: { id: 'Sejarah', en: 'History' },
+  ziy_virtues: { id: 'Keutamaan & dalil', en: 'Virtues & evidence' },
+  ziy_lessons: { id: 'Faidah & pelajaran', en: 'Lessons' },
+  ziy_adab: { id: 'Adab & catatan', en: 'Etiquette & notes' },
+  ziy_location: { id: 'Lokasi', en: 'Location' },
+  ziy_open_maps: { id: 'Buka di Google Maps', en: 'Open in Google Maps' },
+  ziy_coords_note: { id: 'Titik lokasi adalah perkiraan untuk navigasi.', en: 'Map points are approximate, for navigation.' },
+  ziy_inside_haram: { id: 'Berada di dalam kompleks Masjidil Haram.', en: 'Inside the al-Masjid al-Haram complex.' },
+  ziy_inside_nabawi: { id: 'Berada di dalam kompleks Masjid Nabawi.', en: 'Inside the Prophet’s Mosque complex.' },
+  ziy_back_list: { id: 'Kembali ke daftar ziyarah', en: 'Back to the list' },
+  ziy_badge_virtue: { id: 'ADA DALIL KEUTAMAAN', en: 'EVIDENCED VIRTUE' },
+  ziy_badge_history: { id: 'NILAI SEJARAH', en: 'HISTORICAL' },
+  ziy_general: { id: 'Adab umum berziyarah', en: 'General etiquette' },
+  ziy_source_note: {
+    id: 'Disusun dari Al-Qur’an dan hadits yang dinilai shahih/hasan oleh para ulama hadits (Shahih Bukhari, Shahih Muslim, Sunan), serta kitab sirah. Hadits lemah tidak dijadikan dasar keutamaan. Untuk pertanyaan fikih, rujuklah ulama/pembimbing ibadah Anda.',
+    en: 'Compiled from the Quran and hadiths graded authentic/sound by hadith scholars (Bukhari, Muslim, the Sunan) and works of sirah. Weak hadiths are not used to establish virtues. For fiqh questions, consult your scholars or guides.',
+  },
+
   // Rekap tadarus
   tadarus_title: { id: 'Rekap Tadarus', en: 'Recitation Recap' },
   tadarus_sub: { id: 'Harian, pekanan, bulanan & tahunan', en: 'Daily, weekly, monthly & yearly' },
