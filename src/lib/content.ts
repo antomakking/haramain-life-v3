@@ -118,10 +118,30 @@ export async function fetchChannelVideos(handles: string[]): Promise<FeedVideo[]
 }
 
 export async function fetchAutoNews(lang: NewsLang, to: string): Promise<FeedNews[]> {
-  const res = await fetch(`/api/news?lang=${lang}&to=${to === 'en' ? 'en' : 'id'}`);
-  if (!res.ok) throw new Error(`HTTP ${res.status}`);
-  const json = (await res.json()) as { items?: FeedNews[] };
-  return json.items ?? [];
+  const key = `haramain_news_${lang}_${to === 'en' ? 'en' : 'id'}`;
+  try {
+    const res = await fetch(`/api/news?lang=${lang}&to=${to === 'en' ? 'en' : 'id'}`);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const items = ((await res.json()) as { items?: FeedNews[] }).items ?? [];
+    if (items.length) {
+      try {
+        localStorage.setItem(key, JSON.stringify(items));
+      } catch {
+        /* penyimpanan penuh/tidak tersedia */
+      }
+      return items;
+    }
+    throw new Error('kosong');
+  } catch (e) {
+    // Sumber berita sedang menolak/terputus → tampilkan daftar terakhir yang berhasil
+    try {
+      const saved = JSON.parse(localStorage.getItem(key) ?? '[]') as FeedNews[];
+      if (Array.isArray(saved) && saved.length) return saved;
+    } catch {
+      /* abaikan */
+    }
+    throw e;
+  }
 }
 
 /** "3 jam lalu" / "2 hari lalu" / tanggal. */
