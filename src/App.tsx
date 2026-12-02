@@ -35,6 +35,7 @@ const TadarusPage = lazy(() => import('./pages/TadarusPage'));
 const ZiyarahPage = lazy(() => import('./pages/ZiyarahPage'));
 const SejarahKotaPage = lazy(() => import('./pages/SejarahKotaPage'));
 const KotaInfoPage = lazy(() => import('./pages/KotaInfoPage'));
+const HotelKulinerPage = lazy(() => import('./pages/HotelKulinerPage'));
 const AdminPage = lazy(() => import('./pages/AdminPage'));
 const NotFoundPage = lazy(() => import('./pages/NotFoundPage'));
 
@@ -65,6 +66,7 @@ export default function App() {
           <Route path="jurnal" element={<Lazy><JournalPage /></Lazy>} />
           <Route path="audio-adzan" element={<Lazy><AudioPage /></Lazy>} />
           <Route path="doa" element={<Lazy><DuaPage /></Lazy>} />
+          <Route path="hotel-kuliner" element={<Lazy><HotelKulinerPage /></Lazy>} />
           <Route path="doa/:cat" element={<Lazy><DuaPage /></Lazy>} />
           <Route path="roaming" element={<Lazy><RoamingPage /></Lazy>} />
           <Route path="kajian" element={<Lazy><KajianPage /></Lazy>} />

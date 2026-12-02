@@ -1,6 +1,7 @@
 import { Link } from 'react-router';
 import {
   ArrowRight,
+  Hotel,
   BarChart3,
   Bell,
   BookOpen,
@@ -92,6 +93,7 @@ const menus: { to: string; label: TKey; Icon: LucideIcon; badge?: Badge }[] = [
   { to: '/cuaca', label: 'menu_weather', Icon: CloudSun },
   { to: '/audio-adzan', label: 'menu_audio', Icon: Headphones },
   { to: '/doa', label: 'menu_dua', Icon: HandHeart },
+  { to: '/hotel-kuliner', label: 'menu_hotel', Icon: Hotel, badge: 'new' },
   { to: '/roaming', label: 'menu_roaming', Icon: Wifi },
 ];
 

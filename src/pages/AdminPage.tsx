@@ -37,6 +37,7 @@ const PAGE_NAMES: Record<string, string> = {
   '/audio-adzan': 'Audio Adzan',
   '/doa': 'Dzikir & Doa',
   '/roaming': 'Paket Roaming',
+  '/hotel-kuliner': 'Hotel & Kuliner',
   '/kajian': 'Jadwal Kajian',
   '/belajar/haji': 'Belajar Haji',
   '/belajar/umrah': 'Belajar Umrah',
