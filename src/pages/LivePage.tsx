@@ -1,0 +1,217 @@
+import { useEffect, useState } from 'react';
+import { Link, Navigate, useNavigate, useParams } from 'react-router';
+import { ExternalLink, Mic, Play } from 'lucide-react';
+import { pick, useI18n } from '../i18n';
+import { useAppState } from '../state/AppState';
+import { useNow } from '../hooks/useNow';
+import { isFridayAst, nextPrayer, remaining, formatAst, type City } from '../lib/prayer';
+import { crowdNow } from '../lib/crowd';
+import { FRIDAY_KHATIB, STREAMS, youtubeId } from '../data/portal';
+import { PageHeader } from '../components/PageHeader';
+import { Card, CityToggle, Page } from '../components/ui';
+
+const LANGS = [
+  { id: 'id', label: 'Indonesia', name: 'BAHASA INDONESIA' },
+  { id: 'en', label: 'English', name: 'ENGLISH' },
+  { id: 'ms', label: 'Melayu', name: 'BAHASA MELAYU' },
+  { id: 'ur', label: 'اردو', name: 'URDU' },
+  { id: 'tr', label: 'Türkçe', name: 'TÜRKÇE' },
+  { id: 'fr', label: 'Français', name: 'FRANÇAIS' },
+  { id: 'ar', label: 'العربية', name: 'العربية' },
+];
+
+function YouTubePlayer({ city }: { city: City }) {
+  const { t } = useI18n();
+  const [playing, setPlaying] = useState(false);
+  const stream = STREAMS[city];
+  const id = youtubeId(stream.embedUrl);
+  const channel = stream.externalUrl.match(/@([^/]+)/)?.[1] ?? 'YouTube';
+
+  useEffect(() => setPlaying(false), [city]);
+
+  return (
+    <div className="flex flex-col gap-2">
+      <div className="relative aspect-video overflow-hidden rounded-[22px] bg-[#0B1712]">
+        {playing && id ? (
+          <iframe
+            className="absolute inset-0 h-full w-full border-0"
+            src={`https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0&playsinline=1`}
+            title={t('live_title')}
+            allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+            allowFullScreen
+          />
+        ) : (
+          <button
+            type="button"
+            onClick={() => setPlaying(true)}
+            aria-label={t('play_youtube')}
+            className="group absolute inset-0 flex cursor-pointer items-center justify-center border-0 bg-transparent p-0"
+          >
+            {id && (
+              <img
+                src={`https://i.ytimg.com/vi/${id}/hqdefault.jpg`}
+                alt=""
+                className="absolute inset-0 h-full w-full object-cover opacity-70"
+              />
+            )}
+            <span className="absolute top-3 left-3 rounded-lg bg-live px-[9px] py-[3px] text-[11px] font-extrabold text-white">LIVE</span>
+            <span className="relative flex h-12 w-[68px] items-center justify-center rounded-[14px] bg-[#E53935] transition-transform group-hover:scale-105">
+              <Play aria-hidden size={24} className="fill-white text-white" />
+            </span>
+          </button>
+        )}
+      </div>
+      <div className="flex items-center justify-between gap-2 px-1">
+        <span className="text-xs text-muted">{t('source_youtube', { channel })}</span>
+        <a
+          href={stream.externalUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="flex min-h-8 items-center gap-1 text-xs font-bold text-leaf"
+        >
+          {t('open_youtube')} <ExternalLink aria-hidden size={13} />
+        </a>
+      </div>
+    </div>
+  );
+}
+
+function KhutbahCard({ city }: { city: City }) {
+  const { t, lang } = useI18n();
+  const [trLang, setTrLang] = useState(lang === 'en' ? 'en' : 'id');
+  const [big, setBig] = useState(false);
+  const khatib = FRIDAY_KHATIB[city];
+  const current = LANGS.find((l) => l.id === trLang) ?? LANGS[0];
+  const rtl = trLang === 'ar' || trLang === 'ur';
+  const mosque = t(city === 'makkah' ? 'haram' : 'nabawi');
+
+  return (
+    <section className="flex flex-col gap-3 rounded-[22px] bg-ink p-4" aria-label={t('khutbah_title')}>
+      <div className="flex items-start justify-between gap-2">
+        <div>
+          <div className="flex items-center gap-2">
+            <span className="rounded-md bg-live px-2 py-[3px] text-[10px] font-extrabold text-white">LIVE</span>
+            <span className="text-[11px] font-extrabold tracking-wide text-gold">{t('friday_only')}</span>
+          </div>
+          <h2 className="m-0 mt-1.5 text-[17px] font-extrabold text-white">{t('khutbah_title')}</h2>
+          <p className="m-0 mt-0.5 text-xs text-sub">{t('khutbah_when', { mosque })}</p>
+          {khatib && (
+            <p className="m-0 mt-1.5 text-xs text-white">
+              {t('khatib')}: <strong>{khatib.khateebName}</strong>
+            </p>
+          )}
+        </div>
+        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[14px] bg-ink-2">
+          <Mic aria-hidden size={22} className="text-gold" />
+        </span>
+      </div>
+
+      <div>
+        <p className="m-0 mb-2 text-xs font-bold text-sub">{t('choose_language')}</p>
+        <div role="radiogroup" aria-label={t('choose_language')} className="flex flex-wrap gap-1.5">
+          {LANGS.map((l) => {
+            const on = l.id === trLang;
+            return (
+              <button
+                key={l.id}
+                type="button"
+                role="radio"
+                aria-checked={on}
+                onClick={() => setTrLang(l.id)}
+                className={`min-h-9 cursor-pointer rounded-[11px] px-3 text-xs font-bold ${
+                  on ? 'border-0 bg-gold text-ink' : 'border border-ink-edge bg-transparent text-white'
+                }`}
+              >
+                {l.label}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      <div aria-live="polite" className="flex flex-col gap-2 rounded-2xl bg-sand p-3.5">
+        <p className="m-0 text-[11px] font-extrabold text-muted">{t('live_translation', { lang: current.name })}</p>
+        <p dir={rtl ? 'rtl' : 'ltr'} className={`m-0 leading-normal font-semibold ${big ? 'text-lg' : 'text-[15px]'}`}>
+          {t('translation_pending')}
+        </p>
+        <p className="m-0 text-xs text-muted">{t('translation_source_soon')}</p>
+      </div>
+
+      <div className="grid grid-cols-2 gap-2">
+        <button
+          type="button"
+          disabled
+          title={t('coming_soon')}
+          className="h-11 cursor-not-allowed rounded-[14px] border border-ink-edge bg-transparent text-[12px] font-bold text-sub"
+        >
+          {t('audio_soon')}
+        </button>
+        <button
+          type="button"
+          onClick={() => setBig(!big)}
+          className="h-11 cursor-pointer rounded-[14px] border border-ink-edge bg-transparent text-[13px] font-bold text-white"
+        >
+          {big ? t('smaller_text') : t('bigger_text')}
+        </button>
+      </div>
+    </section>
+  );
+}
+
+export default function LivePage() {
+  const { city: param } = useParams();
+  const { t, lang } = useI18n();
+  const { setCity } = useAppState();
+  const navigate = useNavigate();
+  const now = useNow(15000);
+
+  if (param !== 'makkah' && param !== 'madinah') return <Navigate to="/live/makkah" replace />;
+  const city: City = param;
+  const next = nextPrayer(city, now);
+  const left = remaining(next.time, now);
+  const crowd = crowdNow(city, now, lang);
+  const mosque = t(city === 'makkah' ? 'haram' : 'nabawi');
+
+  const changeCity = (c: City) => {
+    setCity(c);
+    navigate(`/live/${c}`, { replace: true });
+  };
+
+  return (
+    <>
+      <PageHeader title={t('live_title')} subtitle={t('live_sub', { mosque })}>
+        <CityToggle value={city} onChange={changeCity} />
+      </PageHeader>
+      <Page>
+        <YouTubePlayer city={city} />
+        {isFridayAst(now) && <KhutbahCard city={city} />}
+        <div className="grid grid-cols-2 gap-2.5">
+          <Card className="p-3.5">
+            <p className="m-0 text-xs font-semibold text-muted">{t('next_prayer')}</p>
+            <p className="m-0 mt-1 text-lg font-extrabold tabular-nums">
+              {t(next.key)} {next.label}
+            </p>
+            <p className="m-0 text-xs text-muted">
+              {left.h > 0 && `${left.h} ${t('hour')} `}
+              {left.m} {t('minute')} {t('in_time')}
+            </p>
+          </Card>
+          <Card className="p-3.5">
+            <p className="m-0 text-xs font-semibold text-muted">
+              {t('crowd')} ({t('estimate')})
+            </p>
+            <p className="m-0 mt-1 text-lg font-extrabold">
+              {crowd.status} · {crowd.density}%
+            </p>
+            <Link to="/tren" className="text-xs font-bold text-leaf">
+              {t('see_trend')}
+            </Link>
+          </Card>
+        </div>
+        <p className="m-0 px-1 text-xs text-muted">
+          {pick(STREAMS[city].shortSubtitle, lang)} · AST {formatAst(now)}
+        </p>
+      </Page>
+    </>
+  );
+}

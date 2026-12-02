@@ -1,0 +1,88 @@
+{
+ "makkah": {
+  "mosqueName": {
+   "id": "Masjidil Haram • Makkah Al-Mukarramah",
+   "en": "Masjidil Haram • Makkah Al-Mukarramah"
+  },
+  "hijriDate": {
+   "id": "17 Jumadil Akhir 1448 H",
+   "en": "17 Jumada Al-Akhirah 1448 AH",
+   "arabic": "١٧ جمادى الآخرة ١٤٤٨ هـ"
+  },
+  "titleArabic": "خطيب الجمعة بالمسجد الحرام",
+  "khateebTitleArabic": "إمام وخطيب المسجد الحرام",
+  "khateebHonorific": "فضيلة الشيخ الأستاذ الدكتور",
+  "khateebName": "Syekh Prof. Dr. Faisal Ghazzawi",
+  "khateebArabic": "فيصل بن جميل غزاوي",
+  "khateebFullArabic": "فضيلة الشيخ الأستاذ الدكتور / فيصل بن جميل غزاوي",
+  "role": {
+   "id": "Khatib & Imam Utama Shalat Jumat",
+   "en": "Primary Friday Khateeb & Imam"
+  },
+  "position": {
+   "id": "Imam & Khatib Masjidil Haram • Guru Besar Tafsir & Qira'at",
+   "en": "Imam & Khateeb of Masjidil Haram • Professor of Tafsir & Qira'at"
+  },
+  "bio": {
+   "id": "Imam & Khatib Masjidil Haram serta Guru Besar Ilmu Qira'at dan Tafsir di Universitas Umm Al-Qura Makkah yang dikenal dengan bacaan penuh kekhusyukan dan khutbah yang sarat hikmah.",
+   "en": "Imam & Khateeb of Masjidil Haram and Professor of Quranic Recitations & Tafsir at Umm Al-Qura University, renowned for his deeply reverent recitation and insightful sermons."
+  },
+  "backupTitle": {
+   "id": "Khatib & Imam Cadangan (الخطيب الاحتياطي)",
+   "en": "Reserve Friday Khateeb (الخطيب الاحتياطي)"
+  },
+  "backupHonorific": "فضيلة الشيخ أ.د.",
+  "backupName": "Syekh Prof. Dr. Yasir Al-Dosary",
+  "backupArabic": "ياسر بن راشد الدوسري",
+  "backupFullArabic": "فضيلة الشيخ أ.د. / ياسر بن راشد الدوسري",
+  "sourceAgency": "وكالة شؤون الأئمة والمؤذنين",
+  "sourcePresidency": "رئاسة الشؤون الدينية بالمسجد الحرام والمسجد النبوي",
+  "badgeText": {
+   "id": "Jumat Mubarok • Pengumuman Resmi",
+   "en": "Blessed Friday • Official Announcement"
+  }
+ },
+ "madinah": {
+  "mosqueName": {
+   "id": "Masjid Nabawi • Madinah Al-Munawwarah",
+   "en": "Prophet's Mosque • Madinah Al-Munawwarah"
+  },
+  "hijriDate": {
+   "id": "03 Jumadil Akhir 1448 H",
+   "en": "03 Jumada al-Akhirah 1448 AH",
+   "arabic": "٠٣ جمادى الآخرة ١٤٤٨ هـ"
+  },
+  "titleArabic": "خطيب الجمعة بالمسجد النبوي",
+  "khateebTitleArabic": "إمام وخطيب المسجد النبوي",
+  "khateebHonorific": "فضيلة الشيخ الدكتور",
+  "khateebName": "Syekh Dr. Abdul Muhsin Al-Qasim",
+  "khateebArabic": "عبدالمحسن بن محمد القاسم",
+  "khateebFullArabic": "فضيلة الشيخ الدكتور / عبدالمحسن بن محمد القاسم",
+  "role": {
+   "id": "Khatib & Imam Utama Shalat Jumat",
+   "en": "Primary Friday Khateeb & Imam"
+  },
+  "position": {
+   "id": "Imam & Khatib Senior Masjid Nabawi • Hakim Pengadilan Tinggi Madinah",
+   "en": "Senior Imam & Khateeb of Prophet's Mosque • Madinah High Court Judge"
+  },
+  "bio": {
+   "id": "Imam & Khatib Senior Masjid Nabawi yang juga menjabat Hakim Pengadilan Umum Madinah serta pengampu halaqah tahfiz Al-Qur'an terbesar di Masjid Nabawi.",
+   "en": "Senior Imam & Khateeb at Al-Masjid An-Nabawi, Judge of the Madinah Court, and supervisor of the Prophet's Mosque Quranic memorization circles."
+  },
+  "backupTitle": {
+   "id": "Khatib & Imam Cadangan (الخطيب الاحتياطي)",
+   "en": "Reserve Friday Khateeb (الخطيب الاحتياطي)"
+  },
+  "backupHonorific": "فضيلة الشيخ الدكتور",
+  "backupName": "Syekh Dr. Salah Al-Budair",
+  "backupArabic": "صلاح بن محمد البدير",
+  "backupFullArabic": "فضيلة الشيخ الدكتور / صلاح بن محمد البدير",
+  "sourceAgency": "وكالة شؤون الأئمة والمؤذنين",
+  "sourcePresidency": "رئاسة الشؤون الدينية بالمسجد الحرام والمسجد النبوي",
+  "badgeText": {
+   "id": "Jumat Mubarok • Pengumuman Resmi",
+   "en": "Blessed Friday • Official Announcement"
+  }
+ }
+}

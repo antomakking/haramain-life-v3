@@ -1,0 +1,50 @@
+{
+ "makkah": {
+  "mode": "youtube",
+  "title": {
+   "id": "Siaran Langsung Makkah • Masjidil Haram (Saudi Quran TV)",
+   "en": "Live Broadcast Makkah • Masjidil Haram (Saudi Quran TV)"
+  },
+  "subtitle": {
+   "id": "Siaran Langsung Tawaf & Shalat Berjamaah dari Ka'bah Al-Musyarrafah",
+   "en": "Live Broadcast of Tawaf & Congregational Prayers from the Holy Kaaba"
+  },
+  "shortTitle": {
+   "id": "Siaran Langsung Makkah • Masjidil Haram",
+   "en": "Live Broadcast Makkah • Masjidil Haram"
+  },
+  "shortSubtitle": {
+   "id": "Saudi Quran TV • Ka'bah Al-Musyarrafah",
+   "en": "Saudi Quran TV • The Holy Kaaba"
+  },
+  "embedUrl": "https://www.youtube.com/embed/IsJTAdC3-Jw?autoplay=1&mute=0&rel=0&playsinline=1&enablejsapi=1",
+  "externalUrl": "https://www.youtube.com/@SaudiQuranTv/live",
+  "viewers": "184.290"
+ },
+ "madinah": {
+  "mode": "hls",
+  "title": {
+   "id": "Siaran Langsung Madinah • Masjid Nabawi (Saudi Sunnah TV)",
+   "en": "Live Broadcast Madinah • Al-Masjid An-Nabawi (Saudi Sunnah TV)"
+  },
+  "subtitle": {
+   "id": "Siaran Langsung Raudhah & Shalat Berjamaah dari Masjid Nabawi",
+   "en": "Live Broadcast of the Rawdah & Congregational Prayers from Prophet's Mosque"
+  },
+  "shortTitle": {
+   "id": "Siaran Langsung Madinah • Masjid Nabawi",
+   "en": "Live Broadcast Madinah • Prophet's Mosque"
+  },
+  "shortSubtitle": {
+   "id": "Saudi Sunnah TV • Raudhah & Masjid Nabawi",
+   "en": "Saudi Sunnah TV • Rawdah & Prophet's Mosque"
+  },
+  "hlsUrls": [
+   "https://win.holol.com/live/sunnah/playlist.m3u8",
+   "https://cdn-globecast.akamaized.net/live/eds/saudi_sunnah/hls_roku/index.m3u8"
+  ],
+  "embedUrl": "https://www.youtube.com/embed/ygj8JkXQvgE?autoplay=1&mute=0&rel=0&playsinline=1&enablejsapi=1",
+  "externalUrl": "https://www.youtube.com/@SaudiSunnahTv/live",
+  "viewers": "142.610"
+ }
+}

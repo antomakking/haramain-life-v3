@@ -1,62 +1,58 @@
-import { useState } from 'react';
-import { Activity, Clock } from 'lucide-react';
-import { reactTranslations } from './translations';
-import { useLanguage } from './hooks/useLanguage';
-import { UmrahManasikEstimatorSection } from './components/estimator/UmrahManasikEstimatorSection';
-import { WeeklyCrowdTrendSection } from './components/trend/WeeklyCrowdTrendSection';
+import { lazy, Suspense } from 'react';
+import { Navigate, Route, Routes } from 'react-router';
+import { AppShell } from './components/AppShell';
+import HomePage from './pages/HomePage';
 
-// Re-export agar import lama dari './App' tetap berfungsi
-export { useLanguage } from './hooks/useLanguage';
-export { UmrahManasikEstimatorSection } from './components/estimator/UmrahManasikEstimatorSection';
-export { WeeklyCrowdTrendSection } from './components/trend/WeeklyCrowdTrendSection';
+// Halaman selain beranda dimuat saat dibuka agar beranda cepat tampil
+const StorePage = lazy(() => import('./pages/StorePage'));
+const LoginPage = lazy(() => import('./pages/LoginPage'));
+const HistoryPage = lazy(() => import('./pages/HistoryPage'));
+const ProfilePage = lazy(() => import('./pages/ProfilePage'));
+const LivePage = lazy(() => import('./pages/LivePage'));
+const PrayerTimesPage = lazy(() => import('./pages/PrayerTimesPage'));
+const ImamPage = lazy(() => import('./pages/ImamPage'));
+const EstimatorPage = lazy(() => import('./pages/EstimatorPage'));
+const GateMapPage = lazy(() => import('./pages/GateMapPage'));
+const CrowdTrendPage = lazy(() => import('./pages/CrowdTrendPage'));
+const JournalPage = lazy(() => import('./pages/JournalPage'));
+const InfoPage = lazy(() => import('./pages/InfoPage'));
+const NotFoundPage = lazy(() => import('./pages/NotFoundPage'));
 
-type AppViewTab = 'all' | 'estimator' | 'weekly_trend';
-
-const tabClass = (active: boolean, extra = '') =>
-  `w-full sm:w-auto px-3.5 py-2 sm:py-1.5 rounded-xl transition-all duration-200 cursor-pointer ${extra}text-center ${
-    active
-      ? 'bg-gradient-to-r from-[#244C3B] to-[#1E4333] text-white shadow-xs font-extrabold'
-      : 'text-[#2E4338] hover:text-[#1C2D24] hover:bg-white/60'
-  }`;
-
-/** Widget React yang ditanam di portal (kalkulator manasik + tren mingguan). */
 export default function App() {
-  const lang = useLanguage();
-  const t = reactTranslations[lang];
-  const [activeTab, setActiveTab] = useState<AppViewTab>('all');
-
   return (
-    <div className="space-y-6">
-      {/* Tab tampilan */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-1.5 sm:p-2 rounded-2xl bg-[#FAF6F0] border border-[#E5DAC8] shadow-2xs">
-        <div className="grid grid-cols-1 sm:flex sm:flex-wrap items-center gap-1.5 text-xs font-bold w-full sm:w-auto">
-          <button onClick={() => setActiveTab('all')} className={tabClass(activeTab === 'all')}>
-            {t.app_tab_both}
-          </button>
-          <button
-            onClick={() => setActiveTab('estimator')}
-            className={tabClass(activeTab === 'estimator', 'flex items-center justify-center gap-1.5 ')}
-          >
-            <Clock className="w-3.5 h-3.5 text-[#C5A059]" />
-            <span>{t.app_tab_estimator}</span>
-          </button>
-          <button
-            onClick={() => setActiveTab('weekly_trend')}
-            className={tabClass(activeTab === 'weekly_trend', 'flex items-center justify-center gap-1.5 ')}
-          >
-            <Activity className="w-3.5 h-3.5 text-[#C5A059]" />
-            <span>{t.app_tab_weekly}</span>
-          </button>
-        </div>
+    <Routes>
+      <Route element={<AppShell />}>
+        <Route index element={<HomePage />} />
+        <Route path="store" element={<Lazy><StorePage /></Lazy>} />
+        <Route path="riwayat" element={<Lazy><HistoryPage /></Lazy>} />
+        <Route path="profil" element={<Lazy><ProfilePage /></Lazy>} />
+        <Route path="live" element={<Navigate to="/live/makkah" replace />} />
+        <Route path="live/:city" element={<Lazy><LivePage /></Lazy>} />
+        <Route path="jadwal-shalat" element={<Lazy><PrayerTimesPage /></Lazy>} />
+        <Route path="imam" element={<Lazy><ImamPage /></Lazy>} />
+        <Route path="estimasi" element={<Lazy><EstimatorPage /></Lazy>} />
+        <Route path="peta" element={<Lazy><GateMapPage /></Lazy>} />
+        <Route path="tren" element={<Lazy><CrowdTrendPage /></Lazy>} />
+        <Route path="jurnal" element={<Lazy><JournalPage /></Lazy>} />
+        <Route path="tentang" element={<Lazy><InfoPage kind="about" /></Lazy>} />
+        <Route path="privasi" element={<Lazy><InfoPage kind="privacy" /></Lazy>} />
+        <Route path="*" element={<Lazy><NotFoundPage /></Lazy>} />
+      </Route>
+      <Route path="masuk" element={<Lazy><LoginPage /></Lazy>} />
+    </Routes>
+  );
+}
 
-        <div className="hidden lg:flex items-center gap-1.5 text-[11px] text-[#2E4338] font-medium pr-2 shrink-0">
-          <span>{t.app_sync_portal}</span>
-          <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+function Lazy({ children }: { children: React.ReactNode }) {
+  return (
+    <Suspense
+      fallback={
+        <div className="flex min-h-[60vh] items-center justify-center" role="status" aria-label="Memuat">
+          <span className="h-8 w-8 animate-spin rounded-full border-4 border-line border-t-ink" />
         </div>
-      </div>
-
-      {(activeTab === 'all' || activeTab === 'estimator') && <UmrahManasikEstimatorSection />}
-      {(activeTab === 'all' || activeTab === 'weekly_trend') && <WeeklyCrowdTrendSection />}
-    </div>
+      }
+    >
+      {children}
+    </Suspense>
   );
 }

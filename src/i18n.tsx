@@ -1,0 +1,322 @@
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+
+export type Lang = 'id' | 'en';
+
+const dict = {
+  // Umum
+  app_name: { id: 'Haramain Life', en: 'Haramain Life' },
+  back: { id: 'Kembali', en: 'Back' },
+  makkah: { id: 'Makkah', en: 'Makkah' },
+  madinah: { id: 'Madinah', en: 'Madinah' },
+  haram: { id: 'Masjidil Haram', en: 'Masjidil Haram' },
+  nabawi: { id: 'Masjid Nabawi', en: "Prophet's Mosque" },
+  choose_city: { id: 'Pilih kota', en: 'Choose city' },
+  login: { id: 'Masuk', en: 'Sign in' },
+  register: { id: 'Daftar', en: 'Sign up' },
+  minutes_short: { id: 'mnt', en: 'min' },
+  in_time: { id: 'lagi', en: 'left' },
+  hour: { id: 'jam', en: 'h' },
+  minute: { id: 'menit', en: 'min' },
+  coming_soon: { id: 'Segera hadir', en: 'Coming soon' },
+  see_all: { id: 'Lihat semua', en: 'See all' },
+  estimate: { id: 'perkiraan', en: 'estimate' },
+
+  // Navigasi
+  nav_home: { id: 'Beranda', en: 'Home' },
+  nav_store: { id: 'Store', en: 'Store' },
+  nav_history: { id: 'Riwayat', en: 'History' },
+  nav_profile: { id: 'Profil', en: 'Profile' },
+  nav_live: { id: 'LIVE', en: 'LIVE' },
+  nav_main: { id: 'Navigasi utama', en: 'Main navigation' },
+
+  // Beranda
+  greeting: { id: "Assalamu'alaikum, Tamu", en: "Assalamu'alaikum, Guest" },
+  greeting_sub: { id: 'Masuk untuk membuka menu khusus', en: 'Sign in to unlock member features' },
+  local_time: { id: 'Waktu {city} (AST)', en: '{city} time (AST)' },
+  next_prayer: { id: 'Shalat berikutnya', en: 'Next prayer' },
+  crowd_now: { id: 'Kepadatan {mosque} sekarang', en: '{mosque} crowd right now' },
+  calc_umrah: { id: 'Hitung estimasi umroh', en: 'Estimate your umrah' },
+  notifications: { id: 'Notifikasi', en: 'Notifications' },
+  switch_lang: { id: 'Ganti bahasa', en: 'Switch language' },
+  highlights: { id: 'Sorotan', en: 'Highlights' },
+  hl_tips_badge: { id: 'TIPS', en: 'TIPS' },
+  hl_tips_title: { id: 'Waktu emas thawaf: setelah Isya hingga sebelum Subuh', en: 'Golden time for tawaf: after Isha until before Fajr' },
+  hl_tips_desc: { id: 'Mataf lebih lengang, udara lebih sejuk.', en: 'Quieter Mataf and cooler air.' },
+  hl_live_badge: { id: 'LIVE 24/7', en: 'LIVE 24/7' },
+  hl_live_title: { id: 'Siaran langsung dari Masjidil Haram', en: 'Live broadcast from Masjidil Haram' },
+  hl_live_desc: { id: 'Tonton kapan saja.', en: 'Watch anytime.' },
+
+  // Menu
+  menu_live_makkah: { id: 'Live Makkah', en: 'Live Makkah' },
+  menu_live_madinah: { id: 'Live Madinah', en: 'Live Madinah' },
+  menu_prayer: { id: 'Jadwal Shalat', en: 'Prayer Times' },
+  menu_imam: { id: 'Imam & Muadzin', en: 'Imams & Muadhins' },
+  menu_estimator: { id: 'Estimasi Manasik', en: 'Umrah Estimator' },
+  menu_map: { id: 'Peta Gerbang', en: 'Gate Map' },
+  menu_trend: { id: 'Tren Keramaian', en: 'Crowd Trends' },
+  menu_journal: { id: 'Jurnal Ibadah', en: 'Worship Journal' },
+  badge_live: { id: 'LIVE', en: 'LIVE' },
+  badge_new: { id: 'BARU', en: 'NEW' },
+  badge_login: { id: 'LOGIN', en: 'LOGIN' },
+
+  // Shalat
+  fajr: { id: 'Subuh', en: 'Fajr' },
+  sunrise: { id: 'Syuruq', en: 'Sunrise' },
+  dhuhr: { id: 'Dzuhur', en: 'Dhuhr' },
+  asr: { id: 'Ashar', en: 'Asr' },
+  maghrib: { id: 'Maghrib', en: 'Maghrib' },
+  isha: { id: 'Isya', en: 'Isha' },
+  jumuah: { id: 'Jumat', en: "Jumu'ah" },
+  prayer_title: { id: 'Jadwal Shalat', en: 'Prayer Times' },
+  prayer_sub: { id: 'Kalender Umm Al-Qura · waktu AST', en: 'Umm Al-Qura calendar · AST' },
+  next_label: { id: 'Berikutnya', en: 'Next' },
+  reminder_for: { id: 'Pengingat {name}', en: '{name} reminder' },
+  prayer_note: {
+    id: 'Ketuk lonceng untuk pengingat adzan selama aplikasi terbuka. Waktu dihitung dengan metode Umm Al-Qura.',
+    en: 'Tap the bell for an adhan reminder while the app is open. Times use the Umm Al-Qura method.',
+  },
+  notif_denied: { id: 'Izin notifikasi ditolak di peramban ini.', en: 'Notifications are blocked in this browser.' },
+  notif_body: { id: 'Telah masuk waktu {name} di {city}.', en: "It's time for {name} in {city}." },
+
+  // Live
+  live_title: { id: 'Siaran Langsung', en: 'Live Broadcast' },
+  live_sub: { id: '{mosque} · 24 jam', en: '{mosque} · 24 hours' },
+  play_youtube: { id: 'Putar siaran YouTube', en: 'Play YouTube stream' },
+  source_youtube: { id: 'Sumber: YouTube · {channel}', en: 'Source: YouTube · {channel}' },
+  open_youtube: { id: 'Buka di YouTube', en: 'Open in YouTube' },
+  crowd: { id: 'Kepadatan', en: 'Crowd' },
+  see_trend: { id: 'Lihat tren', en: 'See trends' },
+  friday_only: { id: 'KHUSUS HARI JUMAT', en: 'FRIDAYS ONLY' },
+  khutbah_title: { id: 'Khutbah Jumat + terjemahan', en: "Jumu'ah sermon + translation" },
+  khutbah_when: { id: '{mosque} · menjelang Dzuhur', en: '{mosque} · before Dhuhr' },
+  khatib: { id: 'Khatib', en: 'Khateeb' },
+  choose_language: { id: 'Pilih bahasa terjemahan', en: 'Choose translation language' },
+  live_translation: { id: 'TERJEMAHAN LANGSUNG · {lang}', en: 'LIVE TRANSLATION · {lang}' },
+  translation_pending: {
+    id: 'Terjemahan langsung akan tampil di sini saat khutbah berlangsung.',
+    en: 'The live translation will appear here during the sermon.',
+  },
+  translation_source_soon: {
+    id: 'Sumber terjemahan resmi sedang disiapkan.',
+    en: 'Official translation source is being prepared.',
+  },
+  audio_soon: { id: 'Audio terjemahan · segera', en: 'Translation audio · soon' },
+  bigger_text: { id: 'Perbesar teks', en: 'Larger text' },
+  smaller_text: { id: 'Perkecil teks', en: 'Smaller text' },
+
+  // Imam
+  imam_title: { id: 'Imam & Muadzin', en: 'Imams & Muadhins' },
+  imam_sub: { id: 'Jadwal bertugas hari ini', en: "Today's duty roster" },
+  next_imam: { id: 'IMAM SHALAT BERIKUTNYA · {prayer}', en: 'NEXT PRAYER IMAM · {prayer}' },
+  view_profile: { id: 'Lihat profil lengkap', en: 'View full profile' },
+  today_schedule: { id: 'Jadwal hari ini', en: "Today's schedule" },
+  imam_label: { id: 'Imam', en: 'Imam' },
+  backup_imam: { id: 'Cadangan', en: 'Reserve' },
+  muadzin_label: { id: 'Muadzin', en: 'Muadhin' },
+  iqamah: { id: 'Iqamah', en: 'Iqamah' },
+  imam_week: { id: 'Periode jadwal imam: {period}', en: 'Imam roster period: {period}' },
+  muadzin_today: { id: 'Muadzin hari ini · {day}', en: "Today's muadhins · {day}" },
+  fajr1: { id: 'Adzan 1 Subuh', en: '1st Fajr adhan' },
+  fajr2: { id: 'Adzan 2 Subuh', en: '2nd Fajr adhan' },
+  profile_birth: { id: 'Kelahiran', en: 'Born' },
+  profile_degree: { id: 'Pendidikan tertinggi', en: 'Highest degree' },
+  profile_education: { id: 'Riwayat pendidikan', en: 'Education' },
+  profile_career: { id: 'Perjalanan tugas', en: 'Career' },
+  profile_tilawah: { id: 'Karakter tilawah', en: 'Recitation style' },
+  profile_missing: { id: 'Profil lengkap belum tersedia.', en: 'Full profile not available yet.' },
+  close: { id: 'Tutup', en: 'Close' },
+
+  // Estimasi
+  est_title: { id: 'Estimasi Manasik Umroh', en: 'Umrah Rites Estimator' },
+  est_sub: { id: "Thawaf, Sa'i & Tahallul · waktu AST", en: "Tawaf, Sa'i & Tahallul · AST" },
+  est_start: { id: 'Mulai jam berapa?', en: 'What time will you start?' },
+  est_now: { id: 'Sekarang', en: 'Now' },
+  est_floor: { id: 'Lantai Thawaf', en: 'Tawaf floor' },
+  est_sai: { id: "Cara Sa'i", en: "Sa'i mode" },
+  est_tahallul: { id: 'Tahallul', en: 'Tahallul' },
+  est_total: { id: 'PERKIRAAN TOTAL', en: 'ESTIMATED TOTAL' },
+  est_begin: { id: 'Mulai {t}', en: 'Start {t}' },
+  est_finish: { id: 'Selesai ~{t}', en: 'Finish ~{t}' },
+  est_distance: { id: 'Jarak tempuh', en: 'Distance' },
+  est_calories: { id: 'Kalori', en: 'Calories' },
+  est_steps: { id: 'Tahapan', en: 'Steps' },
+  est_copy: { id: 'Salin rencana manasik', en: 'Copy umrah plan' },
+  est_copied: { id: 'Rencana tersalin', en: 'Plan copied' },
+
+  // Peta
+  map_title: { id: 'Peta Gerbang', en: 'Gate Map' },
+  map_sub: { id: 'Pintu masuk, titik suci & layanan kesehatan', en: 'Gates, sacred spots & health services' },
+  map_selected: { id: 'TITIK TERPILIH', en: 'SELECTED POINT' },
+  map_directions: { id: 'Petunjuk arah', en: 'Directions' },
+  map_all: { id: 'Semua', en: 'All' },
+  map_gate: { id: 'Gerbang', en: 'Gates' },
+  map_sacred: { id: 'Titik suci', en: 'Sacred' },
+  map_health: { id: 'Kesehatan', en: 'Health' },
+  map_list: { id: 'Daftar lokasi', en: 'Locations' },
+  map_phone: { id: 'Telepon darurat', en: 'Emergency phone' },
+
+  // Tren
+  trend_title: { id: 'Tren Keramaian', en: 'Crowd Trends' },
+  trend_sub: { id: 'Pola rata-rata kepadatan mingguan', en: 'Average weekly crowd pattern' },
+  trend_per_day: { id: 'Rata-rata per hari', en: 'Average per day' },
+  trend_per_prayer: { id: 'Per waktu shalat', en: 'By prayer time' },
+  trend_quietest: { id: 'Hari paling lengang', en: 'Quietest day' },
+  trend_busiest: { id: 'Puncak keramaian', en: 'Busiest day' },
+  trend_plan: { id: 'Rencanakan waktu umroh', en: 'Plan your umrah time' },
+
+  // Jurnal & gerbang login
+  journal_title: { id: 'Jurnal Ibadah', en: 'Worship Journal' },
+  journal_sub: { id: 'Catatan ibadah pribadi Anda', en: 'Your personal worship log' },
+  gate_title_journal: { id: 'Masuk untuk membuka Jurnal', en: 'Sign in to open your Journal' },
+  gate_desc_journal: { id: 'Jurnal tersimpan di akun Anda, jadi tetap aman walau ganti HP.', en: 'Your journal is saved to your account, safe even if you change phones.' },
+  gate_title_history: { id: 'Masuk untuk melihat Riwayat', en: 'Sign in to view your History' },
+  gate_desc_history: { id: 'Pesanan Store, buku digital, dan aktivitas Anda tersimpan di akun.', en: 'Your Store orders, e-books and activity are saved to your account.' },
+  no_account: { id: 'Belum punya akun? Daftar gratis', en: "Don't have an account? Sign up free" },
+  can_log: { id: 'Yang bisa Anda catat', en: 'What you can log' },
+  jf_tawaf: { id: "Thawaf & Sa'i", en: "Tawaf & Sa'i" },
+  jf_tawaf_d: { id: 'Hitung putaran dan simpan waktu selesai', en: 'Count laps and save finish time' },
+  jf_quran: { id: 'Target tilawah', en: 'Quran reading goal' },
+  jf_quran_d: { id: 'Pantau juz yang sudah dibaca selama di Tanah Suci', en: 'Track the juz you have read in the Holy Land' },
+  jf_jamaah: { id: 'Shalat berjamaah', en: 'Congregational prayers' },
+  jf_jamaah_d: { id: 'Tandai shalat di Masjidil Haram & Nabawi', en: "Mark prayers at Masjidil Haram & the Prophet's Mosque" },
+  jf_dua: { id: 'Catatan doa', en: 'Dua notes' },
+  jf_dua_d: { id: 'Simpan titipan doa keluarga & sahabat', en: 'Save dua requests from family & friends' },
+  history_includes: { id: 'Yang tersimpan di Riwayat', en: 'What History keeps' },
+  hi_orders: { id: 'Pesanan Store', en: 'Store orders' },
+  hi_orders_d: { id: 'Status pembayaran & pengiriman', en: 'Payment & delivery status' },
+  hi_books: { id: 'Buku Saya', en: 'My e-books' },
+  hi_books_d: { id: 'Buku digital yang sudah dibeli', en: 'E-books you have bought' },
+  hi_activity: { id: 'Aktivitas', en: 'Activity' },
+  hi_activity_d: { id: 'Catatan jurnal & pengingat', en: 'Journal entries & reminders' },
+
+  // Masuk
+  login_title: { id: 'Masuk ke Haramain Life', en: 'Sign in to Haramain Life' },
+  login_sub: { id: 'Buka Jurnal Ibadah, Riwayat, dan checkout Store.', en: 'Unlock the Journal, History and Store checkout.' },
+  register_title: { id: 'Buat akun baru', en: 'Create an account' },
+  register_sub: { id: 'Gratis. Simpan jurnal ibadah dan pesanan Anda di satu akun.', en: 'Free. Keep your journal and orders in one account.' },
+  full_name: { id: 'Nama lengkap', en: 'Full name' },
+  full_name_ph: { id: 'Nama Anda', en: 'Your name' },
+  email_phone: { id: 'Email atau nomor HP', en: 'Email or phone number' },
+  password: { id: 'Kata sandi', en: 'Password' },
+  password_ph: { id: 'Minimal 8 karakter', en: 'At least 8 characters' },
+  forgot: { id: 'Lupa kata sandi?', en: 'Forgot password?' },
+  register_now: { id: 'Daftar sekarang', en: 'Sign up now' },
+  or: { id: 'atau', en: 'or' },
+  google: { id: 'Lanjutkan dengan Google', en: 'Continue with Google' },
+  login_note: { id: 'Tanpa akun Anda tetap bisa memakai fitur umum.', en: 'You can still use the general features without an account.' },
+  auth_soon: {
+    id: 'Login dan pendaftaran akan aktif pada tahap berikutnya (database Supabase).',
+    en: 'Sign in and sign up will be enabled in the next stage (Supabase database).',
+  },
+
+  // Store
+  store_title: { id: 'Haramain Store', en: 'Haramain Store' },
+  cart: { id: 'Keranjang belanja', en: 'Shopping cart' },
+  search_products: { id: 'Cari buku digital atau oleh-oleh', en: 'Search e-books or souvenirs' },
+  search: { id: 'Cari produk', en: 'Search products' },
+  cat_all: { id: 'Semua', en: 'All' },
+  cat_ebook: { id: 'Buku Digital', en: 'E-books' },
+  cat_gift: { id: 'Oleh-oleh', en: 'Souvenirs' },
+  store_info: {
+    id: 'Buku digital langsung bisa dibaca setelah pembayaran. Oleh-oleh dikirim ke alamat Anda.',
+    en: 'E-books are available right after payment. Souvenirs are shipped to your address.',
+  },
+  all_products: { id: 'Semua produk', en: 'All products' },
+  n_products: { id: '{n} produk', en: '{n} products' },
+  add_cart: { id: '+ Keranjang', en: '+ Cart' },
+  price_soon: { id: 'Harga segera', en: 'Price soon' },
+  store_login_note: { id: 'Lihat-lihat produk bebas. Masuk diperlukan saat checkout.', en: 'Browse freely. Sign in is required at checkout.' },
+  checkout: { id: 'Checkout ({n})', en: 'Checkout ({n})' },
+  no_results: { id: 'Produk tidak ditemukan.', en: 'No products found.' },
+
+  // Profil
+  profile_title: { id: 'Profil', en: 'Profile' },
+  guest: { id: 'Tamu', en: 'Guest' },
+  not_signed_in: { id: 'Belum masuk', en: 'Not signed in' },
+  settings: { id: 'PENGATURAN', en: 'SETTINGS' },
+  about_section: { id: 'TENTANG', en: 'ABOUT' },
+  language: { id: 'Bahasa', en: 'Language' },
+  default_city: { id: 'Kota utama', en: 'Default city' },
+  adhan_notif: { id: 'Notifikasi adzan', en: 'Adhan notifications' },
+  about: { id: 'Tentang Haramain Life', en: 'About Haramain Life' },
+  privacy: { id: 'Kebijakan privasi', en: 'Privacy policy' },
+  install_app: { id: 'Pasang aplikasi di HP', en: 'Install the app' },
+  installed: { id: 'Aplikasi sudah terpasang', en: 'App already installed' },
+  install_ios: {
+    id: 'Di iPhone: ketuk tombol Bagikan di Safari, lalu pilih "Tambah ke Layar Utama".',
+    en: 'On iPhone: tap Share in Safari, then "Add to Home Screen".',
+  },
+  install_unsupported: { id: 'Gunakan menu peramban: "Tambahkan ke layar utama".', en: 'Use your browser menu: "Add to Home screen".' },
+  version: { id: 'Haramain Life versi {v}', en: 'Haramain Life version {v}' },
+  indonesian: { id: 'Indonesia', en: 'Indonesian' },
+  english: { id: 'English', en: 'English' },
+
+  // Tentang & privasi
+  about_body: {
+    id: 'Haramain Life adalah portal pendamping jamaah umroh dan haji: siaran langsung Makkah & Madinah, jadwal shalat Umm Al-Qura, jadwal imam & muadzin, peta gerbang, dan estimasi waktu manasik.',
+    en: "Haramain Life is a companion for umrah and hajj pilgrims: live broadcasts from Makkah & Madinah, Umm Al-Qura prayer times, imam & muadhin rosters, gate maps and umrah time estimates.",
+  },
+  privacy_body: {
+    id: 'Saat ini Haramain Life hanya menyimpan pengaturan (bahasa, kota, pengingat) di perangkat Anda. Kebijakan privasi lengkap akan diterbitkan sebelum pencatatan pengunjung dan akun diaktifkan.',
+    en: 'Haramain Life currently stores only your settings (language, city, reminders) on your device. A full privacy policy will be published before visitor analytics and accounts are enabled.',
+  },
+  not_found: { id: 'Halaman tidak ditemukan.', en: 'Page not found.' },
+  go_home: { id: 'Ke beranda', en: 'Go home' },
+} as const;
+
+export type TKey = keyof typeof dict;
+
+interface I18nValue {
+  lang: Lang;
+  setLang: (l: Lang) => void;
+  t: (key: TKey, vars?: Record<string, string | number>) => string;
+}
+
+const I18nContext = createContext<I18nValue | null>(null);
+
+function readLang(): Lang {
+  try {
+    const saved = localStorage.getItem('haramain_lang');
+    if (saved === 'id' || saved === 'en') return saved;
+  } catch {}
+  return 'id';
+}
+
+export function I18nProvider({ children }: { children: ReactNode }) {
+  const [lang, setLangState] = useState<Lang>(readLang);
+
+  useEffect(() => {
+    document.documentElement.lang = lang;
+  }, [lang]);
+
+  const setLang = useCallback((l: Lang) => {
+    setLangState(l);
+    try {
+      localStorage.setItem('haramain_lang', l);
+    } catch {}
+  }, []);
+
+  const t = useCallback(
+    (key: TKey, vars?: Record<string, string | number>) => {
+      let s: string = dict[key][lang];
+      if (vars) for (const [k, v] of Object.entries(vars)) s = s.replaceAll(`{${k}}`, String(v));
+      return s;
+    },
+    [lang],
+  );
+
+  const value = useMemo(() => ({ lang, setLang, t }), [lang, setLang, t]);
+  return <I18nContext.Provider value={value}>{children}</I18nContext.Provider>;
+}
+
+export function useI18n(): I18nValue {
+  const ctx = useContext(I18nContext);
+  if (!ctx) throw new Error('useI18n harus dipakai di dalam I18nProvider');
+  return ctx;
+}
+
+/** Ambil teks dwibahasa {id, en} dari data portal. */
+export function pick(text: { id: string; en: string } | undefined, lang: Lang): string {
+  if (!text) return '';
+  return text[lang] || text.id;
+}
