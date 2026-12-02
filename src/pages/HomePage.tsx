@@ -10,10 +10,10 @@ import {
   Clock,
   GraduationCap,
   CloudSun,
+  Compass,
+  Siren,
   HandHeart,
-  Headphones,
   Images,
-  MonitorPlay,
   Newspaper,
   Tent,
   Wifi,
@@ -78,23 +78,26 @@ function QuranCard() {
 
 type Badge = 'live' | 'new' | 'login';
 const menus: { to: string; label: TKey; Icon: LucideIcon; badge?: Badge }[] = [
-  { to: '/live/makkah', label: 'menu_live_makkah', Icon: Landmark, badge: 'live' },
-  { to: '/live/madinah', label: 'menu_live_madinah', Icon: Landmark, badge: 'live' },
+  // Ibadah harian
   { to: '/jadwal-shalat', label: 'menu_prayer', Icon: Clock },
-  { to: '/imam', label: 'menu_imam', Icon: Mic2 },
-  { to: '/kajian', label: 'menu_kajian', Icon: GraduationCap, badge: 'new' },
-  { to: '/video-kajian', label: 'menu_video', Icon: MonitorPlay, badge: 'new' },
-  { to: '/fawaid', label: 'menu_fawaid', Icon: Images, badge: 'new' },
-  { to: '/berita', label: 'menu_news', Icon: Newspaper },
+  { to: '/live', label: 'menu_live', Icon: Landmark, badge: 'live' },
+  { to: '/doa', label: 'menu_dua', Icon: HandHeart },
+  { to: '/jadwal-shalat/kiblat', label: 'menu_qibla', Icon: Compass },
+  // Manasik
   { to: '/estimasi', label: 'menu_estimator', Icon: Calculator },
+  { to: '/jurnal', label: 'menu_journal', Icon: BookOpen },
   { to: '/peta', label: 'menu_map', Icon: Map },
   { to: '/tren', label: 'menu_trend', Icon: BarChart3 },
-  { to: '/jurnal', label: 'menu_journal', Icon: BookOpen },
-  { to: '/cuaca', label: 'menu_weather', Icon: CloudSun },
-  { to: '/audio-adzan', label: 'menu_audio', Icon: Headphones },
-  { to: '/doa', label: 'menu_dua', Icon: HandHeart },
+  // Ilmu
+  { to: '/kajian', label: 'menu_kajian_all', Icon: GraduationCap },
+  { to: '/fawaid', label: 'menu_fawaid', Icon: Images },
+  { to: '/imam', label: 'menu_imam', Icon: Mic2 },
+  { to: '/berita', label: 'menu_news', Icon: Newspaper },
+  // Perjalanan
   { to: '/hotel-kuliner', label: 'menu_hotel', Icon: Hotel, badge: 'new' },
+  { to: '/cuaca', label: 'menu_weather', Icon: CloudSun },
   { to: '/roaming', label: 'menu_roaming', Icon: Wifi },
+  { to: '/darurat', label: 'menu_emergency', Icon: Siren, badge: 'new' },
 ];
 
 const badgeStyle: Record<Badge, string> = {
@@ -199,7 +202,7 @@ export default function HomePage() {
       {/* Grid menu */}
       <nav aria-label="Menu" className="grid grid-cols-4 gap-x-2.5 gap-y-[22px] px-5 pt-[26px]">
         {menus.map(({ to, label, Icon, badge }) => (
-          <Link key={to} to={to} className="flex flex-col items-center gap-2">
+          <Link key={to} to={to === '/live' ? `/live/${city}` : to} className="flex flex-col items-center gap-2">
             <span className="relative flex h-16 w-16 items-center justify-center rounded-[20px] border border-line bg-white">
               <span className="flex h-10 w-10 items-center justify-center rounded-[13px] bg-mint">
                 <Icon aria-hidden size={22} className="text-pine" strokeWidth={1.8} />

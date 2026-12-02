@@ -5,6 +5,7 @@ import { EXTRA_LINKS, VIDEO_CATEGORIES, VIDEO_CHANNELS, type VideoCategory } fro
 import { fetchChannelVideos, fetchContent, timeAgo, ytThumb, type FeedVideo } from '../lib/content';
 import { trackEvent } from '../lib/analytics';
 import { PageHeader } from '../components/PageHeader';
+import { SectionTabs } from '../components/SectionTabs';
 import { VideoSheet, type SheetVideo } from '../components/VideoSheet';
 import { Card, Chips, Page, SectionTitle } from '../components/ui';
 
@@ -85,7 +86,15 @@ export default function VideoKajianPage() {
 
   return (
     <div>
-      <PageHeader title={t('video_title')} subtitle={t('video_sub')} />
+      <PageHeader title={t('video_title')} subtitle={t('video_sub')}>
+        <SectionTabs
+          label={t('menu_kajian_all')}
+          tabs={[
+            { to: '/kajian', label: t('tab_kajian_schedule') },
+            { to: '/video-kajian', label: t('tab_kajian_video') },
+          ]}
+        />
+      </PageHeader>
       <Page>
         <Chips label={t('video_category')} options={options} value={filter} onChange={setFilter} />
 
