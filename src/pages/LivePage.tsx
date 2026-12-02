@@ -22,6 +22,13 @@ const LANGS = [
   { id: 'ar', label: 'العربية', name: 'العربية' },
 ];
 
+/** true bila pengguna sudah mengetuk/mengklik halaman ini (syarat autoplay bersuara). */
+function canAutoplayWithSound(): boolean {
+  const ua = (navigator as Navigator & { userActivation?: { hasBeenActive: boolean } }).userActivation;
+  // Peramban tanpa API ini (Safari lama): anggap sudah berinteraksi bila datang dari navigasi di dalam aplikasi
+  return ua ? ua.hasBeenActive : (window.history.state?.idx ?? 0) > 0;
+}
+
 function YouTubePlayer({ city }: { city: City }) {
   const { t } = useI18n();
   const stream = STREAMS[city];
@@ -31,9 +38,11 @@ function YouTubePlayer({ city }: { city: City }) {
     () => [...(stream.videoIds ?? []).map((id) => ({ kind: 'video' as const, id })), { kind: 'channel' as const, id: stream.channelId }],
     [stream],
   );
-  // Putar otomatis saat halaman Live dibuka (senyap, aturan peramban)
+  // Putar otomatis dengan suara (mengikuti volume perangkat). Peramban hanya mengizinkannya
+  // bila pengguna sudah berinteraksi dengan halaman (misal mengetuk menu Live). Jika halaman
+  // dibuka langsung dari tautan tanpa interaksi, video diputar senyap agar tetap berjalan.
   const [playing, setPlaying] = useState(true);
-  const [muted, setMuted] = useState(true);
+  const [muted, setMuted] = useState(() => !canAutoplayWithSound());
   const [index, setIndex] = useState(0);
   const [failed, setFailed] = useState(false);
   const frame = useRef<HTMLIFrameElement>(null);
@@ -41,6 +50,7 @@ function YouTubePlayer({ city }: { city: City }) {
 
   useEffect(() => {
     setPlaying(true);
+    setMuted(!canAutoplayWithSound());
     setIndex(0);
     setFailed(false);
     trackEvent('play_live', { city, auto: true });
