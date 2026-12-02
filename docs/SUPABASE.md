@@ -69,6 +69,12 @@ Jalankan `supabase/migrations/0004_tahap3b_data_pengguna.sql`. File ini menambah
 
 Jalankan juga `supabase/migrations/0002_tahap3_dasbor_admin.sql` di SQL Editor. File ini membuat fungsi `admin_dashboard` yang merangkum statistik (hanya bisa dipanggil admin).
 
+## 8. Konten: Berita, Fawaid & Video
+
+Jalankan `supabase/migrations/0005_konten_berita_fawaid_video.sql`. File ini membuat tabel `content_items` (berita, poster fawaid, video pilihan) dan bucket Storage publik **konten** (gambar JPG/PNG/WEBP maks. 5 MB). Pengunjung hanya bisa membaca konten yang terbit; hanya admin yang bisa menambah, mengubah, menghapus, dan mengunggah gambar. Kelola kontennya di dasbor admin → tab **Konten**.
+
+Berita media dan daftar video kanal YouTube diambil otomatis oleh fungsi server Vercel (`api/news.ts`, `api/videos.ts`), tidak memerlukan kunci API.
+
 ## Keamanan kunci
 
 - **Publishable key** (`sb_publishable_…`) boleh ada di aplikasi.
