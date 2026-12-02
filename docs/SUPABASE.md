@@ -1,0 +1,63 @@
+# Menyiapkan Supabase untuk Haramain Life
+
+Proyek: `https://taxbgzebftvrbxisjvpe.supabase.co`
+
+## 1. Jalankan SQL (sekali)
+
+1. Buka **Supabase Dashboard → SQL Editor → New query**.
+2. Salin seluruh isi `supabase/migrations/0001_tahap2_pengunjung_auth_jurnal.sql`, tempel, lalu klik **Run**.
+3. Pastikan muncul "Success. No rows returned". File ini aman dijalankan ulang.
+
+Yang dibuat:
+
+| Tabel | Isi | Siapa yang bisa membaca |
+|---|---|---|
+| `visitors` | Satu baris per perangkat pengunjung (ID acak, jenis perangkat, bahasa, kota) | Admin |
+| `page_views` | Log setiap halaman yang dibuka | Admin |
+| `events` | Aksi penting (putar live, putar audio, salin estimasi, tambah ke keranjang, dll.) | Admin |
+| `profiles` | Nama pengguna terdaftar | Pemiliknya |
+| `journal_entries` | Jurnal Ibadah | Pemiliknya |
+| `admins` | Daftar akun admin | — |
+| `daily_stats` (view) | Jumlah kunjungan & pengunjung per hari | Admin |
+
+Alamat IP tidak disimpan. Pengunjung bisa mematikan statistik di **Profil → Statistik anonim**.
+
+## 2. Atur alamat aplikasi (Authentication → URL Configuration)
+
+- **Site URL**: alamat aplikasi setelah dipasang (mis. `https://haramainlife.com`). Selama belum deploy, isi `http://localhost:3000`.
+- **Redirect URLs**: tambahkan
+  - `http://localhost:3000/**`
+  - alamat Vercel nanti, mis. `https://haramain-life-v3.vercel.app/**`
+  - domain resmi, mis. `https://haramainlife.com/**`
+
+Tanpa langkah ini, tautan konfirmasi email & lupa kata sandi akan mengarah ke alamat yang salah.
+
+## 3. Email (Authentication → Emails)
+
+- Konfirmasi email aktif secara bawaan: pengguna baru harus klik tautan di email sebelum bisa masuk.
+- Layanan email bawaan Supabase dibatasi beberapa email per jam. Untuk peluncuran, sambungkan SMTP sendiri (mis. Gmail/Google Workspace, Brevo, atau Resend) di **Project Settings → Authentication → SMTP Settings**.
+- Teks email bisa diterjemahkan ke Bahasa Indonesia di **Authentication → Email Templates**.
+
+## 4. Masuk dengan Google (opsional)
+
+1. Buat OAuth Client ID (jenis *Web application*) di Google Cloud Console.
+2. Authorized redirect URI: `https://taxbgzebftvrbxisjvpe.supabase.co/auth/v1/callback`
+3. Di Supabase **Authentication → Sign In / Providers → Google**, aktifkan lalu isi Client ID & Client Secret.
+
+Sebelum diaktifkan, tombol "Lanjutkan dengan Google" menampilkan pesan bahwa fitur ini belum aktif.
+
+## 5. Menjadikan akun Anda admin
+
+Setelah mendaftar di aplikasi, jalankan di SQL Editor:
+
+```sql
+insert into public.admins (user_id)
+select id from auth.users where email = 'EMAIL_ANDA@contoh.com';
+```
+
+Admin dapat membaca log kunjungan (halaman admin dibuat di tahap 3).
+
+## Keamanan kunci
+
+- **Publishable key** (`sb_publishable_…`) boleh ada di aplikasi.
+- **Secret key** (`sb_secret_…`) memberi akses penuh tanpa aturan keamanan. Jangan dimasukkan ke aplikasi, repo, chat, atau tangkapan layar. Jika pernah tersebar, buat kunci baru dan cabut kunci lama di **Project Settings → API Keys**.

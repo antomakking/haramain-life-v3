@@ -6,6 +6,7 @@ import { useAppState } from '../state/AppState';
 import { useNow } from '../hooks/useNow';
 import { isFridayAst, nextPrayer, remaining, formatAst, type City } from '../lib/prayer';
 import { crowdNow } from '../lib/crowd';
+import { trackEvent } from '../lib/analytics';
 import { FRIDAY_KHATIB, STREAMS, youtubeId } from '../data/portal';
 import { PageHeader } from '../components/PageHeader';
 import { Card, CityToggle, Page } from '../components/ui';
@@ -43,7 +44,10 @@ function YouTubePlayer({ city }: { city: City }) {
         ) : (
           <button
             type="button"
-            onClick={() => setPlaying(true)}
+            onClick={() => {
+              setPlaying(true);
+              trackEvent('play_live', { city });
+            }}
             aria-label={t('play_youtube')}
             className="group absolute inset-0 flex cursor-pointer items-center justify-center border-0 bg-transparent p-0"
           >

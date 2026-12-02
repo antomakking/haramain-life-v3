@@ -1,9 +1,11 @@
 import { useState, type ReactNode } from 'react';
 import { Link } from 'react-router';
-import { Bell, ChevronRight, Download, Info, Languages, MapPin, Shield, User, type LucideIcon } from 'lucide-react';
+import { BarChart3, Bell, ChevronRight, Download, Info, Languages, LogOut, MapPin, Shield, User, type LucideIcon } from 'lucide-react';
 import { useI18n } from '../i18n';
 import { useAppState } from '../state/AppState';
 import { usePwaInstall } from '../lib/pwa';
+import { useAuth } from '../state/Auth';
+import { analyticsEnabled, setAnalyticsEnabled, trackEvent } from '../lib/analytics';
 import { PageHeader } from '../components/PageHeader';
 import { Page } from '../components/ui';
 
@@ -50,12 +52,19 @@ export default function ProfilePage() {
   const { t, lang, setLang } = useI18n();
   const { city, setCity, adhanEnabled, setAdhanEnabled } = useAppState();
   const pwa = usePwaInstall();
+  const auth = useAuth();
   const [installMsg, setInstallMsg] = useState('');
+  const [stats, setStats] = useState(analyticsEnabled);
+  const toggleStats = () => {
+    setAnalyticsEnabled(!stats);
+    setStats(!stats);
+  };
 
   const onInstall = async () => {
     if (pwa.installed) return setInstallMsg(t('installed'));
     if (pwa.canPrompt) {
-      await pwa.install();
+      const res = await pwa.install();
+      if (res === 'accepted') trackEvent('install_app');
       return;
     }
     setInstallMsg(pwa.ios ? t('install_ios') : t('install_unsupported'));
@@ -73,22 +82,36 @@ export default function ProfilePage() {
     <>
       <PageHeader title={t('profile_title')} back={false} right={<span />}>
         <div className="flex items-center gap-3.5">
-          <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full border-2 border-ink-edge bg-ink-2">
-            <User aria-hidden size={30} className="text-sub" />
+          <span className={`flex h-16 w-16 shrink-0 items-center justify-center rounded-full border-2 ${auth.user ? 'border-gold bg-ink-2' : 'border-ink-edge bg-ink-2'}`}>
+            {auth.user && auth.displayName ? (
+              <span className="text-2xl font-extrabold text-gold">{auth.displayName.charAt(0).toUpperCase()}</span>
+            ) : (
+              <User aria-hidden size={30} className="text-sub" />
+            )}
           </span>
-          <div className="flex-1">
-            <p className="m-0 text-lg font-extrabold text-white">{t('guest')}</p>
-            <p className="m-0 mt-0.5 text-xs text-sub">{t('not_signed_in')}</p>
+          <div className="min-w-0 flex-1">
+            <p className="m-0 truncate text-lg font-extrabold text-white">{auth.user ? auth.displayName : t('guest')}</p>
+            <p className="m-0 mt-0.5 truncate text-xs text-sub">{auth.user ? auth.user.email : t('not_signed_in')}</p>
           </div>
         </div>
-        <div className="grid grid-cols-2 gap-2.5">
-          <Link to="/masuk" className="flex h-[46px] items-center justify-center rounded-[14px] bg-gold text-sm font-extrabold text-ink">
-            {t('login')}
-          </Link>
-          <Link to="/masuk?tab=daftar" className="flex h-[46px] items-center justify-center rounded-[14px] border border-ink-edge text-sm font-bold text-white">
-            {t('register')}
-          </Link>
-        </div>
+        {auth.user ? (
+          <button
+            type="button"
+            onClick={() => auth.signOut()}
+            className="flex h-[46px] cursor-pointer items-center justify-center gap-2 rounded-[14px] border border-ink-edge bg-transparent text-sm font-bold text-white"
+          >
+            <LogOut aria-hidden size={18} /> {t('sign_out')}
+          </button>
+        ) : (
+          <div className="grid grid-cols-2 gap-2.5">
+            <Link to="/masuk" className="flex h-[46px] items-center justify-center rounded-[14px] bg-gold text-sm font-extrabold text-ink">
+              {t('login')}
+            </Link>
+            <Link to="/masuk?tab=daftar" className="flex h-[46px] items-center justify-center rounded-[14px] border border-ink-edge text-sm font-bold text-white">
+              {t('register')}
+            </Link>
+          </div>
+        )}
       </PageHeader>
 
       <Page>
@@ -129,7 +152,21 @@ export default function ProfilePage() {
                 <span className="h-[26px] w-[26px] rounded-full bg-white" />
               </button>
             </Row>
+            <Row Icon={BarChart3} label={t('analytics_toggle')}>
+              <button
+                type="button"
+                role="switch"
+                aria-checked={stats}
+                aria-label={t('analytics_toggle')}
+                title={t('analytics_hint')}
+                onClick={toggleStats}
+                className={`flex h-8 w-[52px] cursor-pointer rounded-full border-0 p-[3px] ${stats ? 'justify-end bg-pine' : 'justify-start bg-[#C9C2B3]'}`}
+              >
+                <span className="h-[26px] w-[26px] rounded-full bg-white" />
+              </button>
+            </Row>
           </div>
+          <p className="m-0 mx-1 mt-1.5 text-[11px] text-muted">{t('analytics_hint')}</p>
         </section>
 
         <section>

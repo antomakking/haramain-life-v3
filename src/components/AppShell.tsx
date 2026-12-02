@@ -2,6 +2,7 @@ import { useEffect, type ReactNode } from 'react';
 import { Outlet, useLocation } from 'react-router';
 import { BottomNav } from './BottomNav';
 import { useAdhanReminders } from '../hooks/useAdhanReminders';
+import { PrivacyNotice } from './Tracking';
 
 /** Kolom aplikasi selebar HP; di layar lebar tampil di tengah. */
 export function Frame({ children }: { children: ReactNode }) {
@@ -24,6 +25,7 @@ export function AppShell() {
       <main className="pb-32">
         <Outlet />
       </main>
+      <PrivacyNotice />
       <BottomNav />
     </Frame>
   );
