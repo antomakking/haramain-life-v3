@@ -15,6 +15,8 @@ export interface Bi {
 }
 
 export interface StreamInfo {
+  /** ID kanal YouTube resmi; dipakai agar selalu memutar siaran yang sedang tayang. */
+  channelId: string;
   embedUrl: string;
   externalUrl: string;
   shortSubtitle: Bi;
@@ -84,9 +86,3 @@ export const MOSQUE_MAP = mapJson as unknown as Record<City, MosqueMap>;
 
 /** Kunci hari pada jadwal muadzin, indeks 0 = Ahad. */
 export const DAY_KEYS = ['ahad', 'senin', 'selasa', 'rabu', 'kamis', 'jumat', 'sabtu'];
-
-/** ID video YouTube dari URL embed. */
-export function youtubeId(embedUrl: string): string | null {
-  const m = /embed\/([A-Za-z0-9_-]{6,})/.exec(embedUrl);
-  return m ? m[1] : null;
-}

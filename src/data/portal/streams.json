@@ -19,7 +19,8 @@
   },
   "embedUrl": "https://www.youtube.com/embed/IsJTAdC3-Jw?autoplay=1&mute=0&rel=0&playsinline=1&enablejsapi=1",
   "externalUrl": "https://www.youtube.com/@SaudiQuranTv/live",
-  "viewers": "184.290"
+  "viewers": "184.290",
+  "channelId": "UCos52azQNBgW63_9uDJoPDA"
  },
  "madinah": {
   "mode": "hls",
@@ -45,6 +46,7 @@
   ],
   "embedUrl": "https://www.youtube.com/embed/ygj8JkXQvgE?autoplay=1&mute=0&rel=0&playsinline=1&enablejsapi=1",
   "externalUrl": "https://www.youtube.com/@SaudiSunnahTv/live",
-  "viewers": "142.610"
+  "viewers": "142.610",
+  "channelId": "UCROKYPep-UuODNwyipe6JMw"
  }
 }

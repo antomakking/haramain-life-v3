@@ -7,7 +7,7 @@ import { useNow } from '../hooks/useNow';
 import { isFridayAst, nextPrayer, remaining, formatAst, type City } from '../lib/prayer';
 import { crowdNow } from '../lib/crowd';
 import { trackEvent } from '../lib/analytics';
-import { FRIDAY_KHATIB, STREAMS, youtubeId } from '../data/portal';
+import { FRIDAY_KHATIB, STREAMS } from '../data/portal';
 import { PageHeader } from '../components/PageHeader';
 import { Card, CityToggle, Page } from '../components/ui';
 
@@ -25,18 +25,22 @@ function YouTubePlayer({ city }: { city: City }) {
   const { t } = useI18n();
   const [playing, setPlaying] = useState(false);
   const stream = STREAMS[city];
-  const id = youtubeId(stream.embedUrl);
+  // Embed per kanal (bukan per video): ID video siaran langsung berganti tiap siaran dimulai ulang,
+  // sedangkan live_stream?channel= selalu menunjuk siaran yang sedang tayang.
+  const src = `https://www.youtube.com/embed/live_stream?channel=${stream.channelId}&autoplay=1&rel=0&playsinline=1`;
   const channel = stream.externalUrl.match(/@([^/]+)/)?.[1] ?? 'YouTube';
+  const mosque = t(city === 'makkah' ? 'haram' : 'nabawi');
 
   useEffect(() => setPlaying(false), [city]);
 
   return (
     <div className="flex flex-col gap-2">
       <div className="relative aspect-video overflow-hidden rounded-[22px] bg-[#0B1712]">
-        {playing && id ? (
+        {playing ? (
           <iframe
+            key={city}
             className="absolute inset-0 h-full w-full border-0"
-            src={`https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0&playsinline=1`}
+            src={src}
             title={t('live_title')}
             allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
             allowFullScreen
@@ -51,13 +55,8 @@ function YouTubePlayer({ city }: { city: City }) {
             aria-label={t('play_youtube')}
             className="group absolute inset-0 flex cursor-pointer items-center justify-center border-0 bg-transparent p-0"
           >
-            {id && (
-              <img
-                src={`https://i.ytimg.com/vi/${id}/hqdefault.jpg`}
-                alt=""
-                className="absolute inset-0 h-full w-full object-cover opacity-70"
-              />
-            )}
+            <span aria-hidden className="absolute inset-0 bg-[radial-gradient(circle_at_50%_40%,#1E4A35_0%,#0B1712_70%)]" />
+            <span className="absolute right-3 bottom-3 left-3 text-left text-xs font-semibold text-sub">{mosque}</span>
             <span className="absolute top-3 left-3 rounded-lg bg-live px-[9px] py-[3px] text-[11px] font-extrabold text-white">LIVE</span>
             <span className="relative flex h-12 w-[68px] items-center justify-center rounded-[14px] bg-[#E53935] transition-transform group-hover:scale-105">
               <Play aria-hidden size={24} className="fill-white text-white" />
