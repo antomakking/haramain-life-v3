@@ -49,15 +49,16 @@ const HIJRI_MONTHS = {
 };
 
 /** Tanggal Hijriah (kalender Umm al-Qura, waktu Saudi), mis. "22 Jumadil Akhir 1448 H". */
-export function hijriLabel(date: Date, lang: string): string {
+export function hijriLabel(date: Date, lang: string, tz: string = AST_TZ, shiftDays = 0): string {
   try {
+    if (shiftDays) date = new Date(date.getTime() + shiftDays * 86400000);
     // Ambil angka saja lalu pakai nama bulan sendiri: sebagian peramban (mis. Chrome Android
     // berbahasa Indonesia) menampilkan nama bulan Masehi dan akhiran "SM" untuk kalender Islam.
     const parts = new Intl.DateTimeFormat('en-US-u-ca-islamic-umalqura-nu-latn', {
       day: 'numeric',
       month: 'numeric',
       year: 'numeric',
-      timeZone: AST_TZ,
+      timeZone: tz,
     }).formatToParts(date);
     const num = (type: string) => parseInt(parts.find((p) => p.type === type)?.value ?? '', 10);
     const d = num('day');

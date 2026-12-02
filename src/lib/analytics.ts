@@ -118,6 +118,7 @@ export type EventName =
   | 'add_to_cart'
   | 'install_app'
   | 'reminder_on'
+  | 'prayer_location'
   | 'open_roaming_portal'
   | 'sign_up'
   | 'sign_in'
