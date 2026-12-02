@@ -1,0 +1,102 @@
+import { supabase } from './supabase';
+
+export interface KeyCount {
+  key: string;
+  n: number;
+}
+
+export interface Dashboard {
+  days: number;
+  generated_at: string;
+  totals: {
+    views: number;
+    visitors: number;
+    new_visitors: number;
+    all_visitors: number;
+    users: number;
+    new_users: number;
+    standalone: number;
+    today_views: number;
+    today_visitors: number;
+    journal_entries: number;
+  };
+  daily: { day: string; views: number; visitors: number }[];
+  pages: { path: string; views: number; visitors: number }[];
+  devices: KeyCount[];
+  os: KeyCount[];
+  browsers: KeyCount[];
+  langs: KeyCount[];
+  cities: KeyCount[];
+  referrers: KeyCount[];
+  events: KeyCount[];
+  hours: { hour: number; n: number }[];
+}
+
+export async function fetchDashboard(days: number): Promise<Dashboard> {
+  const { data, error } = await supabase.rpc('admin_dashboard', { p_days: days });
+  if (error) throw error;
+  return data as Dashboard;
+}
+
+export interface PageViewRow {
+  id: number;
+  visitor_id: string;
+  user_id: string | null;
+  path: string;
+  referrer_host: string | null;
+  created_at: string;
+}
+
+export interface EventRow {
+  id: number;
+  visitor_id: string;
+  user_id: string | null;
+  name: string;
+  path: string | null;
+  props: Record<string, unknown>;
+  created_at: string;
+}
+
+export const LOG_PAGE = 50;
+
+export async function fetchPageViews(page: number): Promise<PageViewRow[]> {
+  const from = page * LOG_PAGE;
+  const { data, error } = await supabase
+    .from('page_views')
+    .select('id, visitor_id, user_id, path, referrer_host, created_at')
+    .order('created_at', { ascending: false })
+    .range(from, from + LOG_PAGE - 1);
+  if (error) throw error;
+  return (data ?? []) as PageViewRow[];
+}
+
+export async function fetchEvents(page: number): Promise<EventRow[]> {
+  const from = page * LOG_PAGE;
+  const { data, error } = await supabase
+    .from('events')
+    .select('id, visitor_id, user_id, name, path, props, created_at')
+    .order('created_at', { ascending: false })
+    .range(from, from + LOG_PAGE - 1);
+  if (error) throw error;
+  return (data ?? []) as EventRow[];
+}
+
+/** Unduh baris log sebagai CSV (dibuka di Excel/Google Sheets). */
+export function downloadCsv(filename: string, rows: Record<string, unknown>[]) {
+  if (rows.length === 0) return;
+  const cols = Object.keys(rows[0]);
+  const esc = (v: unknown) => {
+    const s = v == null ? '' : typeof v === 'object' ? JSON.stringify(v) : String(v);
+    // Cegah formula berbahaya saat dibuka di spreadsheet
+    const safe = /^[=+\-@]/.test(s) ? `'${s}` : s;
+    return /[",\n]/.test(safe) ? `"${safe.replace(/"/g, '""')}"` : safe;
+  };
+  const csv = [cols.join(','), ...rows.map((r) => cols.map((c) => esc(r[c])).join(','))].join('\n');
+  const blob = new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}

@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { Link } from 'react-router';
-import { BarChart3, Bell, ChevronRight, Download, Info, Languages, LogOut, MapPin, Shield, User, type LucideIcon } from 'lucide-react';
+import { BarChart3, Bell, LayoutDashboard, ChevronRight, Download, Info, Languages, LogOut, MapPin, Shield, User, type LucideIcon } from 'lucide-react';
 import { useI18n } from '../i18n';
 import { useAppState } from '../state/AppState';
 import { usePwaInstall } from '../lib/pwa';
@@ -115,6 +115,13 @@ export default function ProfilePage() {
       </PageHeader>
 
       <Page>
+        {auth.isAdmin && (
+          <Link to="/admin" className="flex min-h-14 items-center gap-3 rounded-[20px] bg-cream px-4 font-extrabold">
+            <LayoutDashboard aria-hidden size={20} className="text-pine" />
+            <span className="flex-1 text-sm">{t('admin_dashboard')}</span>
+            <ChevronRight aria-hidden size={18} />
+          </Link>
+        )}
         <section>
           <h2 className="m-0 mx-1 mb-2 text-xs font-extrabold tracking-wide text-muted">{t('settings')}</h2>
           <div className="overflow-hidden rounded-[20px] border border-line bg-white">

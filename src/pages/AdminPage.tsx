@@ -1,0 +1,451 @@
+/**
+ * Dasbor admin (khusus akun di tabel public.admins).
+ * Teks sengaja hanya Bahasa Indonesia karena dipakai pengelola.
+ */
+import { useCallback, useEffect, useState } from 'react';
+import { Link } from 'react-router';
+import { Download, RefreshCw, ShieldAlert } from 'lucide-react';
+import { useAuth } from '../state/Auth';
+import { AST_TZ } from '../lib/prayer';
+import { downloadCsv, fetchDashboard, fetchEvents, fetchPageViews, LOG_PAGE, type Dashboard, type EventRow, type KeyCount, type PageViewRow } from '../lib/admin';
+import { PageHeader } from '../components/PageHeader';
+import { Card, Chips, DarkSegmented, Page, SectionTitle } from '../components/ui';
+
+const nf = new Intl.NumberFormat('id-ID');
+
+const PAGE_NAMES: Record<string, string> = {
+  '/': 'Beranda',
+  '/store': 'Store',
+  '/masuk': 'Masuk / Daftar',
+  '/riwayat': 'Riwayat',
+  '/profil': 'Profil',
+  '/live/makkah': 'Live Makkah',
+  '/live/madinah': 'Live Madinah',
+  '/jadwal-shalat': 'Jadwal Shalat',
+  '/imam': 'Imam & Muadzin',
+  '/estimasi': 'Estimasi Manasik',
+  '/peta': 'Peta Gerbang',
+  '/tren': 'Tren Keramaian',
+  '/jurnal': 'Jurnal Ibadah',
+  '/cuaca': 'Cuaca',
+  '/audio-adzan': 'Audio Adzan',
+  '/doa': 'Doa & Wirid',
+  '/roaming': 'Paket Roaming',
+  '/tentang': 'Tentang',
+  '/privasi': 'Kebijakan Privasi',
+  '/admin': 'Admin',
+};
+
+const EVENT_NAMES: Record<string, string> = {
+  play_live: 'Putar siaran live',
+  play_audio: 'Putar audio',
+  copy_estimator: 'Salin rencana manasik',
+  add_to_cart: 'Tambah ke keranjang',
+  install_app: 'Pasang aplikasi',
+  reminder_on: 'Nyalakan pengingat adzan',
+  open_roaming_portal: 'Buka portal roaming',
+  sign_up: 'Daftar akun',
+  sign_in: 'Masuk akun',
+  journal_add: 'Tambah jurnal',
+};
+
+const LABELS: Record<string, string> = {
+  mobile: 'HP',
+  tablet: 'Tablet',
+  desktop: 'Komputer',
+  android: 'Android',
+  ios: 'iOS (iPhone/iPad)',
+  windows: 'Windows',
+  macos: 'macOS',
+  linux: 'Linux',
+  chrome: 'Chrome',
+  safari: 'Safari',
+  firefox: 'Firefox',
+  edge: 'Edge',
+  samsung: 'Samsung Internet',
+  id: 'Indonesia',
+  en: 'English',
+  makkah: 'Makkah',
+  madinah: 'Madinah',
+  other: 'Lainnya',
+  '-': 'Tidak diketahui',
+};
+
+const label = (k: string) => LABELS[k] ?? k;
+const shortDay = (iso: string) =>
+  new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'short' }).format(new Date(`${iso}T12:00:00`));
+const fullTime = (iso: string) =>
+  new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', second: '2-digit', timeZone: AST_TZ }).format(new Date(iso));
+
+function StatTile({ label: l, value, sub }: { label: string; value: number | string; sub?: string }) {
+  return (
+    <Card className="p-3.5">
+      <p className="m-0 text-xs font-semibold text-muted">{l}</p>
+      <p className="m-0 mt-1 text-2xl font-extrabold tracking-tight tabular-nums">{typeof value === 'number' ? nf.format(value) : value}</p>
+      {sub && <p className="m-0 mt-0.5 text-[11px] text-muted">{sub}</p>}
+    </Card>
+  );
+}
+
+/** Grafik batang satu seri dengan tooltip saat disentuh/diarahkan. */
+function Bars({ data, title, height = 160 }: { data: { label: string; value: number; detail: string }[]; title: string; height?: number }) {
+  const [hover, setHover] = useState<number | null>(null);
+  const max = Math.max(1, ...data.map((d) => d.value));
+  const active = hover ?? data.length - 1;
+  const showEvery = data.length > 14 ? Math.ceil(data.length / 7) : 1;
+  return (
+    <figure className="m-0">
+      <div className="mb-2 flex min-h-10 items-end justify-between gap-2">
+        <figcaption className="text-xs font-semibold text-muted">{title}</figcaption>
+        {data[active] && (
+          <p className="m-0 text-right text-xs" aria-live="polite">
+            <span className="font-extrabold text-ink">{data[active].label}</span>
+            <br />
+            <span className="text-muted">{data[active].detail}</span>
+          </p>
+        )}
+      </div>
+      <div
+        role="img"
+        aria-label={`${title}: ${data.map((d) => `${d.label} ${d.value}`).join(', ')}`}
+        className="relative flex items-end gap-[2px] border-b border-line"
+        style={{ height }}
+        onMouseLeave={() => setHover(null)}
+      >
+        {[0.5, 1].map((f) => (
+          <span key={f} aria-hidden className="absolute right-0 left-0 border-t border-dashed border-line-soft" style={{ bottom: height * f }} />
+        ))}
+        {data.map((d, i) => (
+          <button
+            key={i}
+            type="button"
+            tabIndex={-1}
+            aria-hidden
+            onMouseEnter={() => setHover(i)}
+            onFocus={() => setHover(i)}
+            onClick={() => setHover(i)}
+            className="relative flex h-full min-w-0 flex-1 cursor-pointer items-end border-0 bg-transparent p-0"
+          >
+            <span
+              className={`block w-full rounded-t-[4px] ${i === active ? 'bg-gold' : 'bg-pine'}`}
+              style={{ height: d.value === 0 ? 0 : Math.max(2, (d.value / max) * (height - 8)) }}
+            />
+          </button>
+        ))}
+      </div>
+      <div className="mt-1 flex gap-[2px]" aria-hidden>
+        {data.map((d, i) => (
+          <span key={i} className="min-w-0 flex-1 overflow-visible text-center text-[10px] whitespace-nowrap text-muted">
+            {i % showEvery === 0 ? d.label.split(' ')[0] : ''}
+          </span>
+        ))}
+      </div>
+      <p className="m-0 mt-1 text-right text-[10px] text-muted">maks. {nf.format(max)}</p>
+    </figure>
+  );
+}
+
+/** Daftar batang horizontal untuk perbandingan kategori. */
+function HList({ items, total }: { items: { label: string; n: number; extra?: string }[]; total?: number }) {
+  const sum = total ?? items.reduce((s, x) => s + x.n, 0);
+  const max = Math.max(1, ...items.map((x) => x.n));
+  if (items.length === 0) return <p className="m-0 text-sm text-muted">Belum ada data.</p>;
+  return (
+    <ul className="m-0 flex list-none flex-col gap-2.5 p-0">
+      {items.map((x) => (
+        <li key={x.label}>
+          <div className="flex items-baseline justify-between gap-2 text-[13px]">
+            <span className="min-w-0 truncate font-semibold">{x.label}</span>
+            <span className="shrink-0 font-extrabold tabular-nums">
+              {nf.format(x.n)}
+              {sum > 0 && <span className="ml-1 font-semibold text-muted">({Math.round((x.n / sum) * 100)}%)</span>}
+            </span>
+          </div>
+          {x.extra && <p className="m-0 text-[11px] text-muted">{x.extra}</p>}
+          <div className="mt-1 h-2 rounded-full bg-line-soft" aria-hidden>
+            <div className="h-2 rounded-full bg-pine" style={{ width: `${(x.n / max) * 100}%` }} />
+          </div>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function Breakdown({ title, data }: { title: string; data: KeyCount[] }) {
+  return (
+    <Card className="p-4">
+      <SectionTitle>{title}</SectionTitle>
+      <HList items={data.map((d) => ({ label: label(d.key), n: d.n }))} />
+    </Card>
+  );
+}
+
+function Overview() {
+  const [days, setDays] = useState(30);
+  const [data, setData] = useState<Dashboard | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  const load = useCallback(() => {
+    setBusy(true);
+    setError(null);
+    fetchDashboard(days)
+      .then(setData)
+      .catch((e) => setError(e.message ?? String(e)))
+      .finally(() => setBusy(false));
+  }, [days]);
+  useEffect(load, [load]);
+
+  if (error)
+    return (
+      <Card className="p-4">
+        <p className="m-0 text-sm font-semibold text-[#9B1C14]">Gagal memuat statistik.</p>
+        <p className="m-0 mt-1 text-xs break-words text-muted">{error}</p>
+        <p className="m-0 mt-2 text-xs text-muted">
+          Pastikan SQL tahap 3 (<code>0002_tahap3_dasbor_admin.sql</code>) sudah dijalankan di Supabase.
+        </p>
+        <button type="button" onClick={load} className="mt-3 h-10 cursor-pointer rounded-full border-0 bg-ink px-4 text-xs font-bold text-white">
+          Coba lagi
+        </button>
+      </Card>
+    );
+
+  const t = data?.totals;
+  const standalonePct = t && t.visitors > 0 ? Math.round((t.standalone / t.visitors) * 100) : 0;
+
+  return (
+    <>
+      <div className="flex items-center justify-between gap-2">
+        <Chips<number>
+          label="Rentang waktu"
+          value={days}
+          onChange={setDays}
+          options={[
+            { value: 7, label: '7 hari' },
+            { value: 30, label: '30 hari' },
+            { value: 90, label: '90 hari' },
+          ]}
+        />
+        <button
+          type="button"
+          onClick={load}
+          aria-label="Muat ulang"
+          className="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-xl border border-line bg-white"
+        >
+          <RefreshCw aria-hidden size={18} className={busy ? 'animate-spin' : ''} />
+        </button>
+      </div>
+
+      {!data ? (
+        <div className="h-64 animate-pulse rounded-[20px] bg-line" role="status" aria-label="Memuat" />
+      ) : (
+        <>
+          <div className="grid grid-cols-2 gap-2.5">
+            <StatTile label="Pengunjung" value={t!.visitors} sub={`${nf.format(t!.today_visitors)} hari ini`} />
+            <StatTile label="Halaman dibuka" value={t!.views} sub={`${nf.format(t!.today_views)} hari ini`} />
+            <StatTile label="Pengunjung baru" value={t!.new_visitors} sub={`Total sepanjang waktu ${nf.format(t!.all_visitors)}`} />
+            <StatTile label="Akun terdaftar" value={t!.users} sub={`+${nf.format(t!.new_users)} di rentang ini`} />
+            <StatTile label="Buka sebagai aplikasi" value={`${standalonePct}%`} sub={`${nf.format(t!.standalone)} pengunjung`} />
+            <StatTile label="Catatan jurnal" value={t!.journal_entries} sub="di rentang ini" />
+          </div>
+
+          <Card className="p-4">
+            <Bars
+              title="Pengunjung unik per hari (AST)"
+              data={data.daily.map((d) => ({
+                label: shortDay(d.day),
+                value: d.visitors,
+                detail: `${nf.format(d.visitors)} pengunjung · ${nf.format(d.views)} halaman`,
+              }))}
+            />
+          </Card>
+
+          <Card className="p-4">
+            <SectionTitle>Halaman terpopuler</SectionTitle>
+            <HList
+              total={t!.views}
+              items={data.pages.map((p) => ({ label: PAGE_NAMES[p.path] ?? p.path, n: p.views, extra: `${p.path} · ${nf.format(p.visitors)} pengunjung` }))}
+            />
+          </Card>
+
+          <Card className="p-4">
+            <Bars
+              title="Halaman dibuka per jam (AST)"
+              height={120}
+              data={Array.from({ length: 24 }, (_, h) => {
+                const n = data.hours.find((x) => x.hour === h)?.n ?? 0;
+                return { label: `${String(h).padStart(2, '0')}:00`, value: n, detail: `${nf.format(n)} halaman` };
+              })}
+            />
+          </Card>
+
+          <Card className="p-4">
+            <SectionTitle>Aksi pengunjung</SectionTitle>
+            <HList items={data.events.map((e) => ({ label: EVENT_NAMES[e.key] ?? e.key, n: e.n }))} />
+          </Card>
+
+          <Breakdown title="Perangkat" data={data.devices} />
+          <Breakdown title="Sistem operasi" data={data.os} />
+          <Breakdown title="Peramban" data={data.browsers} />
+          <Breakdown title="Bahasa" data={data.langs} />
+          <Breakdown title="Kota pilihan" data={data.cities} />
+          <Breakdown title="Sumber kunjungan" data={data.referrers} />
+          <p className="m-0 px-1 text-[11px] text-muted">
+            Diperbarui {fullTime(data.generated_at)} AST. Statistik hanya mencakup pengunjung yang tidak mematikan "Statistik anonim".
+          </p>
+        </>
+      )}
+    </>
+  );
+}
+
+function Logs() {
+  const [kind, setKind] = useState<'views' | 'events'>('views');
+  const [rows, setRows] = useState<(PageViewRow | EventRow)[]>([]);
+  const [page, setPage] = useState(0);
+  const [done, setDone] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const loadPage = useCallback(
+    async (p: number, reset: boolean) => {
+      setBusy(true);
+      setError(null);
+      try {
+        const next = kind === 'views' ? await fetchPageViews(p) : await fetchEvents(p);
+        setRows((r) => (reset ? next : [...r, ...next]));
+        setDone(next.length < LOG_PAGE);
+        setPage(p);
+      } catch (e) {
+        setError((e as Error).message);
+      } finally {
+        setBusy(false);
+      }
+    },
+    [kind],
+  );
+
+  useEffect(() => {
+    setRows([]);
+    loadPage(0, true);
+  }, [loadPage]);
+
+  const exportCsv = () => {
+    const stamp = new Date().toISOString().slice(0, 10);
+    downloadCsv(
+      `haramain-${kind === 'views' ? 'kunjungan' : 'aksi'}-${stamp}.csv`,
+      rows.map((r) => ({ ...r, waktu_ast: fullTime(r.created_at) })),
+    );
+  };
+
+  return (
+    <>
+      <div className="flex items-center justify-between gap-2">
+        <Chips<'views' | 'events'>
+          label="Jenis log"
+          value={kind}
+          onChange={setKind}
+          options={[
+            { value: 'views', label: 'Kunjungan halaman' },
+            { value: 'events', label: 'Aksi' },
+          ]}
+        />
+        <button
+          type="button"
+          onClick={exportCsv}
+          disabled={rows.length === 0}
+          className="flex h-10 shrink-0 cursor-pointer items-center gap-1.5 rounded-xl border border-line bg-white px-3 text-xs font-bold disabled:opacity-50"
+        >
+          <Download aria-hidden size={16} /> CSV
+        </button>
+      </div>
+
+      {error && <p className="m-0 rounded-xl bg-[#FDE2E0] px-3 py-2 text-xs font-semibold text-[#9B1C14]">{error}</p>}
+
+      <Card className="overflow-hidden">
+        {rows.length === 0 && !busy ? (
+          <p className="m-0 p-4 text-sm text-muted">Belum ada log.</p>
+        ) : (
+          <ul className="m-0 list-none p-0">
+            {rows.map((r) => {
+              const isEvent = 'name' in r;
+              const title = isEvent ? EVENT_NAMES[r.name] ?? r.name : PAGE_NAMES[r.path] ?? r.path;
+              const sub = isEvent ? `${r.path ?? ''}${Object.keys(r.props ?? {}).length ? ` · ${JSON.stringify(r.props)}` : ''}` : `${r.path}${r.referrer_host ? ` · dari ${r.referrer_host}` : ''}`;
+              return (
+                <li key={`${isEvent ? 'e' : 'v'}${r.id}`} className="flex items-start gap-3 border-b border-line-soft px-4 py-2.5 last:border-b-0">
+                  <div className="min-w-0 flex-1">
+                    <p className="m-0 text-[13px] font-bold">{title}</p>
+                    <p className="m-0 truncate text-[11px] text-muted">{sub}</p>
+                  </div>
+                  <div className="shrink-0 text-right">
+                    <p className="m-0 text-[11px] font-semibold tabular-nums">{fullTime(r.created_at)}</p>
+                    <p className="m-0 font-mono text-[10px] text-muted" title={r.visitor_id}>
+                      {r.user_id ? 'akun · ' : ''}#{r.visitor_id.slice(0, 6)}
+                    </p>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </Card>
+
+      {!done && rows.length > 0 && (
+        <button
+          type="button"
+          onClick={() => loadPage(page + 1, false)}
+          disabled={busy}
+          className="h-11 cursor-pointer rounded-2xl border border-ink bg-white text-sm font-bold disabled:opacity-60"
+        >
+          {busy ? 'Memuat…' : 'Muat lebih banyak'}
+        </button>
+      )}
+      <p className="m-0 px-1 text-[11px] text-muted">Waktu dalam AST. #kode = 6 karakter awal ID acak perangkat pengunjung.</p>
+    </>
+  );
+}
+
+export default function AdminPage() {
+  const { user, isAdmin, loading } = useAuth();
+  const [tab, setTab] = useState<'overview' | 'logs'>('overview');
+
+  return (
+    <>
+      <PageHeader title="Dasbor Admin" subtitle="Statistik & log pengunjung Haramain Life">
+        {isAdmin && (
+          <DarkSegmented<'overview' | 'logs'>
+            label="Bagian dasbor"
+            value={tab}
+            onChange={setTab}
+            options={[
+              { value: 'overview', label: 'Ringkasan' },
+              { value: 'logs', label: 'Log' },
+            ]}
+          />
+        )}
+      </PageHeader>
+      <Page>
+        {loading ? (
+          <div className="h-40 animate-pulse rounded-[20px] bg-line" role="status" aria-label="Memuat" />
+        ) : !user || !isAdmin ? (
+          <Card className="flex flex-col items-center gap-3 p-6 text-center">
+            <ShieldAlert aria-hidden size={36} className="text-gold-nav" />
+            <p className="m-0 text-base font-extrabold">Khusus admin</p>
+            <p className="m-0 text-sm text-muted">
+              {user ? 'Akun ini belum terdaftar sebagai admin. Tambahkan lewat SQL di Supabase (lihat docs/SUPABASE.md bagian 5).' : 'Masuk dengan akun admin untuk melihat dasbor.'}
+            </p>
+            {!user && (
+              <Link to="/masuk?next=%2Fadmin" className="flex h-11 items-center rounded-full bg-gold px-5 text-sm font-extrabold text-ink">
+                Masuk
+              </Link>
+            )}
+          </Card>
+        ) : tab === 'overview' ? (
+          <Overview />
+        ) : (
+          <Logs />
+        )}
+      </Page>
+    </>
+  );
+}
