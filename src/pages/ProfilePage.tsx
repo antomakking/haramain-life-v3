@@ -9,6 +9,7 @@ import { analyticsEnabled, setAnalyticsEnabled, trackEvent } from '../lib/analyt
 import { isValidPhone, normalizePhone } from '../lib/phone';
 import { PageHeader } from '../components/PageHeader';
 import { Page } from '../components/ui';
+import { SaranForm } from '../components/SaranForm';
 
 function Row({ Icon, label, children }: { Icon: LucideIcon; label: string; children?: ReactNode }) {
   return (
@@ -278,6 +279,8 @@ export default function ProfilePage() {
           </div>
           <p className="m-0 mx-1 mt-1.5 text-[11px] text-muted">{t('analytics_hint')}</p>
         </section>
+
+        <SaranForm />
 
         <section>
           <h2 className="m-0 mx-1 mb-2 text-xs font-extrabold tracking-wide text-muted">{t('about_section')}</h2>

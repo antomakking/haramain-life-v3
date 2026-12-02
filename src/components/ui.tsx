@@ -20,12 +20,14 @@ export function DarkSegmented<T extends string>({
   onChange: (v: T) => void;
   label: string;
 }) {
+  // Lima opsi atau lebih: lebar kolom mengikuti teks agar label panjang tidak terpotong
+  const many = options.length > 4;
   return (
     <div
       role="radiogroup"
       aria-label={label}
-      className="grid gap-1.5 rounded-[14px] bg-ink-2 p-1"
-      style={{ gridTemplateColumns: `repeat(${options.length}, minmax(0, 1fr))` }}
+      className={`grid rounded-[14px] bg-ink-2 p-1 ${many ? 'gap-0.5' : 'gap-1.5'}`}
+      style={{ gridTemplateColumns: many ? `repeat(${options.length}, auto)` : `repeat(${options.length}, minmax(0, 1fr))` }}
     >
       {options.map((o) => {
         const on = o.value === value;
@@ -36,7 +38,7 @@ export function DarkSegmented<T extends string>({
             role="radio"
             aria-checked={on}
             onClick={() => onChange(o.value)}
-            className={`h-10 cursor-pointer rounded-[11px] border-0 text-[13px] font-bold transition-colors ${
+            className={`h-10 cursor-pointer rounded-[11px] border-0 font-bold whitespace-nowrap transition-colors ${many ? 'px-2 text-[12px]' : 'text-[13px]'} ${
               on ? 'bg-gold text-ink' : 'bg-transparent text-white'
             }`}
           >

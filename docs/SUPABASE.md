@@ -79,6 +79,10 @@ Berita media dan daftar video kanal YouTube diambil otomatis oleh fungsi server 
 
 Jalankan `supabase/migrations/0006_quran_tadarus.sql`. File ini membuat tabel `quran_logs` (catatan tadarus) dan `quran_marks` (batas bacaan terakhir), masing-masing hanya bisa dibaca dan diubah pemiliknya. Tanpa SQL ini fitur tetap jalan, tetapi data hanya tersimpan di perangkat.
 
+### Saran pengembangan
+
+Jalankan `supabase/migrations/0007_saran_pengembangan.sql`. File ini membuat tabel `saran`. Siapa pun (tamu maupun pengguna masuk) bisa mengirim saran dari halaman Profil, tetapi hanya admin yang bisa membaca, mengubah status, dan menghapusnya (dasbor admin → tab **Saran**). Batas kiriman: 5 saran per pengguna per hari, dan 60 saran tamu per jam secara keseluruhan.
+
 ## Keamanan kunci
 
 - **Publishable key** (`sb_publishable_…`) boleh ada di aplikasi.
