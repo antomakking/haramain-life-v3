@@ -10,6 +10,8 @@ import { AST_TZ } from '../lib/prayer';
 import { downloadCsv, fetchDashboard, fetchEvents, fetchPageViews, fetchUsers, sendPasswordReset, LOG_PAGE, type AdminUser, type Dashboard, type EventRow, type KeyCount, type PageViewRow } from '../lib/admin';
 import { whatsappUrl } from '../lib/phone';
 import ContentAdmin from './admin/ContentAdmin';
+import SaranAdmin from './admin/SaranAdmin';
+import { countSaranBaru } from '../lib/saran';
 import { PageHeader } from '../components/PageHeader';
 import { Card, Chips, DarkSegmented, Page, SectionTitle } from '../components/ui';
 
@@ -620,15 +622,21 @@ function Users() {
   );
 }
 
+type Tab = 'overview' | 'users' | 'logs' | 'content' | 'saran';
+
 export default function AdminPage() {
   const { user, isAdmin, loading } = useAuth();
-  const [tab, setTab] = useState<'overview' | 'users' | 'logs' | 'content'>('overview');
+  const [tab, setTab] = useState<Tab>('overview');
+  const [saranBaru, setSaranBaru] = useState(0);
+  useEffect(() => {
+    if (isAdmin) countSaranBaru().then(setSaranBaru);
+  }, [isAdmin, tab]);
 
   return (
     <>
       <PageHeader title="Dasbor Admin" subtitle="Statistik & log pengunjung Haramain Life">
         {isAdmin && (
-          <DarkSegmented<'overview' | 'users' | 'logs' | 'content'>
+          <DarkSegmented<Tab>
             label="Bagian dasbor"
             value={tab}
             onChange={setTab}
@@ -637,6 +645,7 @@ export default function AdminPage() {
               { value: 'users', label: 'Pengguna' },
               { value: 'logs', label: 'Log' },
               { value: 'content', label: 'Konten' },
+              { value: 'saran', label: saranBaru ? `Saran (${saranBaru})` : 'Saran' },
             ]}
           />
         )}
@@ -663,6 +672,8 @@ export default function AdminPage() {
           <Users />
         ) : tab === 'content' ? (
           <ContentAdmin />
+        ) : tab === 'saran' ? (
+          <SaranAdmin />
         ) : (
           <Logs />
         )}
