@@ -17,6 +17,8 @@ export interface Bi {
 export interface StreamInfo {
   /** ID kanal YouTube resmi; dipakai agar selalu memutar siaran yang sedang tayang. */
   channelId: string;
+  /** ID video siaran yang diketahui aktif; dicoba lebih dulu, lalu jatuh ke kanal. */
+  videoIds: string[];
   embedUrl: string;
   externalUrl: string;
   shortSubtitle: Bi;

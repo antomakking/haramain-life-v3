@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, Navigate, useNavigate, useParams } from 'react-router';
 import { ExternalLink, Mic, Play } from 'lucide-react';
 import { pick, useI18n } from '../i18n';
@@ -7,6 +7,7 @@ import { useNow } from '../hooks/useNow';
 import { isFridayAst, nextPrayer, remaining, formatAst, type City } from '../lib/prayer';
 import { crowdNow } from '../lib/crowd';
 import { trackEvent } from '../lib/analytics';
+import { embedUrl, loadYouTubeApi, type LiveSource } from '../lib/youtube';
 import { FRIDAY_KHATIB, STREAMS } from '../data/portal';
 import { PageHeader } from '../components/PageHeader';
 import { Card, CityToggle, Page } from '../components/ui';
@@ -23,24 +24,69 @@ const LANGS = [
 
 function YouTubePlayer({ city }: { city: City }) {
   const { t } = useI18n();
-  const [playing, setPlaying] = useState(false);
   const stream = STREAMS[city];
-  // Embed per kanal (bukan per video): ID video siaran langsung berganti tiap siaran dimulai ulang,
-  // sedangkan live_stream?channel= selalu menunjuk siaran yang sedang tayang.
-  const src = `https://www.youtube.com/embed/live_stream?channel=${stream.channelId}&autoplay=1&rel=0&playsinline=1`;
+  // Urutan sumber: video siaran yang diketahui aktif → siaran kanal resmi.
+  // ID siaran YouTube bisa berganti sewaktu-waktu, jadi bila satu gagal, pindah otomatis ke berikutnya.
+  const sources = useMemo<LiveSource[]>(
+    () => [...(stream.videoIds ?? []).map((id) => ({ kind: 'video' as const, id })), { kind: 'channel' as const, id: stream.channelId }],
+    [stream],
+  );
+  const [playing, setPlaying] = useState(false);
+  const [index, setIndex] = useState(0);
+  const [failed, setFailed] = useState(false);
+  const frame = useRef<HTMLIFrameElement>(null);
   const channel = stream.externalUrl.match(/@([^/]+)/)?.[1] ?? 'YouTube';
   const mosque = t(city === 'makkah' ? 'haram' : 'nabawi');
 
-  useEffect(() => setPlaying(false), [city]);
+  useEffect(() => {
+    setPlaying(false);
+    setIndex(0);
+    setFailed(false);
+  }, [city]);
+
+  // Pantau error pemutar YouTube; bila sumber tidak tersedia, coba sumber berikutnya
+  useEffect(() => {
+    if (!playing || !frame.current) return;
+    let player: { destroy: () => void } | null = null;
+    let alive = true;
+    loadYouTubeApi()
+      .then((YT) => {
+        if (!alive || !frame.current) return;
+        player = new YT.Player(frame.current, {
+          events: {
+            onError: () => {
+              if (!alive) return;
+              setIndex((i) => {
+                if (i + 1 < sources.length) return i + 1;
+                setFailed(true);
+                return i;
+              });
+            },
+          },
+        });
+      })
+      .catch(() => {});
+    return () => {
+      alive = false;
+      // destroy() akan menghapus iframe; cukup lepaskan referensi
+      player = null;
+    };
+  }, [playing, index, sources.length]);
+
+  const nextSource = () => {
+    setFailed(false);
+    setIndex((i) => (i + 1) % sources.length);
+  };
 
   return (
     <div className="flex flex-col gap-2">
       <div className="relative aspect-video overflow-hidden rounded-[22px] bg-[#0B1712]">
         {playing ? (
           <iframe
-            key={city}
+            ref={frame}
+            key={`${city}-${index}`}
             className="absolute inset-0 h-full w-full border-0"
-            src={src}
+            src={embedUrl(sources[index])}
             title={t('live_title')}
             allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
             allowFullScreen
@@ -64,16 +110,28 @@ function YouTubePlayer({ city }: { city: City }) {
           </button>
         )}
       </div>
+      {failed && (
+        <p role="alert" className="m-0 rounded-xl bg-[#FDE2E0] px-3 py-2 text-xs font-semibold text-[#9B1C14]">
+          {t('live_unavailable')}
+        </p>
+      )}
       <div className="flex items-center justify-between gap-2 px-1">
-        <span className="text-xs text-muted">{t('source_youtube', { channel })}</span>
-        <a
-          href={stream.externalUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="flex min-h-8 items-center gap-1 text-xs font-bold text-leaf"
-        >
-          {t('open_youtube')} <ExternalLink aria-hidden size={13} />
-        </a>
+        <span className="min-w-0 truncate text-xs text-muted">{t('source_youtube', { channel })}</span>
+        <div className="flex shrink-0 items-center gap-3">
+          {playing && sources.length > 1 && (
+            <button type="button" onClick={nextSource} className="min-h-8 cursor-pointer border-0 bg-transparent p-0 text-xs font-bold text-leaf">
+              {t('other_source')}
+            </button>
+          )}
+          <a
+            href={stream.externalUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex min-h-8 items-center gap-1 text-xs font-bold text-leaf"
+          >
+            {t('open_youtube')} <ExternalLink aria-hidden size={13} />
+          </a>
+        </div>
       </div>
     </div>
   );

@@ -84,6 +84,8 @@ const dict = {
   play_youtube: { id: 'Putar siaran YouTube', en: 'Play YouTube stream' },
   source_youtube: { id: 'Sumber: YouTube · {channel}', en: 'Source: YouTube · {channel}' },
   open_youtube: { id: 'Buka di YouTube', en: 'Open in YouTube' },
+  other_source: { id: 'Sumber lain', en: 'Other source' },
+  live_unavailable: { id: 'Siaran sedang tidak bisa diputar di aplikasi. Ketuk "Buka di YouTube" untuk menonton langsung.', en: 'The stream cannot be played in the app right now. Tap "Open in YouTube" to watch.' },
   crowd: { id: 'Kepadatan', en: 'Crowd' },
   see_trend: { id: 'Lihat tren', en: 'See trends' },
   friday_only: { id: 'KHUSUS HARI JUMAT', en: 'FRIDAYS ONLY' },
