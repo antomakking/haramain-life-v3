@@ -61,6 +61,10 @@ select id from auth.users where email = 'EMAIL_ANDA@contoh.com';
 
 Admin dapat membaca log kunjungan di halaman **/admin** (tautan "Dasbor admin" muncul di Profil).
 
+## 7. Data pengguna (tahap 3b)
+
+Jalankan `supabase/migrations/0004_tahap3b_data_pengguna.sql`. File ini menambah kolom **no. HP** dan **lokasi** di profil (diisi pengguna saat mendaftar atau di Profil) dan fungsi `admin_users` untuk tab **Pengguna** di dasbor admin (cari, unduh CSV, kirim email reset kata sandi).
+
 ## 6. Dasbor admin (tahap 3)
 
 Jalankan juga `supabase/migrations/0002_tahap3_dasbor_admin.sql` di SQL Editor. File ini membuat fungsi `admin_dashboard` yang merangkum statistik (hanya bisa dipanggil admin).

@@ -5,6 +5,16 @@ import { supabase } from '../lib/supabase';
 export interface Profile {
   id: string;
   full_name: string | null;
+  phone: string | null;
+  location: string | null;
+}
+
+export interface SignUpData {
+  name: string;
+  email: string;
+  password: string;
+  phone: string;
+  location: string;
 }
 
 interface AuthValue {
@@ -18,7 +28,8 @@ interface AuthValue {
   /** true saat pengguna membuka tautan "atur ulang kata sandi" dari email */
   recovering: boolean;
   signIn: (email: string, password: string) => Promise<string | null>;
-  signUp: (name: string, email: string, password: string) => Promise<{ error: string | null; needsConfirm: boolean }>;
+  signUp: (data: SignUpData) => Promise<{ error: string | null; needsConfirm: boolean }>;
+  updateProfile: (fields: Partial<Pick<Profile, 'full_name' | 'phone' | 'location'>>) => Promise<string | null>;
   signInWithGoogle: () => Promise<string | null>;
   sendReset: (email: string) => Promise<string | null>;
   updatePassword: (password: string) => Promise<string | null>;
@@ -59,7 +70,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     // Dijalankan terpisah dari onAuthStateChange agar tidak mengunci klien Supabase
     supabase
       .from('profiles')
-      .select('id, full_name')
+      .select('id, full_name, phone, location')
       .eq('id', userId)
       .maybeSingle()
       .then(({ data }) => alive && setProfile(data));
@@ -79,11 +90,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return error ? error.message : null;
   }, []);
 
-  const signUp = useCallback(async (name: string, email: string, password: string) => {
+  const signUp = useCallback(async ({ name, email, password, phone, location: place }: SignUpData) => {
     const { data, error } = await supabase.auth.signUp({
       email,
       password,
-      options: { data: { full_name: name }, emailRedirectTo: `${location.origin}/profil` },
+      options: { data: { full_name: name, phone, location: place }, emailRedirectTo: `${location.origin}/profil` },
     });
     return { error: error ? error.message : null, needsConfirm: !error && !data.session };
   }, []);
@@ -106,6 +117,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (!error) setRecovering(false);
     return error ? error.message : null;
   }, []);
+
+  const updateProfile = useCallback(
+    async (fields: Partial<Pick<Profile, 'full_name' | 'phone' | 'location'>>) => {
+      if (!userId) return 'not signed in';
+      const { data, error } = await supabase
+        .from('profiles')
+        .update({ ...fields, updated_at: new Date().toISOString() })
+        .eq('id', userId)
+        .select('id, full_name, phone, location')
+        .single();
+      if (error) return error.message;
+      setProfile(data);
+      return null;
+    },
+    [userId],
+  );
 
   const signOut = useCallback(async () => {
     await supabase.auth.signOut();
@@ -130,12 +157,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       recovering,
       signIn,
       signUp,
+      updateProfile,
       signInWithGoogle,
       sendReset,
       updatePassword,
       signOut,
     }),
-    [loading, session, user, profile, displayName, isAdmin, recovering, signIn, signUp, signInWithGoogle, sendReset, updatePassword, signOut],
+    [loading, session, user, profile, displayName, isAdmin, recovering, signIn, signUp, updateProfile, signInWithGoogle, sendReset, updatePassword, signOut],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

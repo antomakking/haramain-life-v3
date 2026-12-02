@@ -67,6 +67,12 @@ docs/SUPABASE.md           Panduan penyiapan Supabase
 
 ## Riwayat perubahan
 
+### Tahap 3b — data pengguna
+
+- Formulir daftar meminta no. HP/WhatsApp & lokasi (kota); pengguna bisa mengubahnya di Profil → Data akun.
+- Dasbor admin tab **Pengguna**: nama, email, no. HP (tautan WhatsApp), lokasi, tanggal daftar, terakhir masuk, status konfirmasi email, jumlah jurnal; cari; unduh CSV; kirim email reset kata sandi.
+- SQL: `0003_hak_akses_data_api.sql` (hak akses Data API) & `0004_tahap3b_data_pengguna.sql`.
+
 ### Tahap 3 — dasbor admin
 
 - Halaman `/admin` (khusus admin): ringkasan pengunjung, halaman dibuka, pengunjung baru, akun, pemakaian sebagai aplikasi; grafik harian & per jam; halaman terpopuler; aksi pengunjung; perangkat, OS, peramban, bahasa, kota, sumber kunjungan.

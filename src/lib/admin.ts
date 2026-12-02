@@ -59,6 +59,36 @@ export interface EventRow {
 
 export const LOG_PAGE = 50;
 
+export interface AdminUser {
+  id: string;
+  email: string;
+  full_name: string | null;
+  phone: string | null;
+  location: string | null;
+  created_at: string;
+  last_sign_in_at: string | null;
+  email_confirmed_at: string | null;
+  is_admin: boolean;
+  journal_count: number;
+  total_count: number;
+}
+
+export async function fetchUsers(search: string, page: number): Promise<AdminUser[]> {
+  const { data, error } = await supabase.rpc('admin_users', {
+    p_search: search || null,
+    p_limit: LOG_PAGE,
+    p_offset: page * LOG_PAGE,
+  });
+  if (error) throw error;
+  return (data ?? []) as AdminUser[];
+}
+
+/** Kirim email atur ulang kata sandi ke pengguna (lewat layanan email Supabase). */
+export async function sendPasswordReset(email: string): Promise<string | null> {
+  const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: `${location.origin}/masuk?tab=sandi-baru` });
+  return error ? error.message : null;
+}
+
 export async function fetchPageViews(page: number): Promise<PageViewRow[]> {
   const from = page * LOG_PAGE;
   const { data, error } = await supabase

@@ -1,11 +1,12 @@
-import { useState, type ReactNode } from 'react';
+import { useState, type FormEvent, type ReactNode } from 'react';
 import { Link } from 'react-router';
-import { BarChart3, Bell, LayoutDashboard, ChevronRight, Download, Info, Languages, LogOut, MapPin, Shield, User, type LucideIcon } from 'lucide-react';
+import { BarChart3, Bell, LayoutDashboard, Pencil, Phone as PhoneIcon, ChevronRight, Download, Info, Languages, LogOut, MapPin, Shield, User, type LucideIcon } from 'lucide-react';
 import { useI18n } from '../i18n';
 import { useAppState } from '../state/AppState';
 import { usePwaInstall } from '../lib/pwa';
 import { useAuth } from '../state/Auth';
 import { analyticsEnabled, setAnalyticsEnabled, trackEvent } from '../lib/analytics';
+import { isValidPhone, normalizePhone } from '../lib/phone';
 import { PageHeader } from '../components/PageHeader';
 import { Page } from '../components/ui';
 
@@ -45,6 +46,107 @@ function MiniSeg<T extends string>({ value, onChange, options, label }: { value:
         </button>
       ))}
     </div>
+  );
+}
+
+function AccountDetails() {
+  const { t } = useI18n();
+  const auth = useAuth();
+  const p = auth.profile;
+  const [editing, setEditing] = useState(false);
+  const [name, setName] = useState('');
+  const [phone, setPhone] = useState('');
+  const [place, setPlace] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  const missing = !p?.phone || !p?.location;
+
+  const start = () => {
+    setName(p?.full_name ?? auth.displayName ?? '');
+    setPhone(p?.phone ?? '');
+    setPlace(p?.location ?? '');
+    setMsg(null);
+    setEditing(true);
+  };
+
+  const save = async (e: FormEvent) => {
+    e.preventDefault();
+    if (phone.trim() && !isValidPhone(phone)) return setMsg({ ok: false, text: t('err_phone') });
+    setBusy(true);
+    const err = await auth.updateProfile({
+      full_name: name.trim() || null,
+      phone: phone.trim() ? normalizePhone(phone) : null,
+      location: place.trim() || null,
+    });
+    setBusy(false);
+    if (err) setMsg({ ok: false, text: t('err_generic') });
+    else {
+      setEditing(false);
+      setMsg({ ok: true, text: t('saved') });
+    }
+  };
+
+  const input = 'h-11 rounded-xl border border-[#D8CFBD] bg-white px-3 text-[15px] outline-none focus:border-ink';
+
+  return (
+    <section>
+      <div className="mx-1 mb-2 flex items-center justify-between">
+        <h2 className="m-0 text-xs font-extrabold tracking-wide text-muted">{t('account_data')}</h2>
+        {!editing && (
+          <button type="button" onClick={start} className="flex min-h-8 cursor-pointer items-center gap-1 border-0 bg-transparent p-0 text-xs font-bold text-leaf">
+            <Pencil aria-hidden size={14} /> {t('edit')}
+          </button>
+        )}
+      </div>
+      {!editing && missing && (
+        <button type="button" onClick={start} className="mb-2 w-full cursor-pointer rounded-xl border-0 bg-cream px-3 py-2.5 text-left text-xs font-semibold text-[#3D2A06]">
+          {t('complete_profile')}
+        </button>
+      )}
+      {editing ? (
+        <form onSubmit={save} className="flex flex-col gap-3 rounded-[20px] border border-line bg-white p-4">
+          <label className="flex flex-col gap-1.5">
+            <span className="text-xs font-bold text-muted">{t('full_name')}</span>
+            <input value={name} onChange={(e) => setName(e.target.value)} maxLength={120} autoComplete="name" className={input} />
+          </label>
+          <label className="flex flex-col gap-1.5">
+            <span className="text-xs font-bold text-muted">{t('phone')}</span>
+            <input type="tel" inputMode="tel" value={phone} onChange={(e) => setPhone(e.target.value)} maxLength={20} placeholder="0812xxxxxxxx" autoComplete="tel" className={input} />
+          </label>
+          <label className="flex flex-col gap-1.5">
+            <span className="text-xs font-bold text-muted">{t('location')}</span>
+            <input value={place} onChange={(e) => setPlace(e.target.value)} maxLength={80} placeholder={t('location_ph')} autoComplete="address-level2" className={input} />
+          </label>
+          {msg && !msg.ok && (
+            <p role="alert" className="m-0 rounded-xl bg-[#FDE2E0] px-3 py-2 text-xs font-semibold text-[#9B1C14]">
+              {msg.text}
+            </p>
+          )}
+          <div className="grid grid-cols-2 gap-2">
+            <button type="button" onClick={() => setEditing(false)} className="h-11 cursor-pointer rounded-xl border border-line bg-white text-sm font-bold">
+              {t('cancel')}
+            </button>
+            <button type="submit" disabled={busy} className="h-11 cursor-pointer rounded-xl border-0 bg-ink text-sm font-extrabold text-white disabled:opacity-70">
+              {t('save')}
+            </button>
+          </div>
+        </form>
+      ) : (
+        <div className="overflow-hidden rounded-[20px] border border-line bg-white">
+          <Row Icon={PhoneIcon} label={t('phone')}>
+            <span className={`text-sm ${p?.phone ? 'font-bold' : 'text-muted'}`}>{p?.phone ?? t('not_filled')}</span>
+          </Row>
+          <Row Icon={MapPin} label={t('location').split(' (')[0]}>
+            <span className={`max-w-[50%] truncate text-sm ${p?.location ? 'font-bold' : 'text-muted'}`}>{p?.location ?? t('not_filled')}</span>
+          </Row>
+        </div>
+      )}
+      {msg?.ok && (
+        <p role="status" className="m-0 mx-1 mt-1.5 text-xs font-semibold text-pine">
+          {msg.text}
+        </p>
+      )}
+    </section>
   );
 }
 
@@ -115,6 +217,7 @@ export default function ProfilePage() {
       </PageHeader>
 
       <Page>
+        {auth.user && <AccountDetails />}
         {auth.isAdmin && (
           <Link to="/admin" className="flex min-h-14 items-center gap-3 rounded-[20px] bg-cream px-4 font-extrabold">
             <LayoutDashboard aria-hidden size={20} className="text-pine" />
