@@ -37,8 +37,12 @@ export function loadYouTubeApi(): Promise<YTNamespace> {
 
 export type LiveSource = { kind: 'video'; id: string } | { kind: 'channel'; id: string };
 
-export function embedUrl(src: LiveSource): string {
-  const params = `autoplay=1&rel=0&playsinline=1&enablejsapi=1&origin=${encodeURIComponent(location.origin)}`;
+/**
+ * URL embed. Peramban hanya mengizinkan putar otomatis tanpa ketukan bila suara dimatikan,
+ * jadi saat halaman dibuka video diputar senyap (mute=1); penonton mengetuk ikon speaker untuk suara.
+ */
+export function embedUrl(src: LiveSource, muted = false): string {
+  const params = `autoplay=1${muted ? '&mute=1' : ''}&rel=0&playsinline=1&enablejsapi=1&origin=${encodeURIComponent(location.origin)}`;
   return src.kind === 'video'
     ? `https://www.youtube.com/embed/${src.id}?${params}`
     : `https://www.youtube.com/embed/live_stream?channel=${src.id}&${params}`;
