@@ -59,6 +59,7 @@ docs/SUPABASE.md           Panduan penyiapan Supabase
 | `/audio-adzan` | Audio adzan Haramain, talbiyah, tilawah |
 | `/doa` | Doa & wirid + tasbih digital |
 | `/roaming` | Info paket roaming & eSIM (pulsa.haramainlife.com) |
+| `/belajar/haji`, `/belajar/umrah` | Panduan manasik langkah demi langkah, rukun & wajib, larangan ihram, progres belajar |
 | `/kajian` | Jadwal kajian Masjidil Haram & Masjid Nabawi (filter kota & hari, perkiraan jam, lokasi pintu) |
 | `/jurnal`, `/riwayat` | Wajib login (aktif di tahap 2) |
 | `/store` | Store buku digital & oleh-oleh |
@@ -67,6 +68,11 @@ docs/SUPABASE.md           Panduan penyiapan Supabase
 | `/admin` | Dasbor admin (statistik & log) |
 
 ## Riwayat perubahan
+
+### Belajar Haji & Umrah
+
+- Dua kartu baru di beranda: **Belajar Haji** dan **Belajar Umrah** (`/belajar/:jenis`), materi di `src/data/belajar.ts`.
+- Tab Langkah (garis waktu, bacaan Arab + latin + arti, tombol "Tandai sudah paham" dengan progres tersimpan di perangkat), Rukun & Wajib, dan Larangan ihram.
 
 ### Fitur Kajian
 

@@ -121,7 +121,8 @@ export type EventName =
   | 'open_roaming_portal'
   | 'sign_up'
   | 'sign_in'
-  | 'journal_add';
+  | 'journal_add'
+  | 'belajar_step_done';
 
 export function trackEvent(name: EventName, props: Record<string, string | number | boolean> = {}) {
   if (!analyticsEnabled()) return;
