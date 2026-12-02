@@ -22,6 +22,10 @@ Yang dibuat:
 
 Alamat IP tidak disimpan. Pengunjung bisa mematikan statistik di **Profil → Statistik anonim**.
 
+### 1b. Hak akses Data API (wajib untuk proyek baru)
+
+Proyek Supabase yang dibuat sejak 30 Mei 2026 tidak otomatis membuka tabel ke aplikasi. Jalankan juga `supabase/migrations/0003_hak_akses_data_api.sql`. Tanpa file ini, status admin, profil, dan Jurnal Ibadah tidak terbaca walaupun datanya ada.
+
 ## 2. Atur alamat aplikasi (Authentication → URL Configuration)
 
 - **Site URL**: alamat aplikasi setelah dipasang (mis. `https://haramainlife.com`). Selama belum deploy, isi `http://localhost:3000`.
