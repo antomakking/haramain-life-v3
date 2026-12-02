@@ -6,10 +6,13 @@ const COLORS: Record<MapPoi['category'], string> = {
   gate: '#13261D',
   sacred: '#B07A12',
   health: '#C62828',
+  hotel: '#1D5C8C',
+  food: '#C2571B',
 };
+const DEFAULT_LABEL: Record<MapPoi['category'], string> = { gate: 'G', sacred: '★', health: '+', hotel: 'H', food: '•' };
 
 function markerIcon(poi: MapPoi, selected: boolean) {
-  const label = poi.category === 'gate' ? poi.gateNo ?? 'G' : poi.category === 'sacred' ? '★' : '+';
+  const label = poi.gateNo ?? DEFAULT_LABEL[poi.category];
   const bg = selected ? '#E2B24C' : COLORS[poi.category];
   const fg = selected ? '#13261D' : '#FFFFFF';
   const size = selected ? 40 : 32;

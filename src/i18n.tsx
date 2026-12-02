@@ -321,6 +321,7 @@ const dict = {
   menu_audio: { id: 'Audio Adzan', en: 'Adhan Audio' },
   menu_dua: { id: 'Dzikir & Doa', en: 'Dhikr & Duas' },
   menu_roaming: { id: 'Paket Roaming', en: 'Roaming Data' },
+  menu_hotel: { id: 'Hotel & Kuliner', en: 'Hotels & Food' },
   menu_kajian: { id: 'Jadwal Kajian', en: 'Lessons' },
 
   // Kajian
