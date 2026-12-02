@@ -32,7 +32,9 @@ src/
   data/portal/*.json       Data dari portal v2: siaran, imam, muadzin, khatib Jumat, profil ulama, peta
   data/products.ts         Katalog Store sementara
   components/              Kerangka aplikasi, navigasi bawah, header, peta Leaflet, gerbang login
-  pages/                   13 halaman sesuai mockup
+  pages/                   Halaman aplikasi (13 sesuai mockup + cuaca, audio, doa, roaming)
+  data/dhikr.ts, audio.ts  Teks doa & wirid, daftar audio
+  lib/weather.ts           Cuaca Open-Meteo & saran panas
 public/                    Logo, ikon PWA, favicon, sitemap
 ```
 
@@ -45,6 +47,10 @@ public/                    Logo, ikon PWA, favicon, sitemap
 | `/estimasi` | Estimasi manasik umroh |
 | `/peta` | Peta gerbang & layanan |
 | `/tren` | Tren keramaian mingguan |
+| `/cuaca` | Prakiraan cuaca (Open-Meteo) + saran ibadah |
+| `/audio-adzan` | Audio adzan Haramain, talbiyah, tilawah |
+| `/doa` | Doa & wirid + tasbih digital |
+| `/roaming` | Info paket roaming & eSIM (pulsa.haramainlife.com) |
 | `/jurnal`, `/riwayat` | Wajib login (aktif di tahap 2) |
 | `/store` | Store buku digital & oleh-oleh |
 | `/masuk` | Masuk / daftar |
@@ -58,6 +64,7 @@ public/                    Logo, ikon PWA, favicon, sitemap
 - Waktu shalat kini dihitung otomatis dengan metode Umm Al-Qura (sebelumnya angka tetap).
 - Data imam, muadzin, khatib Jumat, profil ulama, peta gerbang, dan siaran YouTube dipindahkan dari portal lama ke `src/data/portal/`.
 - Ikon aplikasi & favicon memakai logo Haramain Life.
+- Fitur portal lama ikut dipindahkan: prakiraan cuaca, audio adzan, doa & wirid, info paket roaming.
 
 ### Migrasi dari v2
 

@@ -93,6 +93,16 @@ export default defineConfig(() => {
               },
             },
             {
+              urlPattern: /^https:\/\/api\.open-meteo\.com\/.*/i,
+              handler: 'NetworkFirst',
+              options: {
+                cacheName: 'weather-api-cache',
+                networkTimeoutSeconds: 6,
+                expiration: { maxEntries: 10, maxAgeSeconds: 60 * 60 * 24 },
+                cacheableResponse: { statuses: [0, 200] },
+              },
+            },
+            {
               urlPattern: /^https:\/\/i\.ytimg\.com\/.*/i,
               handler: 'StaleWhileRevalidate',
               options: {

@@ -6,6 +6,10 @@ import {
   BookOpen,
   Calculator,
   Clock,
+  CloudSun,
+  HandHeart,
+  Headphones,
+  Wifi,
   Landmark,
   Map,
   Mic2,
@@ -29,6 +33,10 @@ const menus: { to: string; label: TKey; Icon: LucideIcon; badge?: Badge }[] = [
   { to: '/peta', label: 'menu_map', Icon: Map },
   { to: '/tren', label: 'menu_trend', Icon: BarChart3 },
   { to: '/jurnal', label: 'menu_journal', Icon: BookOpen, badge: 'login' },
+  { to: '/cuaca', label: 'menu_weather', Icon: CloudSun },
+  { to: '/audio-adzan', label: 'menu_audio', Icon: Headphones },
+  { to: '/doa', label: 'menu_dua', Icon: HandHeart },
+  { to: '/roaming', label: 'menu_roaming', Icon: Wifi },
 ];
 
 const badgeStyle: Record<Badge, string> = {
