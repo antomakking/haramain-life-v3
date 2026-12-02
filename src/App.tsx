@@ -22,6 +22,7 @@ const AudioPage = lazy(() => import('./pages/AudioPage'));
 const DuaPage = lazy(() => import('./pages/DuaPage'));
 const RoamingPage = lazy(() => import('./pages/RoamingPage'));
 const KajianPage = lazy(() => import('./pages/KajianPage'));
+const BelajarPage = lazy(() => import('./pages/BelajarPage'));
 const AdminPage = lazy(() => import('./pages/AdminPage'));
 const NotFoundPage = lazy(() => import('./pages/NotFoundPage'));
 
@@ -48,6 +49,7 @@ export default function App() {
         <Route path="doa" element={<Lazy><DuaPage /></Lazy>} />
         <Route path="roaming" element={<Lazy><RoamingPage /></Lazy>} />
         <Route path="kajian" element={<Lazy><KajianPage /></Lazy>} />
+        <Route path="belajar/:jenis" element={<Lazy><BelajarPage /></Lazy>} />
         <Route path="admin" element={<Lazy><AdminPage /></Lazy>} />
         <Route path="tentang" element={<Lazy><InfoPage kind="about" /></Lazy>} />
         <Route path="privasi" element={<Lazy><InfoPage kind="privacy" /></Lazy>} />

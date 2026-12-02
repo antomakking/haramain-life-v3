@@ -33,6 +33,8 @@ const PAGE_NAMES: Record<string, string> = {
   '/doa': 'Doa & Wirid',
   '/roaming': 'Paket Roaming',
   '/kajian': 'Jadwal Kajian',
+  '/belajar/haji': 'Belajar Haji',
+  '/belajar/umrah': 'Belajar Umrah',
   '/tentang': 'Tentang',
   '/privasi': 'Kebijakan Privasi',
   '/admin': 'Admin',
@@ -49,6 +51,7 @@ const EVENT_NAMES: Record<string, string> = {
   sign_up: 'Daftar akun',
   sign_in: 'Masuk akun',
   journal_add: 'Tambah jurnal',
+  belajar_step_done: 'Tandai langkah manasik',
 };
 
 const LABELS: Record<string, string> = {

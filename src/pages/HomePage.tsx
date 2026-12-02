@@ -10,6 +10,7 @@ import {
   CloudSun,
   HandHeart,
   Headphones,
+  Tent,
   Wifi,
   Landmark,
   Map,
@@ -24,6 +25,18 @@ import { useNow } from '../hooks/useNow';
 import { formatAst, nextPrayer, remaining } from '../lib/prayer';
 import { crowdNow } from '../lib/crowd';
 import { CityToggle } from '../components/ui';
+
+/** Ikon Ka'bah sederhana (lucide belum punya). */
+function KaabaIcon({ size = 24 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinejoin="round" aria-hidden>
+      <path d="M12 3 3.5 6.5v10L12 21l8.5-4.5v-10L12 3Z" />
+      <path d="M3.5 6.5 12 10l8.5-3.5M12 10v11" />
+      <path d="M3.5 9.5 12 13l8.5-3.5" strokeWidth={2.6} />
+      <path d="M15 19.4v-4.6l2.6-1.1v4.3" />
+    </svg>
+  );
+}
 
 type Badge = 'live' | 'new' | 'login';
 const menus: { to: string; label: TKey; Icon: LucideIcon; badge?: Badge }[] = [
@@ -161,6 +174,27 @@ export default function HomePage() {
           </Link>
         ))}
       </nav>
+
+      {/* Belajar Haji & Umrah */}
+      <section className="grid grid-cols-2 gap-3 px-5 pt-7">
+        {(
+          [
+            { to: '/belajar/haji', title: 'learn_hajj', desc: 'learn_hajj_desc', tile: 'bg-gold', text: 'text-gold-deep', Icon: Tent },
+            { to: '/belajar/umrah', title: 'learn_umrah', desc: 'learn_umrah_desc', tile: 'bg-[#4FA38E]', text: 'text-[#2D7766]', Icon: KaabaIcon },
+          ] as const
+        ).map(({ to, title, desc, tile, text, Icon }) => (
+          <Link key={to} to={to} className="flex flex-col items-center gap-2 rounded-[22px] border border-line bg-white px-3 pt-5 pb-4 text-center">
+            <span className={`flex h-14 w-14 items-center justify-center rounded-[18px] text-white shadow-sm ${tile}`}>
+              <Icon aria-hidden size={28} />
+            </span>
+            <span className="mt-1 text-[15px] font-extrabold">{t(title)}</span>
+            <span className="text-xs leading-snug text-muted">{t(desc)}</span>
+            <span className={`mt-1 flex items-center gap-1 rounded-xl bg-sand px-3.5 py-1.5 text-[13px] font-bold ${text}`}>
+              {t('learn_open')} <ArrowRight aria-hidden size={14} />
+            </span>
+          </Link>
+        ))}
+      </section>
 
       {/* Sorotan */}
       <section className="pt-7 pl-5">
