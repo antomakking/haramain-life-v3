@@ -12,6 +12,8 @@ const HistoryPage = lazy(() => import('./pages/HistoryPage'));
 const ProfilePage = lazy(() => import('./pages/ProfilePage'));
 const LivePage = lazy(() => import('./pages/LivePage'));
 const PrayerTimesPage = lazy(() => import('./pages/PrayerTimesPage'));
+const PrayerCalendarPage = lazy(() => import('./pages/PrayerCalendarPage'));
+const QiblaPage = lazy(() => import('./pages/QiblaPage'));
 const ImamPage = lazy(() => import('./pages/ImamPage'));
 const EstimatorPage = lazy(() => import('./pages/EstimatorPage'));
 const GateMapPage = lazy(() => import('./pages/GateMapPage'));
@@ -48,6 +50,8 @@ export default function App() {
         <Route path="live" element={<Navigate to="/live/makkah" replace />} />
         <Route path="live/:city" element={<Lazy><LivePage /></Lazy>} />
         <Route path="jadwal-shalat" element={<Lazy><PrayerTimesPage /></Lazy>} />
+        <Route path="jadwal-shalat/kalender" element={<Lazy><PrayerCalendarPage /></Lazy>} />
+        <Route path="jadwal-shalat/kiblat" element={<Lazy><QiblaPage /></Lazy>} />
         <Route path="cuaca" element={<Lazy><WeatherPage /></Lazy>} />
         <Route path="berita" element={<Lazy><BeritaPage /></Lazy>} />
         <Route path="berita/:id" element={<Lazy><BeritaPage /></Lazy>} />

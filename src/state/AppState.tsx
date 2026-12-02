@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
-import type { City, PrayerKey } from '../lib/prayer';
+import type { City } from '../lib/prayer';
 
-type Reminders = Partial<Record<PrayerKey, boolean>>;
+type Reminders = Partial<Record<string, boolean>>;
 
 interface AppStateValue {
   city: City;
@@ -10,7 +10,7 @@ interface AppStateValue {
   cartCount: number;
   addToCart: (productId: string) => void;
   reminders: Reminders;
-  toggleReminder: (key: PrayerKey) => void;
+  toggleReminder: (key: string) => void;
   adhanEnabled: boolean;
   setAdhanEnabled: (v: boolean) => void;
 }
@@ -52,7 +52,7 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
     setCart((prev) => ({ ...prev, [id]: (prev[id] ?? 0) + 1 }));
   }, []);
 
-  const toggleReminder = useCallback((key: PrayerKey) => {
+  const toggleReminder = useCallback((key: string) => {
     setReminders((prev) => ({ ...prev, [key]: !prev[key] }));
   }, []);
 

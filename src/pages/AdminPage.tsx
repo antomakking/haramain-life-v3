@@ -24,6 +24,8 @@ const PAGE_NAMES: Record<string, string> = {
   '/live/makkah': 'Live Makkah',
   '/live/madinah': 'Live Madinah',
   '/jadwal-shalat': 'Jadwal Shalat',
+  '/jadwal-shalat/kalender': 'Kalender Shalat',
+  '/jadwal-shalat/kiblat': 'Arah Kiblat',
   '/imam': 'Imam & Muadzin',
   '/estimasi': 'Estimasi Manasik',
   '/peta': 'Peta Haramain',
