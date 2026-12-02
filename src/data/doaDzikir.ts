@@ -24,7 +24,6 @@ export interface Doa {
 export interface DoaCategory {
   id: string;
   title: string;
-  emoji: string;
   desc: string;
   items: Doa[];
   /** Kartu lebar di bagian atas. */
@@ -75,7 +74,6 @@ export const DOA_CATEGORIES: DoaCategory[] = [
   {
     id: 'quran',
     title: 'Doa-doa Pilihan dari Al-Qur’an',
-    emoji: '📖',
     desc: 'Doa para nabi dan orang shalih yang diabadikan Allah',
     wide: true,
     items: [
@@ -135,7 +133,6 @@ export const DOA_CATEGORIES: DoaCategory[] = [
   {
     id: 'pagi',
     title: 'Dzikir Pagi',
-    emoji: '🌅',
     desc: 'Dibaca setelah Subuh hingga matahari meninggi',
     items: [
       { id: 'p-kursi', title: 'Ayat Kursi', arabic: KURSI_AR, arti: KURSI_ARTI, ref: 'QS. Al-Baqarah: 255; HR. An-Nasa’i (Al-Kubra) & Al-Hakim (shahih)', note: 'Siapa membacanya di pagi hari, dijaga dari (gangguan) jin hingga petang.' },
@@ -169,7 +166,6 @@ export const DOA_CATEGORIES: DoaCategory[] = [
   {
     id: 'petang',
     title: 'Dzikir Petang',
-    emoji: '🌇',
     desc: 'Dibaca setelah Ashar hingga malam',
     items: [
       { id: 'm-kursi', title: 'Ayat Kursi', arabic: KURSI_AR, arti: KURSI_ARTI, ref: 'QS. Al-Baqarah: 255; HR. An-Nasa’i (Al-Kubra) & Al-Hakim (shahih)', note: 'Siapa membacanya di petang hari, dijaga hingga pagi.' },
@@ -202,7 +198,6 @@ export const DOA_CATEGORIES: DoaCategory[] = [
   {
     id: 'harian',
     title: 'Kegiatan Sehari-hari',
-    emoji: '🍽️',
     desc: 'Tidur, bangun, makan, berpakaian, keluar rumah',
     items: [
       { id: 'h-bangun', title: 'Bangun tidur', arabic: 'الْحَمْدُ لِلَّهِ الَّذِي أَحْيَانَا بَعْدَ مَا أَمَاتَنَا وَإِلَيْهِ النُّشُورُ', latin: 'Al-ḥamdu lillāhil-lażī aḥyānā ba‘da mā amātanā wa ilaihin-nusyūr', arti: 'Segala puji bagi Allah yang menghidupkan kami setelah mematikan kami, dan kepada-Nya kebangkitan.', ref: 'HR. Bukhari no. 6312' },
@@ -222,7 +217,6 @@ export const DOA_CATEGORIES: DoaCategory[] = [
   {
     id: 'haji-umrah',
     title: 'Ketika Haji & Umrah',
-    emoji: '🕋',
     desc: 'Talbiyah, thawaf, sa’i, Arafah, jumrah',
     items: [
       { id: 'u-talbiyah', title: 'Talbiyah', arabic: 'لَبَّيْكَ اللَّهُمَّ لَبَّيْكَ، لَبَّيْكَ لَا شَرِيكَ لَكَ لَبَّيْكَ، إِنَّ الْحَمْدَ وَالنِّعْمَةَ لَكَ وَالْمُلْكَ، لَا شَرِيكَ لَكَ', latin: 'Labbaikallāhumma labbaik, labbaika lā syarīka laka labbaik, innal-ḥamda wan-ni‘mata laka wal-mulk, lā syarīka lak', arti: 'Aku penuhi panggilan-Mu ya Allah, aku penuhi panggilan-Mu. Aku penuhi panggilan-Mu, tiada sekutu bagi-Mu. Sesungguhnya segala puji, nikmat, dan kerajaan milik-Mu, tiada sekutu bagi-Mu.', ref: 'HR. Bukhari no. 1549, Muslim no. 1184', note: 'Dibaca sejak ihram hingga memulai thawaf (umrah) atau melontar Jumrah Aqabah (haji).' },
@@ -244,7 +238,6 @@ export const DOA_CATEGORIES: DoaCategory[] = [
   {
     id: 'shalat',
     title: 'Dzikir & Doa Shalat',
-    emoji: '🕌',
     desc: 'Adzan, masjid, istiftah, ruku’, sujud, qunut',
     items: [
       { id: 's-adzan', title: 'Setelah adzan', arabic: 'اللَّهُمَّ رَبَّ هَذِهِ الدَّعْوَةِ التَّامَّةِ، وَالصَّلَاةِ الْقَائِمَةِ، آتِ مُحَمَّدًا الْوَسِيلَةَ وَالْفَضِيلَةَ، وَابْعَثْهُ مَقَامًا مَحْمُودًا الَّذِي وَعَدْتَهُ', latin: 'Allāhumma rabba hāżihid-da‘watit-tāmmah, waṣ-ṣalātil-qā’imah, āti Muḥammadanil-wasīlata wal-faḍīlah, wab‘aṡhu maqāmam maḥmūdanil-lażī wa‘attah', arti: 'Ya Allah, Rabb seruan yang sempurna ini dan shalat yang akan didirikan, berilah Muhammad wasilah dan keutamaan, dan bangkitkanlah beliau di tempat terpuji yang Engkau janjikan.', ref: 'HR. Bukhari no. 614', note: 'Mendapat syafaat Nabi ﷺ pada hari kiamat.' },
@@ -262,7 +255,6 @@ export const DOA_CATEGORIES: DoaCategory[] = [
   {
     id: 'ruqyah',
     title: 'Bacaan Ruqyah',
-    emoji: '📗',
     desc: 'Ruqyah syar’iyyah dari Al-Qur’an & sunnah',
     items: [
       { id: 'r-fatihah', title: 'Surah Al-Fatihah', arabic: 'بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ ۝ الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ ۝ الرَّحْمَٰنِ الرَّحِيمِ ۝ مَالِكِ يَوْمِ الدِّينِ ۝ إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ ۝ اهْدِنَا الصِّرَاطَ الْمُسْتَقِيمَ ۝ صِرَاطَ الَّذِينَ أَنْعَمْتَ عَلَيْهِمْ غَيْرِ الْمَغْضُوبِ عَلَيْهِمْ وَلَا الضَّالِّينَ', arti: 'Seorang sahabat meruqyah kepala suku yang tersengat dengan membaca Al-Fatihah lalu ia sembuh; Nabi ﷺ bertanya, “Dari mana engkau tahu bahwa ia adalah ruqyah?”', ref: 'HR. Bukhari no. 5749, Muslim no. 2201' },
@@ -277,7 +269,6 @@ export const DOA_CATEGORIES: DoaCategory[] = [
   {
     id: 'sebab',
     title: 'Doa Karena Sebab',
-    emoji: '🤲',
     desc: 'Istikharah, gelisah, hutang, marah, kesulitan',
     items: [
       {
@@ -308,7 +299,6 @@ export const DOA_CATEGORIES: DoaCategory[] = [
   {
     id: 'setiap-saat',
     title: 'Dzikir Setiap Saat',
-    emoji: '⏰',
     desc: 'Dzikir ringan yang bisa dibaca kapan saja',
     items: [
       { id: 'a-khafifah', title: 'Dua kalimat ringan di lisan', arabic: 'سُبْحَانَ اللَّهِ وَبِحَمْدِهِ، سُبْحَانَ اللَّهِ الْعَظِيمِ', latin: 'Subḥānallāhi wa biḥamdih, subḥānallāhil-‘aẓīm', arti: 'Mahasuci Allah dan dengan memuji-Nya, Mahasuci Allah Yang Maha Agung.', ref: 'HR. Bukhari no. 6406, Muslim no. 2694', note: 'Ringan di lisan, berat di timbangan, dicintai Ar-Rahman.' },
@@ -321,7 +311,6 @@ export const DOA_CATEGORIES: DoaCategory[] = [
   {
     id: 'setelah-shalat',
     title: 'Dzikir Setelah Shalat',
-    emoji: '📿',
     desc: 'Dibaca setelah salam shalat fardhu',
     items: [
       { id: 'f-istighfar', title: 'Istighfar & As-Salam', arabic: 'أَسْتَغْفِرُ اللَّهَ (٣) • اللَّهُمَّ أَنْتَ السَّلَامُ وَمِنْكَ السَّلَامُ، تَبَارَكْتَ يَا ذَا الْجَلَالِ وَالْإِكْرَامِ', latin: 'Astaghfirullāh ×3 — Allāhumma antas-salām wa minkas-salām, tabārakta yā żal-jalāli wal-ikrām', arti: 'Aku memohon ampun kepada Allah (3×). Ya Allah, Engkaulah As-Salam dan dari-Mu keselamatan. Mahaberkah Engkau, wahai Pemilik keagungan dan kemuliaan.', ref: 'HR. Muslim no. 591' },
@@ -335,7 +324,6 @@ export const DOA_CATEGORIES: DoaCategory[] = [
   {
     id: 'dianjurkan',
     title: 'Dzikir yang Dianjurkan',
-    emoji: '✨',
     desc: 'Dzikir dengan keutamaan besar',
     items: [
       { id: 'd-tahlil100', title: 'Tahlil 100 kali sehari', arabic: TAHLIL_AR, latin: TAHLIL_LATIN, arti: TAHLIL_ARTI, ref: 'HR. Bukhari no. 3293, Muslim no. 2691', count: 100, note: 'Setara memerdekakan 10 budak, 100 kebaikan, dihapus 100 keburukan, dan dilindungi dari setan sepanjang hari.' },
@@ -348,7 +336,6 @@ export const DOA_CATEGORIES: DoaCategory[] = [
   {
     id: 'ied',
     title: 'Idul Fitri & Idul Adha',
-    emoji: '🐪',
     desc: 'Takbir, ucapan selamat, menyembelih kurban',
     items: [
       { id: 'i-takbir', title: 'Takbir hari raya', arabic: 'اللَّهُ أَكْبَرُ اللَّهُ أَكْبَرُ، لَا إِلَهَ إِلَّا اللَّهُ، وَاللَّهُ أَكْبَرُ، اللَّهُ أَكْبَرُ وَلِلَّهِ الْحَمْدُ', latin: 'Allāhu akbar Allāhu akbar, lā ilāha illallāh, wallāhu akbar, Allāhu akbar wa lillāhil-ḥamd', arti: 'Allah Mahabesar, Allah Mahabesar, tiada ilah selain Allah, Allah Mahabesar, Allah Mahabesar, dan bagi Allah segala puji.', ref: 'Atsar Ibnu Mas’ud, diriwayatkan Ibnu Abi Syaibah (sanad shahih)', note: 'Idul Fitri: sejak malam hari raya hingga shalat ‘Id (QS. Al-Baqarah: 185). Idul Adha: sejak Subuh hari Arafah hingga akhir hari tasyriq (atsar Ali & Umar).' },
@@ -361,7 +348,6 @@ export const DOA_CATEGORIES: DoaCategory[] = [
   {
     id: 'akhlak',
     title: 'Kebaikan Agama & Akhlak',
-    emoji: '🌙',
     desc: 'Keteguhan iman, hidayah, dan akhlak mulia',
     items: [
       { id: 'k-muqallib', title: 'Keteguhan hati', arabic: 'يَا مُقَلِّبَ الْقُلُوبِ ثَبِّتْ قَلْبِي عَلَى دِينِكَ', latin: 'Yā muqallibal-qulūb, ṡabbit qalbī ‘alā dīnik', arti: 'Wahai Yang membolak-balikkan hati, teguhkanlah hatiku di atas agama-Mu.', ref: 'HR. At-Tirmidzi no. 2140 (shahih)', note: 'Doa yang paling sering dibaca Rasulullah ﷺ menurut Ummu Salamah.' },
@@ -375,7 +361,6 @@ export const DOA_CATEGORIES: DoaCategory[] = [
   {
     id: 'keluarga',
     title: 'Kebaikan Dalam Keluarga',
-    emoji: '🏡',
     desc: 'Pasangan, anak, dan orang tua',
     items: [
       { id: 'kl-furqan', title: 'Penyejuk mata dari pasangan & anak', arabic: 'رَبَّنَا هَبْ لَنَا مِنْ أَزْوَاجِنَا وَذُرِّيَّاتِنَا قُرَّةَ أَعْيُنٍ وَاجْعَلْنَا لِلْمُتَّقِينَ إِمَامًا', latin: 'Rabbanā hab lanā min azwājinā wa żurriyyātinā qurrata a‘yun, waj‘alnā lil-muttaqīna imāmā', arti: 'Ya Rabb kami, anugerahkanlah kepada kami pasangan dan keturunan sebagai penyejuk mata, dan jadikanlah kami pemimpin bagi orang-orang yang bertakwa.', ref: 'QS. Al-Furqan: 74' },
@@ -388,7 +373,6 @@ export const DOA_CATEGORIES: DoaCategory[] = [
   {
     id: 'kematian',
     title: 'Kematian Seseorang',
-    emoji: '🥀',
     desc: 'Musibah, ta’ziyah, jenazah, ziarah kubur',
     items: [
       { id: 'j-istirja', title: 'Ketika tertimpa musibah', arabic: ISTIRJA_AR, latin: ISTIRJA_LATIN, arti: ISTIRJA_ARTI, ref: 'HR. Muslim no. 918', note: 'Allah akan memberinya pahala dan menggantinya dengan yang lebih baik.' },
@@ -402,7 +386,6 @@ export const DOA_CATEGORIES: DoaCategory[] = [
   {
     id: 'perjalanan',
     title: 'Ketika Dalam Perjalanan',
-    emoji: '🚙',
     desc: 'Safar, kendaraan, singgah, pulang',
     items: [
       { id: 't-safar', title: 'Doa safar (naik kendaraan)', arabic: 'اللَّهُ أَكْبَرُ (٣) • سُبْحَانَ الَّذِي سَخَّرَ لَنَا هَذَا وَمَا كُنَّا لَهُ مُقْرِنِينَ، وَإِنَّا إِلَى رَبِّنَا لَمُنْقَلِبُونَ، اللَّهُمَّ إِنَّا نَسْأَلُكَ فِي سَفَرِنَا هَذَا الْبِرَّ وَالتَّقْوَى، وَمِنَ الْعَمَلِ مَا تَرْضَى، اللَّهُمَّ هَوِّنْ عَلَيْنَا سَفَرَنَا هَذَا وَاطْوِ عَنَّا بُعْدَهُ، اللَّهُمَّ أَنْتَ الصَّاحِبُ فِي السَّفَرِ، وَالْخَلِيفَةُ فِي الْأَهْلِ، اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنْ وَعْثَاءِ السَّفَرِ، وَكَآبَةِ الْمَنْظَرِ، وَسُوءِ الْمُنْقَلَبِ فِي الْمَالِ وَالْأَهْلِ', latin: 'Allāhu akbar ×3. Subḥānal-lażī sakhkhara lanā hāżā wa mā kunnā lahū muqrinīn, wa innā ilā rabbinā lamunqalibūn. Allāhumma innā nas’aluka fī safarinā hāżal-birra wat-taqwā, wa minal-‘amali mā tarḍā. Allāhumma hawwin ‘alainā safaranā hāżā waṭwi ‘annā bu‘dah. Allāhumma antaṣ-ṣāḥibu fis-safar, wal-khalīfatu fil-ahl. Allāhumma innī a‘ūżu bika min wa‘ṡā’is-safar, wa ka’ābatil-manẓar, wa sū’il-munqalabi fil-māli wal-ahl', arti: 'Mahasuci Allah yang menundukkan kendaraan ini untuk kami, padahal kami tidak mampu menguasainya, dan sungguh kami akan kembali kepada Rabb kami. Ya Allah, kami memohon kebaikan, takwa, dan amal yang Engkau ridhai dalam perjalanan ini. Mudahkanlah perjalanan kami dan dekatkanlah jaraknya. Engkaulah teman dalam perjalanan dan pengganti (penjaga) keluarga. Aku berlindung dari kesulitan perjalanan, pemandangan yang menyedihkan, dan kepulangan yang buruk pada harta dan keluarga.', ref: 'HR. Muslim no. 1342' },
@@ -416,7 +399,6 @@ export const DOA_CATEGORIES: DoaCategory[] = [
   {
     id: 'ilmu',
     title: 'Ketika Menuntut Ilmu',
-    emoji: '📚',
     desc: 'Doa belajar, majelis ilmu, ilmu yang bermanfaat',
     items: [
       { id: 'l-zidni', title: 'Tambahan ilmu', arabic: 'رَبِّ زِدْنِي عِلْمًا', latin: 'Rabbi zidnī ‘ilmā', arti: 'Ya Rabbku, tambahkanlah ilmu kepadaku.', ref: 'QS. Thaha: 114' },
@@ -431,7 +413,6 @@ export const DOA_CATEGORIES: DoaCategory[] = [
   {
     id: 'ramadhan',
     title: 'Ketika Ramadhan',
-    emoji: '🌛',
     desc: 'Hilal, berbuka, lailatul qadar',
     items: [
       { id: 'n-hilal', title: 'Melihat hilal', arabic: 'اللَّهُمَّ أَهِلَّهُ عَلَيْنَا بِالْيُمْنِ وَالْإِيمَانِ، وَالسَّلَامَةِ وَالْإِسْلَامِ، رَبِّي وَرَبُّكَ اللَّهُ', latin: 'Allāhumma ahillahū ‘alainā bil-yumni wal-īmān, was-salāmati wal-islām, rabbī wa rabbukallāh', arti: 'Ya Allah, terbitkanlah hilal ini kepada kami dengan keberkahan dan keimanan, keselamatan dan Islam. Rabbku dan Rabbmu adalah Allah.', ref: 'HR. At-Tirmidzi no. 3451 (hasan)' },
@@ -444,7 +425,6 @@ export const DOA_CATEGORIES: DoaCategory[] = [
   {
     id: 'musibah',
     title: 'Musibah & Kesempitan',
-    emoji: '⛈️',
     desc: 'Doa ketika susah, takut, dan tertimpa ujian',
     items: [
       { id: 'x-karb', title: 'Doa ketika kesusahan', arabic: 'لَا إِلَهَ إِلَّا اللَّهُ الْعَظِيمُ الْحَلِيمُ، لَا إِلَهَ إِلَّا اللَّهُ رَبُّ الْعَرْشِ الْعَظِيمِ، لَا إِلَهَ إِلَّا اللَّهُ رَبُّ السَّمَاوَاتِ وَرَبُّ الْأَرْضِ وَرَبُّ الْعَرْشِ الْكَرِيمِ', latin: 'Lā ilāha illallāhul-‘aẓīmul-ḥalīm, lā ilāha illallāhu rabbul-‘arsyil-‘aẓīm, lā ilāha illallāhu rabbus-samāwāti wa rabbul-arḍi wa rabbul-‘arsyil-karīm', arti: 'Tiada ilah selain Allah Yang Maha Agung lagi Maha Penyantun. Tiada ilah selain Allah, Rabb ‘Arsy yang agung. Tiada ilah selain Allah, Rabb langit, Rabb bumi, dan Rabb ‘Arsy yang mulia.', ref: 'HR. Bukhari no. 6346, Muslim no. 2730' },
@@ -457,7 +437,6 @@ export const DOA_CATEGORIES: DoaCategory[] = [
   {
     id: 'nikah',
     title: 'Pernikahan & Walimah',
-    emoji: '💍',
     desc: 'Doa untuk pengantin, suami-istri, tuan rumah',
     items: [
       { id: 'w-barakah', title: 'Doa untuk pengantin', arabic: 'بَارَكَ اللَّهُ لَكَ، وَبَارَكَ عَلَيْكَ، وَجَمَعَ بَيْنَكُمَا فِي خَيْرٍ', latin: 'Bārakallāhu laka, wa bāraka ‘alaika, wa jama‘a bainakumā fī khair', arti: 'Semoga Allah memberkahimu, melimpahkan keberkahan atasmu, dan mengumpulkan kalian berdua dalam kebaikan.', ref: 'HR. Abu Dawud no. 2130, At-Tirmidzi no. 1091 (shahih)' },
@@ -471,7 +450,6 @@ export const DOA_CATEGORIES: DoaCategory[] = [
   {
     id: 'alam',
     title: 'Terkait Fenomena Alam',
-    emoji: '🌦️',
     desc: 'Hujan, angin, petir, gerhana',
     items: [
       { id: 'z-hujan', title: 'Ketika turun hujan', arabic: 'اللَّهُمَّ صَيِّبًا نَافِعًا', latin: 'Allāhumma ṣayyiban nāfi‘ā', arti: 'Ya Allah, jadikanlah hujan ini hujan yang bermanfaat.', ref: 'HR. Bukhari no. 1032' },

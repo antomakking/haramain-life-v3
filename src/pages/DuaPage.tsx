@@ -1,12 +1,76 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, Navigate, useParams } from 'react-router';
-import { Bookmark, BookmarkCheck, ChevronRight, Plus, RotateCcw, Search, Sparkles, X } from 'lucide-react';
+import {
+  BookOpen,
+  Bookmark,
+  BookmarkCheck,
+  ChevronRight,
+  Clock,
+  CloudLightning,
+  CloudRain,
+  Flower2,
+  Footprints,
+  Gift,
+  GraduationCap,
+  HandHeart,
+  Heart,
+  HeartHandshake,
+  House,
+  Landmark,
+  Moon,
+  Plane,
+  Plus,
+  Repeat,
+  RotateCcw,
+  Search,
+  ShieldPlus,
+  Sparkles,
+  Sunrise,
+  Sunset,
+  Utensils,
+  X,
+  type LucideIcon,
+} from 'lucide-react';
 import { useI18n } from '../i18n';
 import { ALL_DOA, DOA_CATEGORIES, type Doa } from '../data/doaDzikir';
 import { PageHeader } from '../components/PageHeader';
 import { Card, Page } from '../components/ui';
 
 const BM_KEY = 'hl-doa-bookmarks';
+
+/** Ikon kategori, senada dengan kartu menu di beranda. */
+const CAT_ICON: Record<string, LucideIcon> = {
+  quran: BookOpen,
+  pagi: Sunrise,
+  petang: Sunset,
+  harian: Utensils,
+  'haji-umrah': Footprints,
+  shalat: Landmark,
+  ruqyah: ShieldPlus,
+  sebab: HandHeart,
+  'setiap-saat': Clock,
+  'setelah-shalat': Repeat,
+  dianjurkan: Sparkles,
+  ied: Gift,
+  akhlak: Heart,
+  keluarga: House,
+  kematian: Flower2,
+  perjalanan: Plane,
+  ilmu: GraduationCap,
+  ramadhan: Moon,
+  musibah: CloudLightning,
+  nikah: HeartHandshake,
+  alam: CloudRain,
+};
+
+function CatIcon({ id, big }: { id: string; big?: boolean }) {
+  const Icon = CAT_ICON[id] ?? BookOpen;
+  return (
+    <span className={`flex shrink-0 items-center justify-center bg-mint ${big ? 'h-14 w-14 rounded-[18px]' : 'h-10 w-10 rounded-[13px]'}`}>
+      <Icon aria-hidden size={big ? 28 : 22} className="text-pine" strokeWidth={1.8} />
+    </span>
+  );
+}
 
 function readBookmarks(): string[] {
   try {
@@ -153,7 +217,7 @@ function Home() {
   const catTitle = (id: string) => DOA_CATEGORIES.find((c) => c.id === id)?.title;
 
   return (
-    <Page>
+    <>
       <PageHeader title={t('dua_title')} subtitle={t('dua_sub')} right={<HeaderButtons onSearch={() => setSearching((s) => !s)} />}>
         {searching && (
           <div className="flex items-center gap-2 rounded-2xl bg-white px-3">
@@ -176,7 +240,7 @@ function Home() {
           </div>
         )}
       </PageHeader>
-      <div className="flex flex-col gap-3 px-4 pt-4 pb-6">
+      <Page>
         <EnNote />
         {searching && q.trim().length >= 2 ? (
           <>
@@ -187,27 +251,33 @@ function Home() {
           </>
         ) : (
           <div className="grid grid-cols-2 gap-3">
-            {DOA_CATEGORIES.map((c) => (
-              <Link
-                key={c.id}
-                to={`/doa/${c.id}`}
-                className={`group relative flex min-h-[112px] flex-col justify-between overflow-hidden rounded-3xl border border-line bg-white p-3.5 text-inherit no-underline shadow-sm active:scale-[0.98] ${c.wide ? 'col-span-2 bg-gradient-to-br from-mint to-white' : ''}`}
-              >
-                <span aria-hidden className={`leading-none drop-shadow-sm ${c.wide ? 'absolute right-4 bottom-3 text-6xl' : 'text-4xl'}`}>
-                  {c.emoji}
-                </span>
-                <span className={c.wide ? 'max-w-[70%]' : ''}>
-                  <span className="block text-[13px] leading-snug font-extrabold">{c.title}</span>
-                  {c.wide && <span className="mt-1 block text-xs text-muted">{c.desc}</span>}
-                  <span className="mt-1 block text-[11px] font-semibold text-pine">{t('dz_count', { n: c.items.length })}</span>
-                </span>
-              </Link>
-            ))}
+            {DOA_CATEGORIES.map((c) =>
+              c.wide ? (
+                <Link key={c.id} to={`/doa/${c.id}`} className="col-span-2 flex items-center gap-3.5 rounded-[22px] border border-line bg-white p-4 text-inherit no-underline">
+                  <CatIcon id={c.id} big />
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-[15px] font-extrabold">{c.title}</span>
+                    <span className="block text-xs leading-snug text-muted">{c.desc}</span>
+                  </span>
+                  <span aria-hidden className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-sand text-pine">
+                    <ChevronRight size={20} />
+                  </span>
+                </Link>
+              ) : (
+                <Link key={c.id} to={`/doa/${c.id}`} className="flex flex-col gap-2.5 rounded-[20px] border border-line bg-white p-3.5 text-inherit no-underline">
+                  <CatIcon id={c.id} />
+                  <span>
+                    <span className="block text-[13px] leading-snug font-extrabold">{c.title}</span>
+                    <span className="mt-0.5 block text-[11px] font-semibold text-muted">{t('dz_count', { n: c.items.length })}</span>
+                  </span>
+                </Link>
+              ),
+            )}
           </div>
         )}
-        <p className="m-0 mt-2 px-1 text-[11px] leading-relaxed text-muted">{t('dz_source_note')}</p>
-      </div>
-    </Page>
+        <p className="m-0 px-1 text-[11px] leading-relaxed text-muted">{t('dz_source_note')}</p>
+      </Page>
+    </>
   );
 }
 
@@ -217,9 +287,9 @@ function CategoryView({ id }: { id: string }) {
   const c = DOA_CATEGORIES.find((x) => x.id === id);
   if (!c) return <Navigate to="/doa" replace />;
   return (
-    <Page>
-      <PageHeader title={c.title} subtitle={c.desc} right={<span aria-hidden className="text-4xl leading-none">{c.emoji}</span>} />
-      <div className="flex flex-col gap-3 px-4 pt-4 pb-6">
+    <>
+      <PageHeader title={c.title} subtitle={c.desc} />
+      <Page>
         <EnNote />
         {c.items.map((d) => (
           <DoaCard key={d.id} d={d} bm={bm} />
@@ -227,8 +297,8 @@ function CategoryView({ id }: { id: string }) {
         <Link to="/doa" className="flex items-center justify-center gap-1 py-2 text-sm font-bold text-pine no-underline">
           {t('dz_all_cat')} <ChevronRight aria-hidden size={16} />
         </Link>
-      </div>
-    </Page>
+      </Page>
+    </>
   );
 }
 
@@ -237,9 +307,9 @@ function SavedView() {
   const bm = useBookmarks();
   const items = ALL_DOA.filter((d) => bm.has(d.id));
   return (
-    <Page>
+    <>
       <PageHeader title={t('dz_saved')} subtitle={t('dz_saved_sub')} />
-      <div className="flex flex-col gap-3 px-4 pt-4 pb-6">
+      <Page>
         {items.length === 0 ? (
           <Card className="flex flex-col items-center gap-2 p-6 text-center">
             <Bookmark aria-hidden size={28} className="text-muted" />
@@ -251,8 +321,8 @@ function SavedView() {
         ) : (
           items.map((d) => <DoaCard key={d.id} d={d} bm={bm} catTitle={DOA_CATEGORIES.find((c) => c.id === d.cat)?.title} />)
         )}
-      </div>
-    </Page>
+      </Page>
+    </>
   );
 }
 
