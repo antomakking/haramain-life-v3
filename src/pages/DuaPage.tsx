@@ -1,129 +1,264 @@
-import { useState } from 'react';
-import { Plus, RotateCcw, Sparkles } from 'lucide-react';
-import { pick, useI18n } from '../i18n';
-import { AYAT_KURSI, ISTIGHFAR, MASJID_ADAB, MASJID_DUA, SAYYIDUL, TAHLIL, TASBIH, type DhikrText } from '../data/dhikr';
+import { useEffect, useMemo, useState } from 'react';
+import { Link, Navigate, useParams } from 'react-router';
+import { Bookmark, BookmarkCheck, ChevronRight, Plus, RotateCcw, Search, Sparkles, X } from 'lucide-react';
+import { useI18n } from '../i18n';
+import { ALL_DOA, DOA_CATEGORIES, type Doa } from '../data/doaDzikir';
 import { PageHeader } from '../components/PageHeader';
-import { Card, DarkSegmented, Page } from '../components/ui';
+import { Card, Page } from '../components/ui';
 
-type Tab = 'wirid' | 'sayyidul' | 'masjid' | 'kursi';
+const BM_KEY = 'hl-doa-bookmarks';
 
-function DhikrCard({ d }: { d: DhikrText }) {
-  const { t, lang } = useI18n();
-  return (
-    <Card className="flex flex-col gap-3 p-4">
-      <div className="flex items-start justify-between gap-2 border-b border-line-soft pb-2">
-        <h2 className="m-0 text-sm font-extrabold">{pick(d.title, lang)}</h2>
-        {(d.note || d.source) && <span className="shrink-0 text-right text-[11px] font-semibold text-pine">{d.source ?? pick(d.note, lang)}</span>}
-      </div>
-      {d.arabic.map((a) => (
-        <p key={a} dir="rtl" lang="ar" className="m-0 font-arabic text-[22px] leading-[2.1]">
-          {a}
-        </p>
-      ))}
-      <div className="rounded-xl bg-sand p-3">
-        <p className="m-0 text-[11px] font-extrabold text-muted">{t('meaning')}</p>
-        <p className="m-0 mt-1 text-[13px] leading-relaxed italic">“{pick(d.meaning, lang)}”</p>
-      </div>
-      {d.note && d.source && <p className="m-0 text-[11px] text-muted">{pick(d.note, lang)}</p>}
-      {d.virtue && (
-        <p className="m-0 flex items-start gap-2 text-xs leading-snug text-gold-deep">
-          <Sparkles aria-hidden size={14} className="mt-0.5 shrink-0" />
-          {pick(d.virtue, lang)}
-        </p>
-      )}
-    </Card>
-  );
+function readBookmarks(): string[] {
+  try {
+    const v = JSON.parse(localStorage.getItem(BM_KEY) ?? '[]');
+    return Array.isArray(v) ? v.filter((x) => typeof x === 'string') : [];
+  } catch {
+    return [];
+  }
 }
 
-function Tasbih() {
+function useBookmarks() {
+  const [ids, setIds] = useState<string[]>(readBookmarks);
+  useEffect(() => {
+    try {
+      localStorage.setItem(BM_KEY, JSON.stringify(ids));
+    } catch {
+      /* penyimpanan tidak tersedia */
+    }
+  }, [ids]);
+  const toggle = (id: string) => setIds((cur) => (cur.includes(id) ? cur.filter((x) => x !== id) : [...cur, id]));
+  return { ids, has: (id: string) => ids.includes(id), toggle };
+}
+
+type Bm = ReturnType<typeof useBookmarks>;
+
+function Counter({ target, label }: { target: number; label: string }) {
   const { t } = useI18n();
-  const [counts, setCounts] = useState<Record<string, number>>({});
+  const [n, setN] = useState(0);
+  const done = n >= target;
   return (
-    <div className="flex flex-col gap-2.5">
-      <h2 className="m-0 px-1 text-sm font-extrabold">{t('tasbih_title')}</h2>
-      {TASBIH.map((item) => {
-        const n = counts[item.key] ?? 0;
-        const done = n >= 33;
-        return (
-          <Card key={item.key} className={`flex items-center gap-3 p-3.5 ${done ? 'border-pine bg-mint' : ''}`}>
-            <div className="min-w-0 flex-1">
-              <p className="m-0 text-xs font-bold">{item.label} (33x)</p>
-              <p dir="rtl" lang="ar" className="m-0 font-arabic text-2xl">
-                {item.arabic}
-              </p>
-            </div>
-            <span className={`w-14 text-center text-lg font-extrabold tabular-nums ${done ? 'text-pine' : ''}`} aria-live="polite">
-              {n}/33
-            </span>
-            <button
-              type="button"
-              onClick={() => setCounts((c) => ({ ...c, [item.key]: done ? 33 : n + 1 }))}
-              aria-label={`${item.label} +1`}
-              disabled={done}
-              className="flex h-14 w-14 cursor-pointer items-center justify-center rounded-2xl border-0 bg-ink text-gold disabled:cursor-default disabled:bg-pine disabled:text-white"
-            >
-              {done ? '✓' : <Plus aria-hidden size={26} />}
-            </button>
-            <button
-              type="button"
-              onClick={() => setCounts((c) => ({ ...c, [item.key]: 0 }))}
-              aria-label={`${t('reset')} ${item.label}`}
-              className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-xl border border-line bg-white text-muted"
-            >
-              <RotateCcw aria-hidden size={18} />
-            </button>
-          </Card>
-        );
-      })}
+    <div className={`flex items-center gap-3 rounded-2xl p-2.5 ${done ? 'bg-mint' : 'bg-sand'}`}>
+      <span className={`flex-1 text-sm font-extrabold tabular-nums ${done ? 'text-pine' : ''}`} aria-live="polite">
+        {n} / {target}×
+      </span>
+      <button
+        type="button"
+        onClick={() => setN(0)}
+        aria-label={`${t('reset')} ${label}`}
+        className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-xl border border-line bg-white text-muted"
+      >
+        <RotateCcw aria-hidden size={18} />
+      </button>
+      <button
+        type="button"
+        onClick={() => setN((v) => Math.min(target, v + 1))}
+        disabled={done}
+        aria-label={`${label} +1`}
+        className="flex h-11 min-w-20 cursor-pointer items-center justify-center gap-1 rounded-xl border-0 bg-ink px-3 font-bold text-gold disabled:cursor-default disabled:bg-pine disabled:text-white"
+      >
+        {done ? '✓' : <Plus aria-hidden size={22} />}
+      </button>
     </div>
   );
 }
 
-export default function DuaPage() {
+function DoaCard({ d, bm, catTitle }: { d: Doa; bm: Bm; catTitle?: string }) {
+  const { t } = useI18n();
+  const saved = bm.has(d.id);
+  return (
+    <Card className="flex flex-col gap-3 p-4">
+      <div className="flex items-start gap-2 border-b border-line-soft pb-2">
+        <div className="min-w-0 flex-1">
+          {catTitle && <p className="m-0 text-[11px] font-bold text-pine">{catTitle}</p>}
+          <h2 className="m-0 text-sm font-extrabold">{d.title}</h2>
+        </div>
+        <button
+          type="button"
+          onClick={() => bm.toggle(d.id)}
+          aria-pressed={saved}
+          aria-label={saved ? t('dz_unsave') : t('dz_save')}
+          className={`flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-xl border ${saved ? 'border-gold bg-gold/15 text-gold-deep' : 'border-line bg-white text-muted'}`}
+        >
+          {saved ? <BookmarkCheck aria-hidden size={18} /> : <Bookmark aria-hidden size={18} />}
+        </button>
+      </div>
+      {d.arabic &&
+        d.arabic.split('\n').map((a) => (
+          <p key={a} dir="rtl" lang="ar" className="m-0 font-arabic text-[22px] leading-[2.1]">
+            {a}
+          </p>
+        ))}
+      {d.latin && <p className="m-0 text-[13px] leading-relaxed font-semibold text-pine italic">{d.latin}</p>}
+      <div className="rounded-xl bg-sand p-3">
+        <p className="m-0 text-[11px] font-extrabold text-muted">{d.arabic ? t('meaning') : t('dz_guide')}</p>
+        <p className="m-0 mt-1 text-[13px] leading-relaxed">{d.arabic && !d.arti.includes('“') ? `“${d.arti}”` : d.arti}</p>
+      </div>
+      {d.note && (
+        <p className="m-0 flex items-start gap-2 text-xs leading-snug text-gold-deep">
+          <Sparkles aria-hidden size={14} className="mt-0.5 shrink-0" />
+          {d.note}
+        </p>
+      )}
+      <p className="m-0 text-[11px] font-bold text-muted">📜 {d.ref}</p>
+      {d.count && d.count > 1 && <Counter target={d.count} label={d.title} />}
+    </Card>
+  );
+}
+
+function HeaderButtons({ onSearch }: { onSearch: () => void }) {
+  const { t } = useI18n();
+  return (
+    <div className="flex gap-2">
+      <Link
+        to="/doa/tersimpan"
+        aria-label={t('dz_saved')}
+        className="flex h-11 w-11 items-center justify-center rounded-full border border-ink-edge text-white"
+      >
+        <Bookmark aria-hidden size={20} />
+      </Link>
+      <button
+        type="button"
+        onClick={onSearch}
+        aria-label={t('dz_search')}
+        className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-ink-edge bg-transparent text-white"
+      >
+        <Search aria-hidden size={20} />
+      </button>
+    </div>
+  );
+}
+
+const norm = (s: string) =>
+  s
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[̀-ͯ’‘'`]/g, '');
+
+function EnNote() {
   const { t, lang } = useI18n();
-  const [tab, setTab] = useState<Tab>('wirid');
+  if (lang !== 'en') return null;
+  return <p className="m-0 rounded-xl bg-sand px-3 py-2 text-xs text-muted">{t('dz_en_note')}</p>;
+}
+
+function Home() {
+  const { t } = useI18n();
+  const bm = useBookmarks();
+  const [searching, setSearching] = useState(false);
+  const [q, setQ] = useState('');
+  const results = useMemo(() => {
+    const k = norm(q.trim());
+    if (k.length < 2) return [];
+    return ALL_DOA.filter((d) => norm(`${d.title} ${d.latin ?? ''} ${d.arti} ${d.ref}`).includes(k) || (d.arabic ?? '').includes(q.trim())).slice(0, 40);
+  }, [q]);
+  const catTitle = (id: string) => DOA_CATEGORIES.find((c) => c.id === id)?.title;
 
   return (
-    <>
-      <PageHeader title={t('dua_title')} subtitle={t('dua_sub')}>
-        <DarkSegmented<Tab>
-          label={t('dua_title')}
-          value={tab}
-          onChange={setTab}
-          options={[
-            { value: 'wirid', label: t('tab_wirid') },
-            { value: 'sayyidul', label: t('tab_sayyidul') },
-            { value: 'masjid', label: t('tab_masjid') },
-            { value: 'kursi', label: t('tab_kursi') },
-          ]}
-        />
+    <Page>
+      <PageHeader title={t('dua_title')} subtitle={t('dua_sub')} right={<HeaderButtons onSearch={() => setSearching((s) => !s)} />}>
+        {searching && (
+          <div className="flex items-center gap-2 rounded-2xl bg-white px-3">
+            <Search aria-hidden size={18} className="text-muted" />
+            <input
+              autoFocus
+              type="text"
+              role="searchbox"
+              value={q}
+              onChange={(e) => setQ(e.target.value)}
+              placeholder={t('dz_search_ph')}
+              aria-label={t('dz_search')}
+              className="h-11 min-w-0 flex-1 border-0 bg-transparent text-sm outline-none"
+            />
+            {q && (
+              <button type="button" onClick={() => setQ('')} aria-label={t('dz_clear')} className="cursor-pointer border-0 bg-transparent p-1 text-muted">
+                <X aria-hidden size={18} />
+              </button>
+            )}
+          </div>
+        )}
       </PageHeader>
-      <Page>
-        {tab === 'wirid' && (
+      <div className="flex flex-col gap-3 px-4 pt-4 pb-6">
+        <EnNote />
+        {searching && q.trim().length >= 2 ? (
           <>
-            <DhikrCard d={ISTIGHFAR} />
-            <Tasbih />
-            <DhikrCard d={TAHLIL} />
-          </>
-        )}
-        {tab === 'sayyidul' && <DhikrCard d={SAYYIDUL} />}
-        {tab === 'masjid' && (
-          <>
-            {MASJID_DUA.map((d) => (
-              <DhikrCard key={d.title.id} d={d} />
+            <p className="m-0 px-1 text-xs font-bold text-muted">{t('dz_results', { n: results.length })}</p>
+            {results.map((d) => (
+              <DoaCard key={d.id} d={d} bm={bm} catTitle={catTitle(d.cat)} />
             ))}
-            <section className="rounded-[20px] bg-ink p-4 text-white">
-              <h2 className="m-0 text-sm font-extrabold text-gold">{t('adab_title')}</h2>
-              <ul className="m-0 mt-2 flex flex-col gap-1.5 pl-4 text-[13px] leading-snug text-sub">
-                {MASJID_ADAB.map((a) => (
-                  <li key={a.id}>{pick(a, lang)}</li>
-                ))}
-              </ul>
-            </section>
           </>
+        ) : (
+          <div className="grid grid-cols-2 gap-3">
+            {DOA_CATEGORIES.map((c) => (
+              <Link
+                key={c.id}
+                to={`/doa/${c.id}`}
+                className={`group relative flex min-h-[112px] flex-col justify-between overflow-hidden rounded-3xl border border-line bg-white p-3.5 text-inherit no-underline shadow-sm active:scale-[0.98] ${c.wide ? 'col-span-2 bg-gradient-to-br from-mint to-white' : ''}`}
+              >
+                <span aria-hidden className={`leading-none drop-shadow-sm ${c.wide ? 'absolute right-4 bottom-3 text-6xl' : 'text-4xl'}`}>
+                  {c.emoji}
+                </span>
+                <span className={c.wide ? 'max-w-[70%]' : ''}>
+                  <span className="block text-[13px] leading-snug font-extrabold">{c.title}</span>
+                  {c.wide && <span className="mt-1 block text-xs text-muted">{c.desc}</span>}
+                  <span className="mt-1 block text-[11px] font-semibold text-pine">{t('dz_count', { n: c.items.length })}</span>
+                </span>
+              </Link>
+            ))}
+          </div>
         )}
-        {tab === 'kursi' && <DhikrCard d={AYAT_KURSI} />}
-      </Page>
-    </>
+        <p className="m-0 mt-2 px-1 text-[11px] leading-relaxed text-muted">{t('dz_source_note')}</p>
+      </div>
+    </Page>
   );
+}
+
+function CategoryView({ id }: { id: string }) {
+  const { t } = useI18n();
+  const bm = useBookmarks();
+  const c = DOA_CATEGORIES.find((x) => x.id === id);
+  if (!c) return <Navigate to="/doa" replace />;
+  return (
+    <Page>
+      <PageHeader title={c.title} subtitle={c.desc} right={<span aria-hidden className="text-4xl leading-none">{c.emoji}</span>} />
+      <div className="flex flex-col gap-3 px-4 pt-4 pb-6">
+        <EnNote />
+        {c.items.map((d) => (
+          <DoaCard key={d.id} d={d} bm={bm} />
+        ))}
+        <Link to="/doa" className="flex items-center justify-center gap-1 py-2 text-sm font-bold text-pine no-underline">
+          {t('dz_all_cat')} <ChevronRight aria-hidden size={16} />
+        </Link>
+      </div>
+    </Page>
+  );
+}
+
+function SavedView() {
+  const { t } = useI18n();
+  const bm = useBookmarks();
+  const items = ALL_DOA.filter((d) => bm.has(d.id));
+  return (
+    <Page>
+      <PageHeader title={t('dz_saved')} subtitle={t('dz_saved_sub')} />
+      <div className="flex flex-col gap-3 px-4 pt-4 pb-6">
+        {items.length === 0 ? (
+          <Card className="flex flex-col items-center gap-2 p-6 text-center">
+            <Bookmark aria-hidden size={28} className="text-muted" />
+            <p className="m-0 text-sm text-muted">{t('dz_saved_empty')}</p>
+            <Link to="/doa" className="text-sm font-bold text-pine">
+              {t('dz_all_cat')}
+            </Link>
+          </Card>
+        ) : (
+          items.map((d) => <DoaCard key={d.id} d={d} bm={bm} catTitle={DOA_CATEGORIES.find((c) => c.id === d.cat)?.title} />)
+        )}
+      </div>
+    </Page>
+  );
+}
+
+export default function DuaPage() {
+  const { cat } = useParams();
+  if (!cat) return <Home />;
+  if (cat === 'tersimpan') return <SavedView />;
+  return <CategoryView key={cat} id={cat} />;
 }
