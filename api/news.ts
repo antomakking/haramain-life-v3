@@ -15,8 +15,8 @@ export const SAUDI_SOURCES = {
 } as const;
 
 const TOPICS = {
-  en: '("Grand Mosque" OR "Prophet\'s Mosque" OR "Two Holy Mosques" OR Umrah OR Hajj OR pilgrims OR worshippers OR Kaaba OR Haramain OR "Masjid al-Haram" OR "Masjid an-Nabawi")',
-  ar: '("المسجد الحرام" OR "المسجد النبوي" OR العمرة OR الحج OR المعتمرين OR الحجاج OR "ضيوف الرحمن" OR الكعبة OR "شؤون الحرمين")',
+  en: '("Grand Mosque" OR "Prophet\'s Mosque" OR Umrah OR Hajj OR pilgrims OR worshippers)',
+  ar: '("المسجد الحرام" OR "المسجد النبوي" OR العمرة OR الحج OR المعتمرين OR الحجاج)',
 } as const;
 
 /**
@@ -29,6 +29,26 @@ const RELEVANT = {
   ar: /المسجد الحرام|الحرم المكي|المسجد النبوي|الحرم النبوي|الحرمين|العمرة|معتمر|المعتمرين|الحج(?!ز)|الحجاج|حجاج|ضيوف الرحمن|الكعبة|زمزم|المطاف|الروضة|خطبة|خطيب|إمام|الدروس|الدرس|القرآن|نسك|منى|عرفات|مزدلفة|الجمرات|قباء|الشؤون الدينية/,
 } as const;
 const STRIP = /custodian of the two holy mosques|خادم الحرمين الشريفين/gi;
+
+const MAX_AGE_DAYS = 30;
+export function isRecent(iso: string, now = Date.now()): boolean {
+  const t = Date.parse(iso);
+  return Number.isFinite(t) && now - t <= MAX_AGE_DAYS * 86400_000;
+}
+
+/** Google News kadang membalas 429; coba lagi dua kali dengan jeda. */
+async function fetchWithRetry(url: string): Promise<Response> {
+  const delays = [0, 800, 2000];
+  let last = 0;
+  for (const d of delays) {
+    if (d) await new Promise((r) => setTimeout(r, d));
+    const res = await fetch(url, { headers: { 'user-agent': 'Mozilla/5.0 (compatible; HaramainLife/3.0)', 'accept-language': 'en-US,en;q=0.8' } });
+    if (res.ok) return res;
+    last = res.status;
+    if (res.status !== 429 && res.status < 500) break;
+  }
+  throw new Error(`HTTP ${last}`);
+}
 
 export function isRelevant(title: string, lang: 'en' | 'ar'): boolean {
   return RELEVANT[lang].test(title.replace(STRIP, ' '));
@@ -45,13 +65,13 @@ export default async function handler(req: Request): Promise<Response> {
   // Bahasa terjemahan: Indonesia (bawaan) atau Inggris; tidak menerjemahkan ke bahasa yang sama
   const to = params.get('to') === 'en' ? 'en' : 'id';
   const sites = SAUDI_SOURCES[lang].map((d) => `site:${d}`).join(' OR ');
-  const q = `${TOPICS[lang]} (${sites}) when:14d`;
+  // "when:" di depan agar tidak terpotong bila kueri panjang
+  const q = `when:14d ${TOPICS[lang]} (${sites})`;
   const feedUrl = `https://news.google.com/rss/search?${new URLSearchParams({ q, ...LOCALE[lang] })}`;
   try {
-    const res = await fetch(feedUrl, { headers: { 'user-agent': 'Mozilla/5.0 (compatible; HaramainLife/3.0)' } });
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const res = await fetchWithRetry(feedUrl);
     const items = parseRss(await res.text())
-      .filter((i) => isRelevant(i.title, lang))
+      .filter((i) => isRelevant(i.title, lang) && isRecent(i.published))
       .map((i) => ({ ...i, official: /saudi press agency|spa\b|واس|وكالة الأنباء السعودية/i.test(i.source) }))
       .sort((a, b) => b.published.localeCompare(a.published))
       .slice(0, 40);
@@ -63,7 +83,8 @@ export default async function handler(req: Request): Promise<Response> {
   } catch (e) {
     return new Response(JSON.stringify({ items: [], error: String((e as Error).message ?? e) }), {
       status: 502,
-      headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'public, s-maxage=60' },
+      // Jangan simpan galat di CDN: biarkan salinan terakhir yang berhasil tetap disajikan
+      headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' },
     });
   }
 }
