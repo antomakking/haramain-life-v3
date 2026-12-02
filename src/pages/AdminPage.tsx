@@ -26,7 +26,7 @@ const PAGE_NAMES: Record<string, string> = {
   '/jadwal-shalat': 'Jadwal Shalat',
   '/imam': 'Imam & Muadzin',
   '/estimasi': 'Estimasi Manasik',
-  '/peta': 'Peta Gerbang',
+  '/peta': 'Peta Haramain',
   '/tren': 'Tren Keramaian',
   '/jurnal': 'Jurnal Ibadah',
   '/cuaca': 'Cuaca',
@@ -39,6 +39,8 @@ const PAGE_NAMES: Record<string, string> = {
   '/berita': 'Berita',
   '/fawaid': 'Fawaid',
   '/video-kajian': 'Video Kajian',
+  '/quran': "Al-Qur'an",
+  '/quran/tadarus': 'Rekap Tadarus',
   '/tentang': 'Tentang',
   '/privasi': 'Kebijakan Privasi',
   '/admin': 'Admin',
@@ -57,6 +59,7 @@ const EVENT_NAMES: Record<string, string> = {
   journal_add: 'Tambah jurnal',
   belajar_step_done: 'Tandai langkah manasik',
   play_video: 'Putar video kajian',
+  quran_mark: 'Tandai batas bacaan Al-Qur\'an',
 };
 
 const LABELS: Record<string, string> = {

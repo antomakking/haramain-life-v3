@@ -4,6 +4,7 @@ import {
   BarChart3,
   Bell,
   BookOpen,
+  BookOpenText,
   Calculator,
   Clock,
   GraduationCap,
@@ -28,6 +29,7 @@ import { useNow } from '../hooks/useNow';
 import { formatAst, nextPrayer, remaining } from '../lib/prayer';
 import { crowdNow } from '../lib/crowd';
 import { CityToggle } from '../components/ui';
+import { loadStore, pageOfAyah, surahAyah } from '../lib/quran';
 
 /** Ikon Ka'bah sederhana (lucide belum punya). */
 function KaabaIcon({ size = 24 }: { size?: number }) {
@@ -38,6 +40,37 @@ function KaabaIcon({ size = 24 }: { size?: number }) {
       <path d="M3.5 9.5 12 13l8.5-3.5" strokeWidth={2.6} />
       <path d="M15 19.4v-4.6l2.6-1.1v4.3" />
     </svg>
+  );
+}
+
+/** Kartu Al-Qur'an: lanjutkan dari batas bacaan terakhir. */
+function QuranCard() {
+  const { t } = useI18n();
+  const mark = loadStore().mark;
+  const info = mark ? surahAyah(mark.ayah) : null;
+  const page = mark ? pageOfAyah(mark.ayah) : 0;
+  return (
+    <div className="px-5 pt-7">
+      <Link
+        to={mark ? `/quran/hal/${page}#a${mark.ayah}` : '/quran'}
+        className="flex items-center gap-3.5 rounded-[22px] bg-ink p-4 text-white"
+      >
+        <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-[18px] bg-gold text-ink">
+          <BookOpenText aria-hidden size={28} />
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block text-[15px] font-extrabold">
+            {t('quran_title')}
+          </span>
+          <span className="block text-xs leading-snug text-sub">
+            {info ? `${t('quran_last_mark')}: ${info.name} ${info.ayah} · ${t('quran_page_n', { n: page })}` : t('quran_home_desc')}
+          </span>
+        </span>
+        <span aria-hidden className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-ink-2 text-gold">
+          <ArrowRight size={18} />
+        </span>
+      </Link>
+    </div>
   );
 }
 
@@ -181,8 +214,11 @@ export default function HomePage() {
         ))}
       </nav>
 
+      {/* Al-Qur'an */}
+      <QuranCard />
+
       {/* Belajar Haji & Umrah */}
-      <section className="grid grid-cols-2 gap-3 px-5 pt-7">
+      <section className="grid grid-cols-2 gap-3 px-5 pt-3">
         {(
           [
             { to: '/belajar/haji', title: 'learn_hajj', desc: 'learn_hajj_desc', tile: 'bg-gold', text: 'text-gold-deep', Icon: Tent },
