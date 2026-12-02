@@ -2,9 +2,9 @@ import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { ExternalLink, Newspaper } from 'lucide-react';
 import { useI18n } from '../i18n';
-import { fetchAutoNews, fetchContent, fetchContentById, timeAgo, type ContentItem, type FeedNews } from '../lib/content';
+import { fetchAutoNews, fetchContent, fetchContentById, timeAgo, type ContentItem, type FeedNews, type NewsLang } from '../lib/content';
 import { PageHeader } from '../components/PageHeader';
-import { Card, Page, SectionTitle } from '../components/ui';
+import { Card, Chips, Page, SectionTitle } from '../components/ui';
 
 function Skeleton({ rows = 3 }: { rows?: number }) {
   const { t } = useI18n();
@@ -82,6 +82,7 @@ function BeritaList() {
   const { t, lang } = useI18n();
   const [own, setOwn] = useState<ContentItem[] | null>(null);
   const [auto, setAuto] = useState<FeedNews[] | null | 'error'>(null);
+  const [newsLang, setNewsLang] = useState<NewsLang>('en');
 
   useEffect(() => {
     fetchContent('berita', 20)
@@ -90,11 +91,11 @@ function BeritaList() {
   }, []);
   const loadAuto = () => {
     setAuto(null);
-    fetchAutoNews(lang)
+    fetchAutoNews(newsLang)
       .then(setAuto)
       .catch(() => setAuto('error'));
   };
-  useEffect(loadAuto, [lang]);
+  useEffect(loadAuto, [newsLang]);
 
   return (
     <div>
@@ -136,6 +137,17 @@ function BeritaList() {
 
         <section>
           <SectionTitle>{t('news_media')}</SectionTitle>
+          <div className="mb-3">
+            <Chips<NewsLang>
+              label={t('news_lang')}
+              value={newsLang}
+              onChange={setNewsLang}
+              options={[
+                { value: 'en', label: 'English' },
+                { value: 'ar', label: 'العربية' },
+              ]}
+            />
+          </div>
           {auto === null ? (
             <Skeleton rows={4} />
           ) : auto === 'error' || auto.length === 0 ? (
@@ -151,10 +163,14 @@ function BeritaList() {
               {auto.map((n) => (
                 <a key={n.link} href={n.link} target="_blank" rel="noreferrer" className="flex items-start gap-3 p-3.5">
                   <span className="min-w-0 flex-1">
-                    <span className="block text-[11px] font-bold text-pine">
-                      {[n.source, timeAgo(n.published, lang)].filter(Boolean).join(' · ')}
+                    <span className="flex flex-wrap items-center gap-1.5 text-[11px] font-bold text-pine">
+                      {n.official && <span className="rounded bg-pine px-1.5 py-px text-[9px] font-extrabold text-white">{t('news_official')}</span>}
+                      <bdi>{n.source}</bdi>
+                      <span className="font-semibold text-muted">· {timeAgo(n.published, lang)}</span>
                     </span>
-                    <span className="mt-0.5 line-clamp-3 block text-[13px] leading-snug font-bold">{n.title}</span>
+                    <span dir="auto" className="mt-0.5 line-clamp-3 block text-[13px] leading-snug font-bold">
+                      {n.title}
+                    </span>
                   </span>
                   <ExternalLink aria-hidden size={15} className="mt-1 shrink-0 text-muted" />
                 </a>

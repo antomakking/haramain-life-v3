@@ -103,7 +103,10 @@ export interface FeedNews {
   link: string;
   published: string;
   source: string;
+  official?: boolean;
 }
+
+export type NewsLang = 'en' | 'ar';
 
 export async function fetchChannelVideos(handles: string[]): Promise<FeedVideo[]> {
   const res = await fetch(`/api/videos?h=${encodeURIComponent(handles.join(','))}`);
@@ -112,8 +115,8 @@ export async function fetchChannelVideos(handles: string[]): Promise<FeedVideo[]
   return json.videos ?? [];
 }
 
-export async function fetchAutoNews(lang: string): Promise<FeedNews[]> {
-  const res = await fetch(`/api/news?lang=${lang === 'en' ? 'en' : 'id'}`);
+export async function fetchAutoNews(lang: NewsLang): Promise<FeedNews[]> {
+  const res = await fetch(`/api/news?lang=${lang}`);
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
   const json = (await res.json()) as { items?: FeedNews[] };
   return json.items ?? [];
