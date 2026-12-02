@@ -116,8 +116,11 @@ function CampusCard({ c }: { c: Campus }) {
         <CalendarClock aria-hidden size={14} /> Berdiri: {c.founded}
       </p>
       <p className="m-0 text-[13px] leading-relaxed text-ink">{c.summary}</p>
+      <p className="m-0 flex items-start gap-1.5 text-xs text-muted">
+        <MapPin aria-hidden size={14} className="mt-0.5 shrink-0 text-pine" /> {c.area}
+      </p>
       <div className="grid grid-cols-2 gap-2">
-        <a href={mapsLink(c.mapsQuery)} target="_blank" rel="noreferrer" className="flex min-h-11 items-center justify-center gap-1.5 rounded-xl bg-ink text-[13px] font-bold text-white no-underline">
+        <a href={mapsLink(c.coords)} target="_blank" rel="noreferrer" className="flex min-h-11 items-center justify-center gap-1.5 rounded-xl bg-ink text-[13px] font-bold text-white no-underline">
           <MapPin aria-hidden size={16} className="text-gold" /> Lokasi di Maps
         </a>
         {c.website ? (

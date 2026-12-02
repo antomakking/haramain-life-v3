@@ -297,8 +297,10 @@ export interface Campus {
   summary: string;
   profile: string[];
   highlights?: string[];
-  /** Kata kunci pencarian Google Maps. */
-  mapsQuery: string;
+  /** Titik lokasi [lintang, bujur], diverifikasi dari Google Maps. */
+  coords: [number, number];
+  /** Keterangan alamat singkat. */
+  area: string;
   website?: string;
   sources: string[];
 }
@@ -324,7 +326,8 @@ export const CAMPUSES: Campus[] = [
       'Kursi Raja Salman untuk Kajian Sejarah Makkah',
       'Menerima mahasiswa internasional melalui program beasiswa',
     ],
-    mapsQuery: 'Umm Al-Qura University Al-Abdiyah Campus Makkah',
+    coords: [21.3315912, 39.9502192],
+    area: 'Kampus utama Al-‘Abdiyah, Makkah',
     website: 'https://uqu.edu.sa',
     sources: ['uqu.edu.sa (About Us)', 'Saudipedia: Jami’ah Umm Al-Qura', 'Al-Watan'],
   },
@@ -347,7 +350,8 @@ export const CAMPUSES: Campus[] = [
       'Mahasiswa ikut menerjemahkan khutbah dan pelajaran ke lebih dari 20 bahasa',
       'Syarat masuk kulliyah: ijazah SMA atau sederajat dengan nilai minimal 85%, lulus tes dan wawancara',
     ],
-    mapsQuery: 'Masjid al-Haram King Fahd Expansion Makkah',
+    coords: [21.422487, 39.826206],
+    area: 'Di dalam Masjidil Haram, Makkah',
     sources: ['Saudipedia: Ma’had & Kulliyah Al-Haram Al-Makki', 'Al-Yaum', 'Al-Madina (2023)'],
   },
   {
@@ -364,7 +368,8 @@ export const CAMPUSES: Campus[] = [
       'Kurikulum tingkat lanjut mengkaji kitab-kitab induk hadits seperti Shahih Al-Bukhari, Shahih Muslim, Sunan Abu Dawud, At-Tirmidzi, An-Nasa’i, dan Ibnu Majah.',
       'Setiap jenjang mewajibkan hafalan tiga juz Al-Qur’an per tahun.',
     ],
-    mapsQuery: 'Dar Al-Hadith Al-Khairiyah Makkah',
+    coords: [21.3602947, 39.8817875],
+    area: 'Jalan Jabal Tsaur, Makkah',
     sources: ['bakkah.net: Dar Al-Hadeeth Al-Khayriyyah Makkah'],
   },
 
@@ -388,7 +393,8 @@ export const CAMPUSES: Campus[] = [
       'Ma’had bahasa Arab untuk non-Arab sebagai gerbang studi lanjut',
       'Pusat Khidmat As-Sunnah wa As-Sirah An-Nabawiyyah',
     ],
-    mapsQuery: 'Islamic University of Madinah',
+    coords: [24.482062, 39.556687],
+    area: 'Jalan Abu Bakr Ash-Shiddiq, Hayy Al-Jami’ah, Madinah',
     website: 'https://iu.edu.sa',
     sources: ['iu.edu.sa (Colleges; buku profil universitas)', 'Saudipedia', 'Wikipedia'],
   },
@@ -411,7 +417,8 @@ export const CAMPUSES: Campus[] = [
       'Pusat riset haji & umrah dan riset kurma',
       'Fakultas kedokteran, kedokteran gigi, farmasi, dan ilmu kesehatan terapan',
     ],
-    mapsQuery: 'Taibah University Madinah',
+    coords: [24.4860782, 39.5421798],
+    area: 'Jalan Janadah bin Umayyah, Madinah',
     website: 'https://www.taibahu.edu.sa',
     sources: ['Saudipedia: Jami’ah Taibah', 'dirasaabroad', 'wdeftksa'],
   },
@@ -429,7 +436,8 @@ export const CAMPUSES: Campus[] = [
       'Kulliyah Teknik membuka jurusan arsitektur, teknik elektro, desain interior, dan teknik sipil.',
       'Bermitra dengan Pennsylvania State University dan Ecole hôtelière de Lausanne (Swiss) untuk program manajemen perhotelan.',
     ],
-    mapsQuery: 'Prince Mugrin University Madinah',
+    coords: [24.4800989, 39.7100656],
+    area: 'Al-‘Aqul, Madinah',
     website: 'https://www.upm.edu.sa',
     sources: ['Saudipedia: Jami’ah Al-Amir Muqrin', 'Okaz', 'Al-Madina'],
   },
@@ -447,7 +455,8 @@ export const CAMPUSES: Campus[] = [
       'Kulliyah Masjid Nabawi diresmikan tahun 2015 oleh Amir Madinah saat itu, Pangeran Faisal bin Salman; jenjang tingginya disetarakan secara akademik.',
       'Pendaftaran dibuka untuk warga Saudi dan non-Saudi yang memiliki iqamah resmi.',
     ],
-    mapsQuery: 'Al-Masjid an-Nabawi Madinah',
+    coords: [24.467215, 39.610885],
+    area: 'Di dalam Masjid Nabawi, Madinah',
     sources: ['Saudipedia: Ma’had Al-Masjid An-Nabawi', 'Al-Jazirah (2015)', 'Sabq (2025)'],
   },
   {
@@ -463,9 +472,10 @@ export const CAMPUSES: Campus[] = [
       'Sejak 1364 H menjadi madrasah jenjang ibtidaiyah dan mutawassithah dengan bagian khusus pengajaran Sunnah; mendapat anggaran pemerintah sejak 1377 H.',
       'Kini membuka pendaftaran jenjang mutawassithah dan tsanawiyah, memadukan ilmu syar’i dan pelajaran akademik, serta memberikan tunjangan bulanan bagi siswa.',
     ],
-    mapsQuery: 'Dar Al-Hadith Al-Madaniyah Madinah',
+    coords: [24.487938, 39.601937],
+    area: 'Jalan Abu Laila Al-Kindi, Hayy Ar-Rayah, Madinah',
     sources: ['Areq: Dar Al-Hadits Al-Madaniyyah', 'Sabq (pendaftaran 1447 H)'],
   },
 ];
 
-export const mapsLink = (q: string) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}`;
+export const mapsLink = ([lat, lng]: [number, number]) => `https://www.google.com/maps/search/?api=1&query=${lat},${lng}`;
