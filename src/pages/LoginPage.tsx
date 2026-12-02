@@ -4,11 +4,12 @@ import { ArrowLeft, CheckCircle2, Info, Loader2 } from 'lucide-react';
 import { useI18n, type TKey } from '../i18n';
 import { authErrorKey, useAuth } from '../state/Auth';
 import { trackEvent } from '../lib/analytics';
+import { isValidPhone, normalizePhone } from '../lib/phone';
 import { Frame } from '../components/AppShell';
 
 type Mode = 'masuk' | 'daftar' | 'lupa' | 'sandi-baru';
 
-function Field(props: { label: string; type: string; name: string; placeholder: string; autoComplete: string; value: string; onChange: (v: string) => void; minLength?: number }) {
+function Field(props: { label: string; type: string; name: string; placeholder: string; autoComplete: string; value: string; onChange: (v: string) => void; minLength?: number; inputMode?: 'tel' | 'text'; maxLength?: number }) {
   const { label, onChange, ...rest } = props;
   return (
     <label className="flex flex-col gap-1.5">
@@ -40,6 +41,8 @@ export default function LoginPage() {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [phone, setPhone] = useState('');
+  const [place, setPlace] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<TKey | null>(null);
   const [success, setSuccess] = useState<TKey | null>(null);
@@ -69,7 +72,17 @@ export default function LoginPage() {
         if (err) setError(authErrorKey(err));
         else trackEvent('sign_in', { method: 'email' });
       } else if (mode === 'daftar') {
-        const { error: err, needsConfirm } = await auth.signUp(name.trim(), email.trim(), password);
+        if (!isValidPhone(phone)) {
+          setError('err_phone');
+          return;
+        }
+        const { error: err, needsConfirm } = await auth.signUp({
+          name: name.trim(),
+          email: email.trim(),
+          password,
+          phone: normalizePhone(phone),
+          location: place.trim(),
+        });
         if (err) setError(authErrorKey(err));
         else {
           trackEvent('sign_up', { method: 'email' });
@@ -151,6 +164,12 @@ export default function LoginPage() {
         )}
 
         {mode === 'daftar' && <Field name="name" label={t('full_name')} type="text" placeholder={t('full_name_ph')} autoComplete="name" value={name} onChange={setName} />}
+        {mode === 'daftar' && (
+          <>
+            <Field name="phone" label={t('phone')} type="tel" inputMode="tel" placeholder="0812xxxxxxxx" autoComplete="tel" value={phone} onChange={setPhone} maxLength={20} />
+            <Field name="location" label={t('location')} type="text" placeholder={t('location_ph')} autoComplete="address-level2" value={place} onChange={setPlace} maxLength={80} />
+          </>
+        )}
         {mode !== 'sandi-baru' && <Field name="email" label={t('email')} type="email" placeholder="nama@email.com" autoComplete="email" value={email} onChange={setEmail} />}
         {mode !== 'lupa' && (
           <Field

@@ -4,10 +4,11 @@
  */
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router';
-import { Download, RefreshCw, ShieldAlert } from 'lucide-react';
+import { CheckCircle2, Download, KeyRound, Mail, MapPin, MessageCircle, Phone, RefreshCw, Search, ShieldAlert } from 'lucide-react';
 import { useAuth } from '../state/Auth';
 import { AST_TZ } from '../lib/prayer';
-import { downloadCsv, fetchDashboard, fetchEvents, fetchPageViews, LOG_PAGE, type Dashboard, type EventRow, type KeyCount, type PageViewRow } from '../lib/admin';
+import { downloadCsv, fetchDashboard, fetchEvents, fetchPageViews, fetchUsers, sendPasswordReset, LOG_PAGE, type AdminUser, type Dashboard, type EventRow, type KeyCount, type PageViewRow } from '../lib/admin';
+import { whatsappUrl } from '../lib/phone';
 import { PageHeader } from '../components/PageHeader';
 import { Card, Chips, DarkSegmented, Page, SectionTitle } from '../components/ui';
 
@@ -405,20 +406,218 @@ function Logs() {
   );
 }
 
+function UserCard({ u }: { u: AdminUser }) {
+  const [state, setState] = useState<'idle' | 'busy' | 'sent' | 'error'>('idle');
+  const [err, setErr] = useState('');
+  const reset = async () => {
+    if (!window.confirm(`Kirim email atur ulang kata sandi ke ${u.email}?`)) return;
+    setState('busy');
+    const e = await sendPasswordReset(u.email);
+    if (e) {
+      setErr(e);
+      setState('error');
+    } else setState('sent');
+  };
+  const dt = (iso: string | null) => (iso ? fullTime(iso).replace(/\.\d{2}$/, '') : '—');
+  return (
+    <li className="flex flex-col gap-2 border-b border-line-soft px-4 py-3.5 last:border-b-0">
+      <div className="flex items-start justify-between gap-2">
+        <div className="min-w-0">
+          <p className="m-0 flex flex-wrap items-center gap-1.5 text-sm font-extrabold">
+            {u.full_name || '(tanpa nama)'}
+            {u.is_admin && <span className="rounded-md bg-ink px-1.5 py-px text-[9px] font-extrabold text-white">ADMIN</span>}
+            {!u.email_confirmed_at && <span className="rounded-md bg-cream px-1.5 py-px text-[9px] font-extrabold text-[#6B4A0C]">BELUM KONFIRMASI</span>}
+          </p>
+          <p className="m-0 mt-1 flex items-center gap-1.5 text-[13px] break-all">
+            <Mail aria-hidden size={14} className="shrink-0 text-pine" />
+            <a href={`mailto:${u.email}`} className="text-leaf">
+              {u.email}
+            </a>
+          </p>
+          <p className="m-0 mt-0.5 flex items-center gap-1.5 text-[13px]">
+            <Phone aria-hidden size={14} className="shrink-0 text-pine" />
+            {u.phone ? (
+              <>
+                <a href={`tel:${u.phone}`}>{u.phone}</a>
+                <a href={whatsappUrl(u.phone)} target="_blank" rel="noopener noreferrer" className="ml-1 inline-flex items-center gap-0.5 text-xs font-bold text-leaf">
+                  <MessageCircle aria-hidden size={13} /> WA
+                </a>
+              </>
+            ) : (
+              <span className="text-muted">Belum diisi</span>
+            )}
+          </p>
+          <p className="m-0 mt-0.5 flex items-center gap-1.5 text-[13px]">
+            <MapPin aria-hidden size={14} className="shrink-0 text-pine" />
+            {u.location ? u.location : <span className="text-muted">Belum diisi</span>}
+          </p>
+        </div>
+        <span className="shrink-0 text-right text-[11px] text-muted">
+          {nf.format(u.journal_count)} jurnal
+        </span>
+      </div>
+      <p className="m-0 text-[11px] text-muted">
+        Daftar {dt(u.created_at)} · Terakhir masuk {dt(u.last_sign_in_at)}
+      </p>
+      <div>
+        {state === 'sent' ? (
+          <p className="m-0 flex items-center gap-1.5 text-xs font-bold text-pine">
+            <CheckCircle2 aria-hidden size={15} /> Email atur ulang terkirim ke {u.email}
+          </p>
+        ) : (
+          <button
+            type="button"
+            onClick={reset}
+            disabled={state === 'busy'}
+            className="flex h-9 cursor-pointer items-center gap-1.5 rounded-xl border border-line bg-white px-3 text-xs font-bold disabled:opacity-60"
+          >
+            <KeyRound aria-hidden size={15} /> {state === 'busy' ? 'Mengirim…' : 'Kirim reset kata sandi'}
+          </button>
+        )}
+        {state === 'error' && <p className="m-0 mt-1 text-[11px] font-semibold text-[#9B1C14]">Gagal: {err}</p>}
+      </div>
+    </li>
+  );
+}
+
+function Users() {
+  const [q, setQ] = useState('');
+  const [query, setQuery] = useState('');
+  const [rows, setRows] = useState<AdminUser[]>([]);
+  const [page, setPage] = useState(0);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const total = rows[0]?.total_count ?? 0;
+
+  const loadPage = useCallback(
+    async (p: number, reset: boolean) => {
+      setBusy(true);
+      setError(null);
+      try {
+        const next = await fetchUsers(query, p);
+        setRows((r) => (reset ? next : [...r, ...next]));
+        setPage(p);
+      } catch (e) {
+        setError((e as Error).message);
+      } finally {
+        setBusy(false);
+      }
+    },
+    [query],
+  );
+
+  useEffect(() => {
+    loadPage(0, true);
+  }, [loadPage]);
+
+  const exportCsv = () =>
+    downloadCsv(
+      `haramain-pengguna-${new Date().toISOString().slice(0, 10)}.csv`,
+      rows.map((u) => ({
+        nama: u.full_name ?? '',
+        email: u.email,
+        no_hp: u.phone ?? '',
+        lokasi: u.location ?? '',
+        daftar_ast: fullTime(u.created_at),
+        terakhir_masuk_ast: u.last_sign_in_at ? fullTime(u.last_sign_in_at) : '',
+        email_terkonfirmasi: u.email_confirmed_at ? 'ya' : 'belum',
+        admin: u.is_admin ? 'ya' : '',
+        jumlah_jurnal: u.journal_count,
+      })),
+    );
+
+  return (
+    <>
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          setQuery(q.trim());
+        }}
+        className="flex gap-2"
+      >
+        <label className="flex h-11 flex-1 items-center gap-2 rounded-xl border border-line bg-white px-3">
+          <Search aria-hidden size={18} className="text-muted" />
+          <span className="sr-only">Cari pengguna</span>
+          <input
+            type="search"
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+            placeholder="Nama, email, no. HP, lokasi"
+            className="min-w-0 flex-1 border-0 bg-transparent text-sm outline-none"
+          />
+        </label>
+        <button type="submit" className="h-11 cursor-pointer rounded-xl border-0 bg-ink px-4 text-sm font-bold text-white">
+          Cari
+        </button>
+      </form>
+
+      <div className="flex items-center justify-between gap-2">
+        <p className="m-0 text-xs font-semibold text-muted">
+          {busy && rows.length === 0 ? 'Memuat…' : `${nf.format(total)} pengguna${query ? ` cocok dengan "${query}"` : ''}`}
+        </p>
+        <button
+          type="button"
+          onClick={exportCsv}
+          disabled={rows.length === 0}
+          className="flex h-10 shrink-0 cursor-pointer items-center gap-1.5 rounded-xl border border-line bg-white px-3 text-xs font-bold disabled:opacity-50"
+        >
+          <Download aria-hidden size={16} /> CSV
+        </button>
+      </div>
+
+      {error && (
+        <Card className="p-4">
+          <p className="m-0 text-sm font-semibold text-[#9B1C14]">Gagal memuat pengguna.</p>
+          <p className="m-0 mt-1 text-xs break-words text-muted">{error}</p>
+          <p className="m-0 mt-2 text-xs text-muted">
+            Pastikan SQL <code>0004_tahap3b_data_pengguna.sql</code> sudah dijalankan di Supabase.
+          </p>
+        </Card>
+      )}
+
+      {rows.length > 0 && (
+        <Card className="overflow-hidden">
+          <ul className="m-0 list-none p-0">
+            {rows.map((u) => (
+              <UserCard key={u.id} u={u} />
+            ))}
+          </ul>
+        </Card>
+      )}
+      {!busy && !error && rows.length === 0 && <p className="m-0 px-1 text-sm text-muted">Tidak ada pengguna.</p>}
+
+      {rows.length < total && (
+        <button
+          type="button"
+          onClick={() => loadPage(page + 1, false)}
+          disabled={busy}
+          className="h-11 cursor-pointer rounded-2xl border border-ink bg-white text-sm font-bold disabled:opacity-60"
+        >
+          {busy ? 'Memuat…' : 'Muat lebih banyak'}
+        </button>
+      )}
+      <p className="m-0 px-1 text-[11px] leading-snug text-muted">
+        No. HP & lokasi diisi pengguna sendiri saat mendaftar atau di Profil. Tombol reset mengirim tautan ke email pengguna; kata sandi tidak pernah terlihat oleh admin.
+      </p>
+    </>
+  );
+}
+
 export default function AdminPage() {
   const { user, isAdmin, loading } = useAuth();
-  const [tab, setTab] = useState<'overview' | 'logs'>('overview');
+  const [tab, setTab] = useState<'overview' | 'users' | 'logs'>('overview');
 
   return (
     <>
       <PageHeader title="Dasbor Admin" subtitle="Statistik & log pengunjung Haramain Life">
         {isAdmin && (
-          <DarkSegmented<'overview' | 'logs'>
+          <DarkSegmented<'overview' | 'users' | 'logs'>
             label="Bagian dasbor"
             value={tab}
             onChange={setTab}
             options={[
               { value: 'overview', label: 'Ringkasan' },
+              { value: 'users', label: 'Pengguna' },
               { value: 'logs', label: 'Log' },
             ]}
           />
@@ -442,6 +641,8 @@ export default function AdminPage() {
           </Card>
         ) : tab === 'overview' ? (
           <Overview />
+        ) : tab === 'users' ? (
+          <Users />
         ) : (
           <Logs />
         )}
