@@ -14,6 +14,9 @@ export interface JournalEntry {
 
 export const KINDS: JournalKind[] = ['tawaf', 'sai', 'quran', 'jamaah', 'dua', 'other'];
 
+/** Ibadah yang hanya ada di Masjidil Haram (Makkah): thawaf & sa'i. */
+export const MAKKAH_ONLY: ReadonlySet<JournalKind> = new Set<JournalKind>(['tawaf', 'sai']);
+
 /** Jumlah bawaan per jenis (7 putaran untuk thawaf & sa'i). */
 export const DEFAULT_AMOUNT: Partial<Record<JournalKind, number>> = { tawaf: 7, sai: 7, quran: 20, jamaah: 1 };
 

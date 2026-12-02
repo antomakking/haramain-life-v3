@@ -4,7 +4,7 @@ import { useI18n, type TKey } from '../i18n';
 import { useAuth } from '../state/Auth';
 import { useAppState } from '../state/AppState';
 import { trackEvent } from '../lib/analytics';
-import { addJournal, deleteJournal, listJournal, DEFAULT_AMOUNT, KINDS, type JournalEntry, type JournalKind, type JournalPlace } from '../lib/journal';
+import { addJournal, deleteJournal, listJournal, DEFAULT_AMOUNT, KINDS, MAKKAH_ONLY, type JournalEntry, type JournalKind, type JournalPlace } from '../lib/journal';
 import { KIND_ICON, UNIT, entryLabel, entryTime } from '../components/journalFormat';
 import { PageHeader } from '../components/PageHeader';
 import { LoginGate } from '../components/LoginGate';
@@ -15,7 +15,10 @@ function AddForm({ onAdded }: { onAdded: (e: JournalEntry) => void }) {
   const { city } = useAppState();
   const [kind, setKind] = useState<JournalKind>('tawaf');
   const [amount, setAmount] = useState<string>(String(DEFAULT_AMOUNT.tawaf));
-  const [place, setPlace] = useState<JournalPlace>(city);
+  // Bawaan thawaf → tempat Makkah
+  const [place, setPlace] = useState<JournalPlace>('makkah');
+  const [freePlace, setFreePlace] = useState<JournalPlace>(city);
+  const makkahOnly = MAKKAH_ONLY.has(kind);
   const [note, setNote] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(false);
@@ -23,6 +26,8 @@ function AddForm({ onAdded }: { onAdded: (e: JournalEntry) => void }) {
 
   const pickKind = (k: JournalKind) => {
     setKind(k);
+    // Thawaf & sa'i hanya di Masjidil Haram; jenis lain kembali ke pilihan sebelumnya
+    setPlace(MAKKAH_ONLY.has(k) ? 'makkah' : freePlace);
     setAmount(DEFAULT_AMOUNT[k] != null ? String(DEFAULT_AMOUNT[k]) : '');
   };
 
@@ -32,7 +37,7 @@ function AddForm({ onAdded }: { onAdded: (e: JournalEntry) => void }) {
     setError(false);
     try {
       const n = hasAmount && amount !== '' ? Math.max(0, Math.min(10000, Math.round(Number(amount)))) : null;
-      const saved = await addJournal({ kind, amount: Number.isFinite(n) ? n : null, place, note: note.trim() || null });
+      const saved = await addJournal({ kind, amount: Number.isFinite(n) ? n : null, place: makkahOnly ? 'makkah' : place, note: note.trim() || null });
       trackEvent('journal_add', { kind });
       onAdded(saved);
       setNote('');
@@ -68,17 +73,27 @@ function AddForm({ onAdded }: { onAdded: (e: JournalEntry) => void }) {
         )}
         <label className={`flex flex-col gap-1.5 ${hasAmount ? '' : 'col-span-2'}`}>
           <span className="text-xs font-bold text-muted">{t('journal_place')}</span>
-          <select
-            value={place}
-            onChange={(e) => setPlace(e.target.value as JournalPlace)}
-            className="h-11 rounded-xl border border-[#D8CFBD] bg-white px-3 text-[15px] outline-none focus:border-ink"
-          >
-            <option value="makkah">{t('makkah')}</option>
-            <option value="madinah">{t('madinah')}</option>
-            <option value="other">{t('place_other')}</option>
-          </select>
+          {makkahOnly ? (
+            <span className="flex h-11 items-center rounded-xl border border-[#D8CFBD] bg-sand px-3 text-[15px] font-semibold" title={t('journal_makkah_only')}>
+              {t('haram')}
+            </span>
+          ) : (
+            <select
+              value={place}
+              onChange={(e) => {
+                setPlace(e.target.value as JournalPlace);
+                setFreePlace(e.target.value as JournalPlace);
+              }}
+              className="h-11 rounded-xl border border-[#D8CFBD] bg-white px-3 text-[15px] outline-none focus:border-ink"
+            >
+              <option value="makkah">{t('makkah')}</option>
+              <option value="madinah">{t('madinah')}</option>
+              <option value="other">{t('place_other')}</option>
+            </select>
+          )}
         </label>
       </div>
+      {makkahOnly && <p className="m-0 -mt-1.5 text-[11px] text-muted">{t('journal_makkah_only')}</p>}
       <label className="flex flex-col gap-1.5">
         <span className="text-xs font-bold text-muted">{t('journal_note')}</span>
         <textarea
