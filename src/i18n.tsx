@@ -85,6 +85,7 @@ const dict = {
   source_youtube: { id: 'Sumber: YouTube · {channel}', en: 'Source: YouTube · {channel}' },
   open_youtube: { id: 'Buka di YouTube', en: 'Open in YouTube' },
   other_source: { id: 'Sumber lain', en: 'Other source' },
+  autoplay_muted: { id: 'Diputar otomatis tanpa suara. Ketuk ikon speaker di video untuk menyalakan suara.', en: 'Autoplaying muted. Tap the speaker icon in the video to turn on sound.' },
   live_unavailable: { id: 'Siaran sedang tidak bisa diputar di aplikasi. Ketuk "Buka di YouTube" untuk menonton langsung.', en: 'The stream cannot be played in the app right now. Tap "Open in YouTube" to watch.' },
   crowd: { id: 'Kepadatan', en: 'Crowd' },
   see_trend: { id: 'Lihat tren', en: 'See trends' },

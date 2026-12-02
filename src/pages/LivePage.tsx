@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, Navigate, useNavigate, useParams } from 'react-router';
-import { ExternalLink, Mic, Play } from 'lucide-react';
+import { ExternalLink, Mic, Play, VolumeX } from 'lucide-react';
 import { pick, useI18n } from '../i18n';
 import { useAppState } from '../state/AppState';
 import { useNow } from '../hooks/useNow';
@@ -31,7 +31,9 @@ function YouTubePlayer({ city }: { city: City }) {
     () => [...(stream.videoIds ?? []).map((id) => ({ kind: 'video' as const, id })), { kind: 'channel' as const, id: stream.channelId }],
     [stream],
   );
-  const [playing, setPlaying] = useState(false);
+  // Putar otomatis saat halaman Live dibuka (senyap, aturan peramban)
+  const [playing, setPlaying] = useState(true);
+  const [muted, setMuted] = useState(true);
   const [index, setIndex] = useState(0);
   const [failed, setFailed] = useState(false);
   const frame = useRef<HTMLIFrameElement>(null);
@@ -39,9 +41,10 @@ function YouTubePlayer({ city }: { city: City }) {
   const mosque = t(city === 'makkah' ? 'haram' : 'nabawi');
 
   useEffect(() => {
-    setPlaying(false);
+    setPlaying(true);
     setIndex(0);
     setFailed(false);
+    trackEvent('play_live', { city, auto: true });
   }, [city]);
 
   // Pantau error pemutar YouTube; bila sumber tidak tersedia, coba sumber berikutnya
@@ -86,7 +89,7 @@ function YouTubePlayer({ city }: { city: City }) {
             ref={frame}
             key={`${city}-${index}`}
             className="absolute inset-0 h-full w-full border-0"
-            src={embedUrl(sources[index])}
+            src={embedUrl(sources[index], muted)}
             title={t('live_title')}
             allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
             allowFullScreen
@@ -95,6 +98,7 @@ function YouTubePlayer({ city }: { city: City }) {
           <button
             type="button"
             onClick={() => {
+              setMuted(false);
               setPlaying(true);
               trackEvent('play_live', { city });
             }}
@@ -110,6 +114,11 @@ function YouTubePlayer({ city }: { city: City }) {
           </button>
         )}
       </div>
+      {playing && muted && !failed && (
+        <p className="m-0 flex items-center gap-1.5 px-1 text-xs text-muted">
+          <VolumeX aria-hidden size={14} className="shrink-0" /> {t('autoplay_muted')}
+        </p>
+      )}
       {failed && (
         <p role="alert" className="m-0 rounded-xl bg-[#FDE2E0] px-3 py-2 text-xs font-semibold text-[#9B1C14]">
           {t('live_unavailable')}
