@@ -34,6 +34,7 @@ const QuranReaderPage = lazy(() => import('./pages/QuranReaderPage'));
 const TadarusPage = lazy(() => import('./pages/TadarusPage'));
 const ZiyarahPage = lazy(() => import('./pages/ZiyarahPage'));
 const SejarahKotaPage = lazy(() => import('./pages/SejarahKotaPage'));
+const KotaInfoPage = lazy(() => import('./pages/KotaInfoPage'));
 const AdminPage = lazy(() => import('./pages/AdminPage'));
 const NotFoundPage = lazy(() => import('./pages/NotFoundPage'));
 
@@ -77,6 +78,8 @@ export default function App() {
           <Route path="ziyarah/:id" element={<Lazy><ZiyarahPage /></Lazy>} />
           <Route path="ziyarah/sejarah/:city" element={<Lazy><SejarahKotaPage /></Lazy>} />
           <Route path="ziyarah/sejarah/:city/:bab" element={<Lazy><SejarahKotaPage /></Lazy>} />
+          <Route path="ziyarah/pejabat/:city" element={<Lazy><KotaInfoPage mode="pejabat" /></Lazy>} />
+          <Route path="ziyarah/kampus/:city" element={<Lazy><KotaInfoPage mode="kampus" /></Lazy>} />
         </Route>
         <Route path="admin" element={<Lazy><AdminPage /></Lazy>} />
         <Route path="tentang" element={<Lazy><InfoPage kind="about" /></Lazy>} />
