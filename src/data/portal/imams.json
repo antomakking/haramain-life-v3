@@ -1,0 +1,203 @@
+{
+ "period": {
+  "id": "Ahad, 19 – Sabtu, 25 Jumadil Akhir 1448 H",
+  "en": "Sun, 19 – Sat, 25 Jumada Al-Akhirah 1448 AH",
+  "arabic": "من يوم الأحد ١٩ جمادى الآخرة إلى يوم السبت ٢٥ جمادى الآخرة ١٤٤٨هـ"
+ },
+ "byMosque": {
+  "makkah": [
+   {
+    "prayerKey": "fajr",
+    "name": "Syekh Dr. Bandar Baleelah",
+    "arabic": "فضيلة الشيخ الدكتور / بندر بن عبدالعزيز بليلة",
+    "backupName": "Syekh Dr. Waleed Al-Shamsan",
+    "backupArabic": "فضيلة الشيخ د. / الوليد بن خالد الشمسان",
+    "role": {
+     "id": "Imam Shalat Subuh • Imam & Khatib Masjidil Haram",
+     "en": "Fajr Prayer Imam • Imam & Khateeb of Masjidil Haram"
+    },
+    "bio": {
+     "id": "Imam Utama Shalat Subuh. Dikenal dengan suara tartil yang tenang, fasih, dan penuh kekhusyukan saat memimpin shalat fajar di hadapan Ka'bah Al-Musyarrafah.",
+     "en": "Primary Fajr Imam. Known for serene, eloquent, and deeply reverent recitation leading dawn prayers before the Holy Kaaba."
+    },
+    "tag": {
+     "id": "Imam Subuh Utama",
+     "en": "Primary Fajr Imam"
+    }
+   },
+   {
+    "prayerKey": "dhuhr",
+    "name": "Syekh Dr. Usama Khayyat",
+    "arabic": "فضيلة الشيخ الدكتور / أسامة بن عبدالله خياط",
+    "backupName": "Syekh Dr. Bandar Baleelah",
+    "backupArabic": "فضيلة الشيخ د. / بندر بن عبدالعزيز بليلة",
+    "role": {
+     "id": "Imam Shalat Dzuhur • Imam & Khatib Senior Masjidil Haram",
+     "en": "Dhuhr Prayer Imam • Senior Imam & Khateeb of Masjidil Haram"
+    },
+    "bio": {
+     "id": "Imam Utama Shalat Dzuhur. Ulama senior Makkah dan Imam Masjidil Haram dengan lantunan tilawah klasik Hijazi yang penuh wibawa dan keteduhan.",
+     "en": "Primary Dhuhr Imam. Senior Makkan scholar and Imam of Masjidil Haram renowned for dignified and classic Hijazi recitation."
+    },
+    "tag": {
+     "id": "Imam Dzuhur Utama",
+     "en": "Primary Dhuhr Imam"
+    }
+   },
+   {
+    "prayerKey": "asr",
+    "name": "Syekh Prof. Dr. Abdul Rehman Al-Sudais",
+    "arabic": "معالي الشيخ الأستاذ الدكتور / عبدالرحمن بن عبدالعزيز السديس",
+    "backupName": "Syekh Prof. Dr. Maher Al-Muaiqly",
+    "backupArabic": "فضيلة الشيخ أ.د. / ماهر بن حمد المعيقلي",
+    "role": {
+     "id": "Imam Shalat Ashar • Presiden Urusan Agama Dua Masjid Suci",
+     "en": "Asr Prayer Imam • President of Religious Affairs of the Two Holy Mosques"
+    },
+    "bio": {
+     "id": "Imam Utama Shalat Ashar. Imam senior Masjidil Haram yang suaranya paling dikenal di seluruh dunia Islam dengan artikulasi tajwid yang kuat dan berwibawa.",
+     "en": "Primary Asr Imam. Iconic senior Imam of Masjidil Haram recognized worldwide for his resonant, authoritative, and moving recitation."
+    },
+    "tag": {
+     "id": "Imam Ashar Utama",
+     "en": "Primary Asr Imam"
+    }
+   },
+   {
+    "prayerKey": "maghrib",
+    "name": "Syekh Dr. Waleed Al-Shamsan",
+    "arabic": "فضيلة الشيخ الدكتور / الوليد بن خالد الشمسان",
+    "backupName": "Syekh Prof. Dr. Maher Al-Muaiqly",
+    "backupArabic": "فضيلة الشيخ أ.د. / ماهر بن حمد المعيقلي",
+    "role": {
+     "id": "Imam Shalat Maghrib • Imam Masjidil Haram",
+     "en": "Maghrib Prayer Imam • Imam of Masjidil Haram"
+    },
+    "bio": {
+     "id": "Imam Utama Shalat Maghrib. Imam Masjidil Haram yang dikenal dengan suara jernih, sejuk, dan penuh penghayatan saat memimpin shalat senja di pelataran Ka'bah.",
+     "en": "Primary Maghrib Imam. Imam of Masjidil Haram known for his clear, soothing, and deeply reflective recitation at sunset."
+    },
+    "tag": {
+     "id": "Imam Maghrib Utama",
+     "en": "Primary Maghrib Imam"
+    }
+   },
+   {
+    "prayerKey": "isha",
+    "name": "Syekh Prof. Dr. Maher Al-Muaiqly",
+    "arabic": "فضيلة الشيخ الأستاذ الدكتور / ماهر بن حمد المعيقلي",
+    "backupName": "Syekh Dr. Waleed Al-Shamsan",
+    "backupArabic": "فضيلة الشيخ د. / الوليد بن خالد الشمسان",
+    "role": {
+     "id": "Imam Shalat Isya • Imam & Khatib Masjidil Haram",
+     "en": "Isha Prayer Imam • Imam & Khateeb of Masjidil Haram"
+    },
+    "bio": {
+     "id": "Imam Utama Shalat Isya. Imam & Khatib Masjidil Haram dengan gaya tilawah tartil yang lembut, merdu, dan sangat dicintai jamaah di seluruh dunia.",
+     "en": "Primary Isha Imam. Beloved Imam & Khateeb of Masjidil Haram renowned worldwide for his gentle, melodic, and heartfelt tartil recitation."
+    },
+    "tag": {
+     "id": "Imam Isya Utama",
+     "en": "Primary Isha Imam"
+    }
+   }
+  ],
+  "madinah": [
+   {
+    "prayerKey": "fajr",
+    "name": "Syekh Dr. Salah Al-Budair",
+    "arabic": "فضيلة الشيخ الدكتور / صلاح بن محمد البدير",
+    "backupName": "Syekh Dr. Abdullah Al-Qurafi",
+    "backupArabic": "الشيخ د. / عبد الله بن عبد المحسن القرافي",
+    "role": {
+     "id": "Imam Shalat Subuh • Imam & Khatib Senior Masjid Nabawi",
+     "en": "Fajr Prayer Imam • Senior Imam & Khateeb of Al-Masjid An-Nabawi"
+    },
+    "bio": {
+     "id": "Imam Utama Shalat Subuh. Imam & Khatib senior Masjid Nabawi yang dikenal dengan suara lantang, syahdu, dan penuh kekhusyukan saat memimpin shalat fajar.",
+     "en": "Primary Fajr Imam. Senior Imam & Khateeb of the Prophet's Mosque renowned for resonant, soulful, and deeply reverent dawn recitation."
+    },
+    "tag": {
+     "id": "Imam Subuh Masjid Nabawi",
+     "en": "Fajr Imam Prophet's Mosque"
+    }
+   },
+   {
+    "prayerKey": "dhuhr",
+    "name": "Syekh Dr. Khalid Al-Muhanna",
+    "arabic": "فضيلة الشيخ الدكتور / خالد بن سليمان المهنا",
+    "backupName": "Syekh Dr. Ahmed Al-Hudaify",
+    "backupArabic": "الشيخ د. / أحمد بن علي الحذيفي",
+    "role": {
+     "id": "Imam Shalat Dzuhur • Imam & Khatib Masjid Nabawi",
+     "en": "Dhuhr Prayer Imam • Imam & Khateeb of Prophet's Mosque"
+    },
+    "bio": {
+     "id": "Imam Utama Shalat Dzuhur. Imam & Khatib Masjid Nabawi yang dikenal dengan bacaan tenang, jernih, dan penuh keteduhan saat memimpin shalat berjamaah.",
+     "en": "Primary Dhuhr Imam. Imam & Khateeb of Al-Masjid An-Nabawi known for composed, crystal-clear, and tranquil recitation."
+    },
+    "tag": {
+     "id": "Imam Dzuhur Masjid Nabawi",
+     "en": "Dhuhr Imam Prophet's Mosque"
+    }
+   },
+   {
+    "prayerKey": "asr",
+    "name": "Syekh Dr. Ahmed Al-Hudaify",
+    "arabic": "فضيلة الشيخ الدكتور / أحمد بن علي الحذيفي",
+    "backupName": "Syekh Dr. Salah Al-Budair",
+    "backupArabic": "الشيخ د. / صلاح بن محمد البدير",
+    "role": {
+     "id": "Imam Shalat Ashar • Imam & Khatib Masjid Nabawi",
+     "en": "Asr Prayer Imam • Imam & Khateeb of Prophet's Mosque"
+    },
+    "bio": {
+     "id": "Imam Utama Shalat Ashar. Putra Imam senior Masjid Nabawi yang mewarisi ketartilan makhraj, ketenangan tempo, dan keharuman adab tilawah Madani.",
+     "en": "Primary Asr Imam. Distinguished Imam & Khateeb of the Prophet's Mosque known for classic Madani tartil, clarity, and composure."
+    },
+    "tag": {
+     "id": "Imam Ashar Masjid Nabawi",
+     "en": "Asr Imam Prophet's Mosque"
+    }
+   },
+   {
+    "prayerKey": "maghrib",
+    "name": "Syekh Dr. Abdullah Al-Qurafi",
+    "arabic": "فضيلة الشيخ الدكتور / عبد الله بن عبد المحسن القرافي",
+    "backupName": "Syekh Dr. Khalid Al-Muhanna",
+    "backupArabic": "الشيخ د. / خالد بن سليمان المهنا",
+    "role": {
+     "id": "Imam Shalat Maghrib • Imam Masjid Nabawi",
+     "en": "Maghrib Prayer Imam • Imam of Prophet's Mosque"
+    },
+    "bio": {
+     "id": "Imam Utama Shalat Maghrib. Imam Masjid Nabawi yang dikenal dengan bacaan halus, jernih, dan menyejukkan hati saat memimpin shalat senja di kota Nabi ﷺ.",
+     "en": "Primary Maghrib Imam. Imam of Al-Masjid An-Nabawi known for smooth, clear, and deeply serene recitation at sunset."
+    },
+    "tag": {
+     "id": "Imam Maghrib Masjid Nabawi",
+     "en": "Maghrib Imam Prophet's Mosque"
+    }
+   },
+   {
+    "prayerKey": "isha",
+    "name": "Syekh Dr. Abdul Muhsin Al-Qasim",
+    "arabic": "فضيلة الشيخ الدكتور / عبد المحسن بن محمد القاسم",
+    "backupName": "Syekh Dr. Abdullah Al-Qurafi",
+    "backupArabic": "الشيخ د. / عبد الله بن عبد المحسن القرافي",
+    "role": {
+     "id": "Imam Shalat Isya • Imam & Khatib Senior Masjid Nabawi",
+     "en": "Isha Prayer Imam • Senior Imam & Khateeb of Prophet's Mosque"
+    },
+    "bio": {
+     "id": "Imam Utama Shalat Isya. Imam senior Masjid Nabawi serta pengampu halaqah tahfiz Al-Qur'an terbesar di serambi Masjid Nabawi.",
+     "en": "Primary Isha Imam. Senior Imam of Al-Masjid An-Nabawi and supervisor of its renowned Quranic memorization circles."
+    },
+    "tag": {
+     "id": "Imam Isya Masjid Nabawi",
+     "en": "Isha Imam Prophet's Mosque"
+    }
+   }
+  ]
+ }
+}

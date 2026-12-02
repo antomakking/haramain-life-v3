@@ -3,22 +3,26 @@ import react from '@vitejs/plugin-react';
 import path from 'path';
 import {defineConfig} from 'vite';
 import {VitePWA} from 'vite-plugin-pwa';
+import pkg from './package.json' with {type: 'json'};
 
 export default defineConfig(() => {
   return {
+    define: {
+      __APP_VERSION__: JSON.stringify(pkg.version),
+    },
     plugins: [
       react(),
       tailwindcss(),
       VitePWA({
         registerType: 'autoUpdate',
-        includeAssets: ['favicon.ico', 'apple-touch-icon.png', 'icon.svg', 'robots.txt', 'sitemap.xml'],
+        includeAssets: ['favicon.ico', 'apple-touch-icon.png', 'logo.png', 'robots.txt', 'sitemap.xml'],
         manifest: {
           id: '/',
-          name: 'HaramainLife - Panduan & Jadwal Haramain',
-          short_name: 'HaramainLife',
-          description: 'Portal terpadu jadwal sholat, peta gerbang Masjidil Haram & Nabawi, jadwal imam, dan panduan Umroh luring.',
-          theme_color: '#244C3B',
-          background_color: '#1C2D24',
+          name: 'Haramain Life',
+          short_name: 'Haramain Life',
+          description: 'Pendamping jamaah umroh & haji: live Makkah & Madinah, jadwal shalat Umm Al-Qura, imam & muadzin, peta gerbang, dan estimasi manasik.',
+          theme_color: '#13261D',
+          background_color: '#13261D',
           display: 'standalone',
           start_url: '/',
           scope: '/',
@@ -46,6 +50,8 @@ export default defineConfig(() => {
           ],
         },
         workbox: {
+          navigateFallback: '/index.html',
+          navigateFallbackDenylist: [/^\/api\//],
           globPatterns: ['**/*.{js,css,html,ico,png,svg,woff,woff2,json,xml,txt}'],
           globIgnores: ['assets/aistudio/**', '**/assets/aistudio/**'],
           runtimeCaching: [
@@ -78,45 +84,31 @@ export default defineConfig(() => {
               },
             },
             {
-              urlPattern: /^https:\/\/unpkg\.com\/lucide@.*/i,
+              urlPattern: /^https:\/\/[abc]\.tile\.openstreetmap\.org\/.*/i,
               handler: 'CacheFirst',
               options: {
-                cacheName: 'lucide-icons-cache',
-                expiration: {
-                  maxEntries: 10,
-                  maxAgeSeconds: 60 * 60 * 24 * 90, // 90 days
-                },
-                cacheableResponse: {
-                  statuses: [0, 200],
-                },
-              },
-            },
-            {
-              urlPattern: /^https:\/\/(ia801308|ia800206|ia800302)\.us\.archive\.org\/.*/i,
-              handler: 'CacheFirst',
-              options: {
-                cacheName: 'audio-tracks-cache',
-                expiration: {
-                  maxEntries: 20,
-                  maxAgeSeconds: 60 * 60 * 24 * 30, // 30 days
-                },
-                cacheableResponse: {
-                  statuses: [0, 200],
-                },
+                cacheName: 'map-tiles-cache',
+                expiration: { maxEntries: 400, maxAgeSeconds: 60 * 60 * 24 * 30 },
+                cacheableResponse: { statuses: [0, 200] },
               },
             },
             {
               urlPattern: /^https:\/\/api\.open-meteo\.com\/.*/i,
-              handler: 'StaleWhileRevalidate',
+              handler: 'NetworkFirst',
               options: {
                 cacheName: 'weather-api-cache',
-                expiration: {
-                  maxEntries: 30,
-                  maxAgeSeconds: 60 * 60 * 24, // 24 hours
-                },
-                cacheableResponse: {
-                  statuses: [0, 200],
-                },
+                networkTimeoutSeconds: 6,
+                expiration: { maxEntries: 10, maxAgeSeconds: 60 * 60 * 24 },
+                cacheableResponse: { statuses: [0, 200] },
+              },
+            },
+            {
+              urlPattern: /^https:\/\/i\.ytimg\.com\/.*/i,
+              handler: 'StaleWhileRevalidate',
+              options: {
+                cacheName: 'youtube-thumbnails',
+                expiration: { maxEntries: 10, maxAgeSeconds: 60 * 60 * 24 },
+                cacheableResponse: { statuses: [0, 200] },
               },
             },
           ],

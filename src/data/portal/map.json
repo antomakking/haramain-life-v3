@@ -1,0 +1,486 @@
+{
+ "makkah": {
+  "name": {
+   "id": "Masjidil Haram",
+   "en": "Al-Masjid Al-Haram"
+  },
+  "center": [
+   21.422487,
+   39.826206
+  ],
+  "defaultZoom": 17,
+  "pois": [
+   {
+    "id": "makkah-kabah",
+    "category": "sacred",
+    "coords": [
+     21.422487,
+     39.826206
+    ],
+    "name": {
+     "id": "Ka'bah Al-Musyarrafah & Pelataran Mataf",
+     "en": "The Holy Kaaba & Mataf Courtyard"
+    },
+    "arabic": "الكعبة المشرفة وصحن المطاف",
+    "badge": {
+     "id": "Situs Suci Utama",
+     "en": "Core Sanctuary"
+    },
+    "desc": {
+     "id": "Baitullah suci, kiblat umat Islam sedunia, Hajar Aswad di rukun timur, Maqam Ibrahim, dan marmer sejuk Thassos pelataran thawaf.",
+     "en": "The sacred House of Allah, universal qibla, Black Stone, Station of Abraham, and heat-reflective cooling Thassos marble."
+    },
+    "distance": "Pusat Inti Sanctuary"
+   },
+   {
+    "id": "makkah-gate-1",
+    "category": "gate",
+    "gateNo": "1",
+    "coords": [
+     21.41995,
+     39.82512
+    ],
+    "name": {
+     "id": "Bab Al-Malik Abdulaziz (Pintu 1)",
+     "en": "King Abdulaziz Gate (Gate 1)"
+    },
+    "arabic": "باب الملك عبد العزيز",
+    "badge": {
+     "id": "Gerbang Utama Selatan",
+     "en": "Main South Gate"
+    },
+    "desc": {
+     "id": "Gerbang agung monumental sisi selatan menghadap Abraj Al-Bait (Clock Tower) dan jalan Ajyad, akses utama jamaah dari hotel sektor selatan.",
+     "en": "Monumental southern portal directly facing the Clock Towers and Ajyad, primary conduit for southern quarter pilgrims."
+    },
+    "distance": "Sisi Selatan (~180m ke Ka'bah)"
+   },
+   {
+    "id": "makkah-gate-79",
+    "category": "gate",
+    "gateNo": "79",
+    "coords": [
+     21.42168,
+     39.82315
+    ],
+    "name": {
+     "id": "Bab Al-Malik Fahd (Pintu 79)",
+     "en": "King Fahd Gate (Gate 79)"
+    },
+    "arabic": "باب الملك فهد",
+    "badge": {
+     "id": "Gerbang Utama Barat",
+     "en": "Main West Gate"
+    },
+    "desc": {
+     "id": "Pintu gerbang monumental barat beratap kubah marmer megah dan menara kembar setinggi 89 meter, dilengkapi eskalator ke lantai 2 & atap.",
+     "en": "Monumental western portal flanking twin 89-meter minarets, connected with escalators to all upper floors and roof."
+    },
+    "distance": "Sisi Barat (~150m ke Ka'bah)"
+   },
+   {
+    "id": "makkah-gate-100",
+    "category": "gate",
+    "gateNo": "100",
+    "coords": [
+     21.4251,
+     39.82525
+    ],
+    "name": {
+     "id": "Bab Al-Malik Abdullah (Pintu 100)",
+     "en": "King Abdullah Gate (Gate 100)"
+    },
+    "arabic": "باب الملك عبد الله",
+    "badge": {
+     "id": "Gerbang Perluasan Utara",
+     "en": "North Expansion Gate"
+    },
+    "desc": {
+     "id": "Gerbang raksasa perluasan utara ketiga terbesar di dunia dengan lengkungan megah dan aula shalat ber-AC super modern.",
+     "en": "Grandest portal of the 3rd Northern Expansion featuring massive prayer halls, cooling systems, and high-capacity entryways."
+    },
+    "distance": "Sisi Utara (~260m ke Ka'bah)"
+   },
+   {
+    "id": "makkah-gate-22",
+    "category": "gate",
+    "gateNo": "22",
+    "coords": [
+     21.42398,
+     39.82775
+    ],
+    "name": {
+     "id": "Bab As-Salam (Pintu 22 - Sunnah Masuk)",
+     "en": "Bab As-Salam / Peace Gate (Gate 22)"
+    },
+    "arabic": "باب السلام",
+    "badge": {
+     "id": "Jalur Sunnah Thawaf",
+     "en": "Sunnah Entry Gate"
+    },
+    "desc": {
+     "id": "Pintu bersejarah di sisi timur Mas'a, jalur sunnah Nabi Muhammad ﷺ saat pertama kali memasuki Masjidil Haram untuk Thawaf Qudum.",
+     "en": "Historic eastern portal flanking the Sa'i gallery, sunnah entry point of Prophet Muhammad ﷺ for Arrival Circumambulation."
+    },
+    "distance": "Sisi Timur Mas'a (~190m ke Ka'bah)"
+   },
+   {
+    "id": "makkah-gate-62",
+    "category": "gate",
+    "gateNo": "62",
+    "coords": [
+     21.42325,
+     39.8236
+    ],
+    "name": {
+     "id": "Bab Al-Umrah (Pintu 62)",
+     "en": "Bab Al-Umrah (Gate 62)"
+    },
+    "arabic": "باب العمرة",
+    "badge": {
+     "id": "Gerbang Barat Laut",
+     "en": "North-West Gate"
+    },
+    "desc": {
+     "id": "Gerbang utama tempat masuknya jamaah setelah mengambil miqat ihram di Tan'im (Masjid Sayyidah Aisyah) menuju pelataran thawaf.",
+     "en": "Historic north-western gate heavily used by pilgrims entering after donning ihram at Tan'im / Aisha Mosque."
+    },
+    "distance": "Sisi Barat Laut (~140m ke Ka'bah)"
+   },
+   {
+    "id": "makkah-hospital-ajyad",
+    "category": "health",
+    "coords": [
+     21.41925,
+     39.82628
+    ],
+    "name": {
+     "id": "RS Darurat Ajyad 24 Jam",
+     "en": "Ajyad 24/7 Emergency Hospital"
+    },
+    "arabic": "مستشفى أجياد للطوارئ",
+    "badge": {
+     "id": "Rumah Sakit Darurat Utama",
+     "en": "Primary Emergency Hospital"
+    },
+    "desc": {
+     "id": "Rumah sakit rujukan gawat darurat tercepat di pelataran selatan, dilengkapi instalasi ICU canggih, bedah trauma, dan resusitasi jantung.",
+     "en": "Closest emergency trauma hospital directly on the south courtyard with full ICU, cardiac resuscitation, and surgical suites."
+    },
+    "phone": "997 / 911",
+    "distance": "~120m dari Bab King Abdulaziz (Plaza Selatan)"
+   },
+   {
+    "id": "makkah-clinic-fahd",
+    "category": "health",
+    "coords": [
+     21.42145,
+     39.8226
+    ],
+    "name": {
+     "id": "Pusat Medis Darurat Plaza King Fahd",
+     "en": "King Fahd Plaza Emergency Clinic"
+    },
+    "arabic": "مركز طوارئ الحرم - ساحة الملك فهد",
+    "badge": {
+     "id": "Klinik Darurat 24 Jam",
+     "en": "24/7 Urgent Care"
+    },
+    "desc": {
+     "id": "Pusat darurat Bulan Sabit Merah Saudi di pelataran barat untuk penanganan heatstroke, dehidrasi, bantuan oksigen, dan pertolongan pertama.",
+     "en": "Rapid response clinic operated 24/7 by Saudi Red Crescent for heat exhaustion, dehydration, oxygen therapy, and triage."
+    },
+    "phone": "997",
+    "distance": "Samping Eskalator Luar Bab King Fahd"
+   },
+   {
+    "id": "makkah-clinic-masaa",
+    "category": "health",
+    "coords": [
+     21.4231,
+     39.82845
+    ],
+    "name": {
+     "id": "Pos Medis Darurat Koridor Mas'a",
+     "en": "Mas'a Internal Medical Center"
+    },
+    "arabic": "المركز الطبي الإسعافي بالمسعى",
+    "badge": {
+     "id": "Posko Dalam Masjid",
+     "en": "Internal Medical Post"
+    },
+    "desc": {
+     "id": "Pos medis siaga di koridor jalur Sa'i (Shafa - Marwah) untuk jamaah yang kelelahan fisik, cedera kaki, atau membutuhkan oksigen saat beribadah.",
+     "en": "In-sanctuary medical station along the Sa'i gallery for rapid oxygen delivery, hydration, and physical fatigue assistance."
+    },
+    "phone": "997 / 911",
+    "distance": "Koridor Mas'a Lantai 1 & Lantai 2"
+   },
+   {
+    "id": "makkah-hospital-north",
+    "category": "health",
+    "coords": [
+     21.42595,
+     39.8249
+    ],
+    "name": {
+     "id": "RS Darurat Perluasan Utara Al-Haram",
+     "en": "Al-Haram North Expansion Hospital"
+    },
+    "arabic": "مستشفى الحرم للطوارئ - التوسعة الشمالية",
+    "badge": {
+     "id": "RS Darurat Plaza Utara",
+     "en": "North Plaza Hospital"
+    },
+    "desc": {
+     "id": "Rumah sakit darurat berkapasitas besar di plaza utara Bab Malik Abdullah dengan unit penanganan kardiologi dan observasi 24 jam.",
+     "en": "High-capacity emergency facility at King Abdullah north court with specialized cardiac teams and 24/7 observation wards."
+    },
+    "phone": "997 / 911",
+    "distance": "Pelataran Luar Utara Bab Malik Abdullah"
+   }
+  ]
+ },
+ "madinah": {
+  "name": {
+   "id": "Masjid Nabawi",
+   "en": "Al-Masjid An-Nabawi"
+  },
+  "center": [
+   24.467215,
+   39.610885
+  ],
+  "defaultZoom": 17,
+  "pois": [
+   {
+    "id": "madinah-rawdah",
+    "category": "sacred",
+    "coords": [
+     24.46738,
+     39.61118
+    ],
+    "name": {
+     "id": "Raudhah Asy-Syarifah & Makam Rasulullah ﷺ",
+     "en": "Noble Rawdah & Sacred Tomb of Prophet ﷺ"
+    },
+    "arabic": "الروضة الشريفة والمواجهة النبوية الشريفة",
+    "badge": {
+     "id": "Taman Surga",
+     "en": "Garden of Paradise"
+    },
+    "desc": {
+     "id": "Area mulia di antara mimbar dan rumah Rasulullah ﷺ, berkarpet hijau khas, makam Nabi Muhammad ﷺ, Abu Bakar RA, dan Umar RA.",
+     "en": "The revered sanctuary between the Prophet's pulpit and chamber with distinctive green carpet, beside Abu Bakr and Umar."
+    },
+    "distance": "Sisi Tenggara Masjid (Bawah Kubah Hijau)"
+   },
+   {
+    "id": "madinah-gate-1",
+    "category": "gate",
+    "gateNo": "1",
+    "coords": [
+     24.46655,
+     39.60975
+    ],
+    "name": {
+     "id": "Bab As-Salam (Pintu 1 - Masuk Ziarah)",
+     "en": "Bab As-Salam (Gate 1 - Visitation Entry)"
+    },
+    "arabic": "باب السلام",
+    "badge": {
+     "id": "Pintu Masuk Ziarah Pria",
+     "en": "Men Visitation Entry"
+    },
+    "desc": {
+     "id": "Pintu masuk utama dan resmi untuk berziarah memberi salam kepada Nabi Muhammad ﷺ dan kedua sahabat di Raudhah Syarifah.",
+     "en": "Exclusive ceremonial entry portal for male pilgrims paying peace salutations upon the Holy Prophet ﷺ."
+    },
+    "distance": "Sisi Barat Daya (~90m dari Raudhah)"
+   },
+   {
+    "id": "madinah-gate-41",
+    "category": "gate",
+    "gateNo": "41",
+    "coords": [
+     24.46745,
+     39.6123
+    ],
+    "name": {
+     "id": "Bab Al-Baqi' (Pintu 41 - Pintu Keluar Ziarah)",
+     "en": "Bab Al-Baqi' (Gate 41 - Visitation Exit)"
+    },
+    "arabic": "باب البقيع",
+    "badge": {
+     "id": "Pintu Keluar ke Baqi'",
+     "en": "Exit to Baqi Cemetery"
+    },
+    "desc": {
+     "id": "Pintu keluar setelah berziarah di makam Nabi ﷺ yang langsung menghadap pemakaman bersejarah Baqi' Al-Gharqad.",
+     "en": "Direct exit portal after visiting the Prophet's tomb, opening toward the historic Jannat Al-Baqi cemetery."
+    },
+    "distance": "Sisi Timur Menghadap Baqi'"
+   },
+   {
+    "id": "madinah-gate-21",
+    "category": "gate",
+    "gateNo": "21",
+    "coords": [
+     24.46975,
+     39.61095
+    ],
+    "name": {
+     "id": "Bab Al-Malik Fahd (Pintu 21 - Plaza Utara)",
+     "en": "King Fahd Gate (Gate 21 - Northern Facade)"
+    },
+    "arabic": "باب الملك فهد",
+    "badge": {
+     "id": "Gerbang Plaza Utara",
+     "en": "North Plaza Gate"
+    },
+    "desc": {
+     "id": "Gerbang paling megah di fasad utara Masjid Nabawi dengan pelataran payung raksasa dan pintu bersepuh kuningan emas.",
+     "en": "Monumental triple-arched gate dominating the northern courtyard beneath giant retractable umbrellas."
+    },
+    "distance": "Sisi Fasad Utara Utama"
+   },
+   {
+    "id": "madinah-gate-15",
+    "category": "gate",
+    "gateNo": "15",
+    "coords": [
+     24.4696,
+     39.6098
+    ],
+    "name": {
+     "id": "Bab Al-Majidi (Pintu 15)",
+     "en": "Bab Al-Majidi (Gate 15)"
+    },
+    "arabic": "باب المجيدي",
+    "badge": {
+     "id": "Gerbang Bersejarah Utara",
+     "en": "Historic North Gate"
+    },
+    "desc": {
+     "id": "Pintu gerbang utara bersejarah era Sultan Abdul Majid I yang menghubungkan pelataran hotel-hotel utara dengan masjid.",
+     "en": "Historic northern gateway linking the northern accommodation district directly into the central hall."
+    },
+    "distance": "Sisi Barat Laut Fasad Utara"
+   },
+   {
+    "id": "madinah-gate-25",
+    "category": "gate",
+    "gateNo": "25",
+    "coords": [
+     24.4692,
+     39.61245
+    ],
+    "name": {
+     "id": "Bab Utsman bin Affan (Pintu 25 - Akses Wanita)",
+     "en": "Uthman bin Affan Gate (Gate 25 - Ladies Entry)"
+    },
+    "arabic": "باب عثمان بن عفان",
+    "badge": {
+     "id": "Sektor Jamaah Wanita",
+     "en": "Ladies Sanctuary Entry"
+    },
+    "desc": {
+     "id": "Gerbang utama menuju sektor shalat dan antrean ziarah Raudhah khusus jamaah wanita di sayap timur laut.",
+     "en": "Major entry conduit leading into dedicated women's prayer halls and female Rawdah pilgrimage queues."
+    },
+    "distance": "Sisi Timur Laut Pelataran"
+   },
+   {
+    "id": "madinah-hospital-safiyyah",
+    "category": "health",
+    "coords": [
+     24.46545,
+     39.6111
+    ],
+    "name": {
+     "id": "RS Darurat Al-Safiyyah (Plaza Selatan)",
+     "en": "Al-Safiyyah Emergency Hospital (South Court)"
+    },
+    "arabic": "مركز الصافية الصحي لطوارئ الحرم",
+    "badge": {
+     "id": "RS Darurat Terpadu",
+     "en": "Full Emergency Center"
+    },
+    "desc": {
+     "id": "Fasilitas rumah sakit terpadu Kementerian Kesehatan Saudi tepat di seberang pelataran selatan dengan ambulans siaga 24 jam.",
+     "en": "Comprehensive Ministry of Health emergency hospital across southern courtyard with 24/7 ICU & ambulances."
+    },
+    "phone": "997 / 911",
+    "distance": "~110m dari Bab As-Salam (Plaza Selatan)"
+   },
+   {
+    "id": "madinah-clinic-north",
+    "category": "health",
+    "coords": [
+     24.4704,
+     39.61015
+    ],
+    "name": {
+     "id": "Pos Medis Gawat Darurat Plaza Utara",
+     "en": "Northern Plaza Emergency Medical Station"
+    },
+    "arabic": "نقطة إسعاف ساحات الحرم الشمالية",
+    "badge": {
+     "id": "Pos Darurat Cepat",
+     "en": "Rapid Response Unit"
+    },
+    "desc": {
+     "id": "Pos pertolongan pertama cepat di pelataran payung utara dilengkapi defibrillator otomatis (AED) dan tandu mobil golf medis.",
+     "en": "Rapid first aid hub beneath northern umbrellas equipped with AEDs and electric paramedic carts."
+    },
+    "phone": "997",
+    "distance": "Pelataran Utara Dekat Bab Al-Majidi"
+   },
+   {
+    "id": "madinah-hospital-ansar",
+    "category": "health",
+    "coords": [
+     24.46785,
+     39.6145
+    ],
+    "name": {
+     "id": "RS Al-Ansar (Rujukan Utama Kawasan Haram)",
+     "en": "Al-Ansar General & Trauma Hospital"
+    },
+    "arabic": "مستشفى الأنصار العام بالمدينة",
+    "badge": {
+     "id": "RS Rujukan Khusus",
+     "en": "Main Referral Hospital"
+    },
+    "desc": {
+     "id": "Rumah sakit umum pemerintah utama di timur Baqi' khusus menangani rawat inap dan perawatan intensif jamaah haji & umrah.",
+     "en": "Principal government trauma & inpatient hospital east of Baqi' equipped for intensive pilgrim inpatient care."
+    },
+    "phone": "997 / +966 14 826 3131",
+    "distance": "~300 meter timur pelataran Baqi'"
+   },
+   {
+    "id": "madinah-clinic-women",
+    "category": "health",
+    "coords": [
+     24.46875,
+     39.61295
+    ],
+    "name": {
+     "id": "Pos Medis Darurat Sektor Jamaah Wanita",
+     "en": "Women's Sector Emergency Medical Center"
+    },
+    "arabic": "المركز الصحي النسائي الإسعافي",
+    "badge": {
+     "id": "Pos Medis Khusus Wanita",
+     "en": "Women's Clinic"
+    },
+    "desc": {
+     "id": "Klinik tenaga medis wanita siaga untuk penanganan jamaah perempuan di gerbang 25-29 selama sesi ibadah dan ziarah Raudhah.",
+     "en": "Dedicated female-staffed medical clinic providing emergency treatment during women's Rawdah visitation periods."
+    },
+    "phone": "997",
+    "distance": "Pelataran Timur dekat Gerbang 25"
+   }
+  ]
+ }
+}

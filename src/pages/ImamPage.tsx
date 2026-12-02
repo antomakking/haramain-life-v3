@@ -1,0 +1,201 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { User, X } from 'lucide-react';
+import { pick, useI18n } from '../i18n';
+import { useAppState } from '../state/AppState';
+import { useNow } from '../hooks/useNow';
+import { astDateParts, nextPrayer, prayerTimesFor, type City } from '../lib/prayer';
+import { DAY_KEYS, IMAM_PERIOD, IMAMS, MUADZINS } from '../data/portal';
+import { findScholar, type ScholarProfile } from '../data/scholars';
+import { PageHeader } from '../components/PageHeader';
+import { Card, CityToggle, Page, SectionTitle } from '../components/ui';
+
+function ProfileSheet({ name, onClose }: { name: string; onClose: () => void }) {
+  const { t, lang } = useI18n();
+  const [profile, setProfile] = useState<ScholarProfile | null | undefined>(undefined);
+  const closeRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    let alive = true;
+    findScholar(name).then((p) => alive && setProfile(p));
+    closeRef.current?.focus();
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
+    window.addEventListener('keydown', onKey);
+    return () => {
+      alive = false;
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [name, onClose]);
+
+  const list = (v?: { id: string[]; en: string[] }) => (v ? (lang === 'en' ? v.en : v.id) ?? [] : []);
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50" onClick={onClose}>
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label={name}
+        onClick={(e) => e.stopPropagation()}
+        className="max-h-[85dvh] w-full max-w-[480px] overflow-y-auto rounded-t-[28px] bg-sand px-5 pt-5 pb-8"
+      >
+        <div className="mb-4 flex items-start gap-3">
+          <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full border-2 border-gold bg-ink">
+            <User aria-hidden size={26} className="text-gold" />
+          </span>
+          <div className="min-w-0 flex-1">
+            <h2 className="m-0 text-lg leading-snug font-extrabold">{profile?.name ?? name}</h2>
+            {profile?.arabic && (
+              <p dir="rtl" className="m-0 mt-1 font-arabic text-base text-muted">
+                {profile.arabic}
+              </p>
+            )}
+          </div>
+          <button
+            ref={closeRef}
+            type="button"
+            onClick={onClose}
+            aria-label={t('close')}
+            className="flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full border border-line bg-white"
+          >
+            <X aria-hidden size={20} />
+          </button>
+        </div>
+
+        {profile === undefined && <p className="text-sm text-muted">…</p>}
+        {profile === null && <p className="text-sm text-muted">{t('profile_missing')}</p>}
+        {profile && (
+          <div className="flex flex-col gap-3 text-sm leading-relaxed">
+            {profile.roleBadge && <p className="m-0 font-bold text-pine">{pick(profile.roleBadge, lang)}</p>}
+            {profile.birth?.short && (
+              <Card className="p-3.5">
+                <p className="m-0 text-xs font-bold text-muted">{t('profile_birth')}</p>
+                <p className="m-0 mt-0.5 font-semibold">{pick(profile.birth.short, lang)}</p>
+                {profile.birth.desc && <p className="m-0 mt-1.5 text-[13px] text-muted">{pick(profile.birth.desc, lang)}</p>}
+              </Card>
+            )}
+            {profile.highestDegree && (
+              <Card className="p-3.5">
+                <p className="m-0 text-xs font-bold text-muted">{t('profile_degree')}</p>
+                <p className="m-0 mt-0.5 font-semibold">{pick(profile.highestDegree, lang)}</p>
+              </Card>
+            )}
+            {[
+              ['profile_education', profile.education],
+              ['profile_career', profile.career],
+            ].map(([label, v]) =>
+              list(v as ScholarProfile['education']).length ? (
+                <Card key={label as string} className="p-3.5">
+                  <p className="m-0 mb-1.5 text-xs font-bold text-muted">{t(label as 'profile_education')}</p>
+                  <ul className="m-0 flex flex-col gap-1.5 pl-4 text-[13px]">
+                    {list(v as ScholarProfile['education']).map((x) => (
+                      <li key={x}>{x}</li>
+                    ))}
+                  </ul>
+                </Card>
+              ) : null,
+            )}
+            {profile.tilawah && (
+              <Card className="p-3.5">
+                <p className="m-0 text-xs font-bold text-muted">{t('profile_tilawah')}</p>
+                <p className="m-0 mt-0.5 text-[13px]">{pick(profile.tilawah, lang)}</p>
+              </Card>
+            )}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+export default function ImamPage() {
+  const { t, lang } = useI18n();
+  const { city } = useAppState();
+  const now = useNow(30000);
+  const [open, setOpen] = useState<string | null>(null);
+  const closeSheet = useCallback(() => setOpen(null), []);
+
+  const imams = IMAMS[city as City];
+  const times = prayerTimesFor(city, now);
+  const timeOf = (key: string) => times.find((p) => p.key === key)?.label ?? '';
+  const next = nextPrayer(city, now);
+  const nextKey = next.key === 'sunrise' ? 'dhuhr' : next.key;
+  const nextImam = imams.find((i) => i.prayerKey === nextKey) ?? imams[0];
+
+  const { weekday } = astDateParts(now);
+  const day = MUADZINS[city][DAY_KEYS[weekday]];
+  const mosque = t(city === 'makkah' ? 'haram' : 'nabawi');
+
+  return (
+    <>
+      <PageHeader title={t('imam_title')} subtitle={t('imam_sub')}>
+        <CityToggle />
+      </PageHeader>
+      <Page>
+        <div className="flex items-center gap-3.5 rounded-[22px] bg-ink p-4">
+          <span className="flex h-[60px] w-[60px] shrink-0 items-center justify-center rounded-full border-2 border-gold bg-ink-2">
+            <User aria-hidden size={28} className="text-gold" />
+          </span>
+          <div className="min-w-0 flex-1">
+            <p className="m-0 text-[11px] font-extrabold tracking-wide text-gold">{t('next_imam', { prayer: t(nextKey).toUpperCase() })}</p>
+            <p className="m-0 mt-0.5 text-base font-extrabold text-white">{nextImam.name}</p>
+            <button
+              type="button"
+              onClick={() => setOpen(nextImam.name)}
+              className="inline-flex min-h-8 cursor-pointer items-center border-0 bg-transparent p-0 text-xs font-bold text-sub"
+            >
+              {t('view_profile')}
+            </button>
+          </div>
+        </div>
+
+        <section>
+          <SectionTitle right={<span className="text-xs font-semibold text-muted">{mosque}</span>}>{t('today_schedule')}</SectionTitle>
+          <Card className="overflow-hidden">
+            {imams.map((im) => (
+              <button
+                key={im.prayerKey}
+                type="button"
+                onClick={() => setOpen(im.name)}
+                className="flex w-full cursor-pointer items-center gap-3 border-0 border-b border-line-soft bg-white px-4 py-3.5 text-left last:border-b-0"
+              >
+                <span className="w-[66px] shrink-0">
+                  <span className="block text-[13px] font-extrabold">{t(im.prayerKey)}</span>
+                  <span className="block text-xs text-muted tabular-nums">{timeOf(im.prayerKey)}</span>
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block text-[13px] font-bold">{im.name}</span>
+                  <span className="block text-xs text-muted">{pick(im.tag, lang)}</span>
+                  {im.backupName && (
+                    <span className="block text-[11px] text-muted">
+                      {t('backup_imam')}: {im.backupName}
+                    </span>
+                  )}
+                </span>
+              </button>
+            ))}
+          </Card>
+          <p className="m-0 mt-2 px-1 text-[11px] text-muted">{t('imam_week', { period: pick(IMAM_PERIOD, lang) })}</p>
+        </section>
+
+        {day && (
+          <section>
+            <SectionTitle>{t('muadzin_today', { day: pick(day.dayName, lang) })}</SectionTitle>
+            <Card className="overflow-hidden">
+              {day.schedule.map((m) => (
+                <div key={m.prayerKey} className="flex items-center gap-3 border-b border-line-soft px-4 py-3 last:border-b-0">
+                  <span className="w-[84px] shrink-0">
+                    <span className="block text-[13px] font-extrabold">
+                      {t(m.prayerKey)}
+                    </span>
+                    <span className="block text-xs text-muted">{m.maqam}</span>
+                  </span>
+                  <span className="min-w-0 flex-1 text-[13px] font-bold">{m.name}</span>
+                </div>
+              ))}
+            </Card>
+          </section>
+        )}
+      </Page>
+      {open && <ProfileSheet name={open} onClose={closeSheet} />}
+    </>
+  );
+}

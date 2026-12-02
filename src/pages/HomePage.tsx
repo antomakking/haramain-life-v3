@@ -1,0 +1,177 @@
+import { Link } from 'react-router';
+import {
+  ArrowRight,
+  BarChart3,
+  Bell,
+  BookOpen,
+  Calculator,
+  Clock,
+  CloudSun,
+  HandHeart,
+  Headphones,
+  Wifi,
+  Landmark,
+  Map,
+  Mic2,
+  Users,
+  type LucideIcon,
+} from 'lucide-react';
+import { useI18n, type TKey } from '../i18n';
+import { useAppState } from '../state/AppState';
+import { useNow } from '../hooks/useNow';
+import { formatAst, nextPrayer, remaining } from '../lib/prayer';
+import { crowdNow } from '../lib/crowd';
+import { CityToggle } from '../components/ui';
+
+type Badge = 'live' | 'new' | 'login';
+const menus: { to: string; label: TKey; Icon: LucideIcon; badge?: Badge }[] = [
+  { to: '/live/makkah', label: 'menu_live_makkah', Icon: Landmark, badge: 'live' },
+  { to: '/live/madinah', label: 'menu_live_madinah', Icon: Landmark, badge: 'live' },
+  { to: '/jadwal-shalat', label: 'menu_prayer', Icon: Clock },
+  { to: '/imam', label: 'menu_imam', Icon: Mic2 },
+  { to: '/estimasi', label: 'menu_estimator', Icon: Calculator, badge: 'new' },
+  { to: '/peta', label: 'menu_map', Icon: Map },
+  { to: '/tren', label: 'menu_trend', Icon: BarChart3 },
+  { to: '/jurnal', label: 'menu_journal', Icon: BookOpen, badge: 'login' },
+  { to: '/cuaca', label: 'menu_weather', Icon: CloudSun },
+  { to: '/audio-adzan', label: 'menu_audio', Icon: Headphones },
+  { to: '/doa', label: 'menu_dua', Icon: HandHeart },
+  { to: '/roaming', label: 'menu_roaming', Icon: Wifi },
+];
+
+const badgeStyle: Record<Badge, string> = {
+  live: 'bg-live text-white',
+  new: 'bg-gold text-ink',
+  login: 'bg-ink text-white',
+};
+const badgeKey: Record<Badge, TKey> = { live: 'badge_live', new: 'badge_new', login: 'badge_login' };
+
+export default function HomePage() {
+  const { t, lang, setLang } = useI18n();
+  const { city } = useAppState();
+  const now = useNow(1000 * 15);
+  const next = nextPrayer(city, now);
+  const left = remaining(next.time, now);
+  const crowd = crowdNow(city, now, lang);
+  const mosque = t(city === 'makkah' ? 'haram' : 'nabawi');
+
+  return (
+    <div>
+      {/* Bagian atas gelap */}
+      <div className="flex flex-col gap-[18px] bg-ink px-5 pt-5 pb-[120px]">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-2.5">
+            <img src="/logo.png" alt="" className="h-12 w-12 rounded-full" />
+            <h1 className="m-0 text-[22px] font-extrabold tracking-tight text-white">
+              Haramain <span className="text-gold">Life</span>
+            </h1>
+          </div>
+          <div className="flex gap-2">
+            <button
+              type="button"
+              onClick={() => setLang(lang === 'id' ? 'en' : 'id')}
+              aria-label={t('switch_lang')}
+              className="h-11 cursor-pointer rounded-full border border-ink-edge bg-transparent px-3.5 text-[13px] font-bold text-white"
+            >
+              {lang.toUpperCase()}
+            </button>
+            <Link
+              to="/jadwal-shalat"
+              aria-label={t('notifications')}
+              className="flex h-11 w-11 items-center justify-center rounded-full border border-ink-edge text-white"
+            >
+              <Bell aria-hidden size={22} />
+            </Link>
+          </div>
+        </div>
+
+        {/* Kartu sapaan & waktu */}
+        <div className="flex flex-col gap-3.5 rounded-[22px] border border-ink-line bg-ink-2 p-[18px]">
+          <div className="flex items-center justify-between gap-3">
+            <div>
+              <p className="m-0 text-lg font-bold text-white">{t('greeting')}</p>
+              <p className="m-0 mt-0.5 text-xs text-sub">{t('greeting_sub')}</p>
+            </div>
+            <Link to="/masuk" className="flex h-11 shrink-0 items-center rounded-full bg-gold px-[18px] text-sm font-extrabold whitespace-nowrap text-ink">
+              {t('login')}
+            </Link>
+          </div>
+
+          <div className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl bg-ink-line">
+            <div className="bg-ink-2 py-3 pr-3.5">
+              <p className="m-0 text-xs font-semibold text-sub">{t('local_time', { city: t(city) })}</p>
+              <p className="m-0 mt-0.5 text-[30px] font-extrabold tracking-tight text-white tabular-nums">{formatAst(now)}</p>
+            </div>
+            <Link to="/jadwal-shalat" className="block bg-ink-2 py-3 pl-4">
+              <p className="m-0 text-xs font-semibold text-sub">{t('next_prayer')}</p>
+              <p className="m-0 mt-1 text-xl font-extrabold text-gold tabular-nums">
+                {t(next.key)} {next.label}
+              </p>
+              <p className="m-0 text-xs text-sub">
+                {left.h > 0 && `${left.h} ${t('hour')} `}
+                {left.m} {t('minute')} {t('in_time')}
+              </p>
+            </Link>
+          </div>
+
+          <CityToggle />
+        </div>
+      </div>
+
+      {/* Banner kepadatan */}
+      <div className="relative mx-5 -mt-[100px] flex items-center gap-3.5 rounded-[22px] bg-cream py-4 pr-4 pl-[18px] shadow-[0_8px_24px_rgba(19,38,29,0.12)]">
+        <span className="flex h-[52px] w-[52px] shrink-0 items-center justify-center rounded-2xl bg-ink">
+          <Users aria-hidden size={26} className="text-gold" />
+        </span>
+        <div className="min-w-0 flex-1">
+          <p className="m-0 text-xs font-bold text-[#6B4A0C]">{t('crowd_now', { mosque })}</p>
+          <p className="m-0 mt-0.5 text-[17px] font-extrabold">
+            {crowd.status} · {crowd.density}%{' '}
+            <span className="text-[11px] font-semibold text-[#6B4A0C]">({t('estimate')})</span>
+          </p>
+          <Link to="/estimasi" className="mt-1.5 inline-flex min-h-7 items-center gap-1 text-[13px] font-extrabold">
+            {t('calc_umrah')} <ArrowRight aria-hidden size={16} strokeWidth={2.4} />
+          </Link>
+        </div>
+      </div>
+
+      {/* Grid menu */}
+      <nav aria-label="Menu" className="grid grid-cols-4 gap-x-2.5 gap-y-[22px] px-5 pt-[26px]">
+        {menus.map(({ to, label, Icon, badge }) => (
+          <Link key={to} to={to} className="flex flex-col items-center gap-2">
+            <span className="relative flex h-16 w-16 items-center justify-center rounded-[20px] border border-line bg-white">
+              <span className="flex h-10 w-10 items-center justify-center rounded-[13px] bg-mint">
+                <Icon aria-hidden size={22} className="text-pine" strokeWidth={1.8} />
+              </span>
+              {badge && (
+                <span
+                  className={`absolute -top-[9px] left-1/2 -translate-x-1/2 rounded-lg px-[7px] py-0.5 text-[9px] font-extrabold tracking-wide whitespace-nowrap ${badgeStyle[badge]}`}
+                >
+                  {t(badgeKey[badge])}
+                </span>
+              )}
+            </span>
+            <span className="text-center text-xs leading-tight font-semibold">{t(label)}</span>
+          </Link>
+        ))}
+      </nav>
+
+      {/* Sorotan */}
+      <section className="pt-7 pl-5">
+        <h2 className="m-0 mb-3 pr-5 text-lg font-extrabold">{t('highlights')}</h2>
+        <div className="scroll-row flex gap-3 overflow-x-auto pr-5 pb-1">
+          <Link to="/estimasi" className="flex w-[268px] shrink-0 flex-col gap-2 rounded-[20px] bg-ink p-4">
+            <span className="self-start rounded-lg bg-gold px-[9px] py-[3px] text-[10px] font-extrabold text-ink">{t('hl_tips_badge')}</span>
+            <span className="text-base leading-snug font-extrabold text-white">{t('hl_tips_title')}</span>
+            <span className="text-xs text-sub">{t('hl_tips_desc')}</span>
+          </Link>
+          <Link to="/live/makkah" className="flex w-[268px] shrink-0 flex-col gap-2 rounded-[20px] border border-line bg-white p-4">
+            <span className="self-start rounded-lg bg-[#FDE2E0] px-[9px] py-[3px] text-[10px] font-extrabold text-[#9B1C14]">{t('hl_live_badge')}</span>
+            <span className="text-base leading-snug font-extrabold">{t('hl_live_title')}</span>
+            <span className="text-xs text-muted">{t('hl_live_desc')}</span>
+          </Link>
+        </div>
+      </section>
+    </div>
+  );
+}

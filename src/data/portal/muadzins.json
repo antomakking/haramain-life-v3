@@ -1,0 +1,1168 @@
+{
+ "makkah": {
+  "ahad": {
+   "key": "ahad",
+   "dayName": {
+    "id": "Ahad",
+    "en": "Sunday"
+   },
+   "dateHijri": "09 Rabi'ul Akhir",
+   "dateFull": "Ahad, 09 Rabi'ul Akhir 1448 H",
+   "schedule": [
+    {
+     "prayerKey": "fajr1",
+     "time": "04:00",
+     "name": "Syekh Prof. Dr. Issam Khan",
+     "arabic": "الشيخ أ.د. عصام خان",
+     "maqam": "Hijaz",
+     "adhanType": {
+      "id": "Adzan 1 Subuh",
+      "en": "1st Fajr Adhan"
+     },
+     "iqamah": "04:20"
+    },
+    {
+     "prayerKey": "fajr2",
+     "time": "04:55",
+     "name": "Syekh Abdullah Ba'afeef",
+     "arabic": "الشيخ عبدالله باعفيف",
+     "maqam": "Hijaz",
+     "adhanType": {
+      "id": "Adzan 2 Subuh",
+      "en": "2nd Fajr Adhan"
+     },
+     "iqamah": "05:20"
+    },
+    {
+     "prayerKey": "dhuhr",
+     "time": "12:15",
+     "name": "Syekh Muhammad Basa'ad",
+     "arabic": "الشيخ محمد باسعد",
+     "maqam": "Bayati",
+     "adhanType": {
+      "id": "Adzan Dzuhur",
+      "en": "Dhuhr Adhan"
+     },
+     "iqamah": "12:35"
+    },
+    {
+     "prayerKey": "asr",
+     "time": "15:40",
+     "name": "Syekh Hashim As-Saqqaf",
+     "arabic": "الشيخ هاشم السقاف",
+     "maqam": "Sikah",
+     "adhanType": {
+      "id": "Adzan Ashar",
+      "en": "Asr Adhan"
+     },
+     "iqamah": "16:00"
+    },
+    {
+     "prayerKey": "maghrib",
+     "time": "18:18",
+     "name": "Syekh Hussain Syahat",
+     "arabic": "الشيخ حسين شحات",
+     "maqam": "Rast",
+     "adhanType": {
+      "id": "Adzan Maghrib",
+      "en": "Maghrib Adhan"
+     },
+     "iqamah": "18:28"
+    },
+    {
+     "prayerKey": "isha",
+     "time": "19:48",
+     "name": "Syekh Ali Ahmed Mullah",
+     "arabic": "الشيخ علي ملا",
+     "maqam": "Nahawand",
+     "adhanType": {
+      "id": "Adzan Isya",
+      "en": "Isha Adhan"
+     },
+     "iqamah": "20:08"
+    }
+   ]
+  },
+  "senin": {
+   "key": "senin",
+   "dayName": {
+    "id": "Senin",
+    "en": "Monday"
+   },
+   "dateHijri": "10 Rabi'ul Akhir",
+   "dateFull": "Senin, 10 Rabi'ul Akhir 1448 H",
+   "schedule": [
+    {
+     "prayerKey": "fajr1",
+     "time": "04:00",
+     "name": "Syekh Sami Rayes",
+     "arabic": "الشيخ سامي ريس",
+     "maqam": "Hijaz",
+     "adhanType": {
+      "id": "Adzan 1 Subuh",
+      "en": "1st Fajr Adhan"
+     },
+     "iqamah": "04:20"
+    },
+    {
+     "prayerKey": "fajr2",
+     "time": "04:55",
+     "name": "Syekh Ahmad Basnawi",
+     "arabic": "الشيخ أحمد بصنوي",
+     "maqam": "Hijaz",
+     "adhanType": {
+      "id": "Adzan 2 Subuh",
+      "en": "2nd Fajr Adhan"
+     },
+     "iqamah": "05:20"
+    },
+    {
+     "prayerKey": "dhuhr",
+     "time": "12:15",
+     "name": "Syekh Dr. Majid Al-Abbas",
+     "arabic": "الشيخ د. ماجد العباس",
+     "maqam": "Bayati",
+     "adhanType": {
+      "id": "Adzan Dzuhur",
+      "en": "Dhuhr Adhan"
+     },
+     "iqamah": "12:35"
+    },
+    {
+     "prayerKey": "asr",
+     "time": "15:40",
+     "name": "Syekh Sa'eed Fallatah",
+     "arabic": "الشيخ سعيد فلاته",
+     "maqam": "Sikah",
+     "adhanType": {
+      "id": "Adzan Ashar",
+      "en": "Asr Adhan"
+     },
+     "iqamah": "16:00"
+    },
+    {
+     "prayerKey": "maghrib",
+     "time": "18:18",
+     "name": "Syekh Abdullah Ba'afeef",
+     "arabic": "الشيخ عبدالله باعفيف",
+     "maqam": "Rast",
+     "adhanType": {
+      "id": "Adzan Maghrib",
+      "en": "Maghrib Adhan"
+     },
+     "iqamah": "18:28"
+    },
+    {
+     "prayerKey": "isha",
+     "time": "19:48",
+     "name": "Syekh Ahmad Khoujah",
+     "arabic": "الشيخ أحمد خوجة",
+     "maqam": "Nahawand",
+     "adhanType": {
+      "id": "Adzan Isya",
+      "en": "Isha Adhan"
+     },
+     "iqamah": "20:08"
+    }
+   ]
+  },
+  "selasa": {
+   "key": "selasa",
+   "dayName": {
+    "id": "Selasa",
+    "en": "Tuesday"
+   },
+   "dateHijri": "11 Rabi'ul Akhir",
+   "dateFull": "Selasa, 11 Rabi'ul Akhir 1448 H",
+   "schedule": [
+    {
+     "prayerKey": "fajr1",
+     "time": "04:00",
+     "name": "Syekh Sa'eed Fallatah",
+     "arabic": "الشيخ سعيد فلاته",
+     "maqam": "Hijaz",
+     "adhanType": {
+      "id": "Adzan 1 Subuh",
+      "en": "1st Fajr Adhan"
+     },
+     "iqamah": "04:20"
+    },
+    {
+     "prayerKey": "fajr2",
+     "time": "04:55",
+     "name": "Syekh Turki Al-Hasani",
+     "arabic": "الشيخ تركي الحسني",
+     "maqam": "Hijaz",
+     "adhanType": {
+      "id": "Adzan 2 Subuh",
+      "en": "2nd Fajr Adhan"
+     },
+     "iqamah": "05:20"
+    },
+    {
+     "prayerKey": "dhuhr",
+     "time": "12:15",
+     "name": "Syekh Abdullah Ba'afeef",
+     "arabic": "الشيخ عبدالله باعفيف",
+     "maqam": "Bayati",
+     "adhanType": {
+      "id": "Adzan Dzuhur",
+      "en": "Dhuhr Adhan"
+     },
+     "iqamah": "12:35"
+    },
+    {
+     "prayerKey": "asr",
+     "time": "15:40",
+     "name": "Syekh Hamad Daghreeri",
+     "arabic": "الشيخ حمد دغريري",
+     "maqam": "Sikah",
+     "adhanType": {
+      "id": "Adzan Ashar",
+      "en": "Asr Adhan"
+     },
+     "iqamah": "16:00"
+    },
+    {
+     "prayerKey": "maghrib",
+     "time": "18:18",
+     "name": "Syekh Nayef Feidah",
+     "arabic": "الشيخ نايف فيده",
+     "maqam": "Rast",
+     "adhanType": {
+      "id": "Adzan Maghrib",
+      "en": "Maghrib Adhan"
+     },
+     "iqamah": "18:28"
+    },
+    {
+     "prayerKey": "isha",
+     "time": "19:48",
+     "name": "Syekh Hamad Daghreeri",
+     "arabic": "الشيخ حمد دغريري",
+     "maqam": "Nahawand",
+     "adhanType": {
+      "id": "Adzan Isya",
+      "en": "Isha Adhan"
+     },
+     "iqamah": "20:08"
+    }
+   ]
+  },
+  "rabu": {
+   "key": "rabu",
+   "dayName": {
+    "id": "Rabu",
+    "en": "Wednesday"
+   },
+   "dateHijri": "12 Rabi'ul Akhir",
+   "dateFull": "Rabu, 12 Rabi'ul Akhir 1448 H",
+   "schedule": [
+    {
+     "prayerKey": "fajr1",
+     "time": "04:00",
+     "name": "Syekh Hamad Daghreeri",
+     "arabic": "الشيخ حمد دغريري",
+     "maqam": "Hijaz",
+     "adhanType": {
+      "id": "Adzan 1 Subuh",
+      "en": "1st Fajr Adhan"
+     },
+     "iqamah": "04:20"
+    },
+    {
+     "prayerKey": "fajr2",
+     "time": "04:55",
+     "name": "Syekh Suhail Hafiz",
+     "arabic": "الشيخ سهيل حافظ",
+     "maqam": "Hijaz",
+     "adhanType": {
+      "id": "Adzan 2 Subuh",
+      "en": "2nd Fajr Adhan"
+     },
+     "iqamah": "05:20"
+    },
+    {
+     "prayerKey": "dhuhr",
+     "time": "12:15",
+     "name": "Syekh Suhail Hafiz",
+     "arabic": "الشيخ سهيل حافظ",
+     "maqam": "Bayati",
+     "adhanType": {
+      "id": "Adzan Dzuhur",
+      "en": "Dhuhr Adhan"
+     },
+     "iqamah": "12:35"
+    },
+    {
+     "prayerKey": "asr",
+     "time": "15:40",
+     "name": "Syekh Dr. Majid Al-Abbas",
+     "arabic": "الشيخ د. ماجد العباس",
+     "maqam": "Sikah",
+     "adhanType": {
+      "id": "Adzan Ashar",
+      "en": "Asr Adhan"
+     },
+     "iqamah": "16:00"
+    },
+    {
+     "prayerKey": "maghrib",
+     "time": "18:18",
+     "name": "Syekh Hashim As-Saqqaf",
+     "arabic": "الشيخ هاشم السقاف",
+     "maqam": "Rast",
+     "adhanType": {
+      "id": "Adzan Maghrib",
+      "en": "Maghrib Adhan"
+     },
+     "iqamah": "18:28"
+    },
+    {
+     "prayerKey": "isha",
+     "time": "19:48",
+     "name": "Syekh Sa'eed Fallatah",
+     "arabic": "الشيخ سعيد فلاته",
+     "maqam": "Nahawand",
+     "adhanType": {
+      "id": "Adzan Isya",
+      "en": "Isha Adhan"
+     },
+     "iqamah": "20:08"
+    }
+   ]
+  },
+  "kamis": {
+   "key": "kamis",
+   "dayName": {
+    "id": "Kamis",
+    "en": "Thursday"
+   },
+   "dateHijri": "13 Rabi'ul Akhir",
+   "dateFull": "Kamis, 13 Rabi'ul Akhir 1448 H",
+   "schedule": [
+    {
+     "prayerKey": "fajr1",
+     "time": "04:00",
+     "name": "Syekh Ahmad Basnawi",
+     "arabic": "الشيخ أحمد بصنوي",
+     "maqam": "Hijaz",
+     "adhanType": {
+      "id": "Adzan 1 Subuh",
+      "en": "1st Fajr Adhan"
+     },
+     "iqamah": "04:20"
+    },
+    {
+     "prayerKey": "fajr2",
+     "time": "04:55",
+     "name": "Syekh Hashim As-Saqqaf",
+     "arabic": "الشيخ هاشم السقاف",
+     "maqam": "Hijaz",
+     "adhanType": {
+      "id": "Adzan 2 Subuh",
+      "en": "2nd Fajr Adhan"
+     },
+     "iqamah": "05:20"
+    },
+    {
+     "prayerKey": "dhuhr",
+     "time": "12:15",
+     "name": "Syekh Ahmad Nahhas",
+     "arabic": "الشيخ أحمد نحاس",
+     "maqam": "Bayati",
+     "adhanType": {
+      "id": "Adzan Dzuhur",
+      "en": "Dhuhr Adhan"
+     },
+     "iqamah": "12:35"
+    },
+    {
+     "prayerKey": "asr",
+     "time": "15:40",
+     "name": "Syekh Nayef Feidah",
+     "arabic": "الشيخ نايف فيده",
+     "maqam": "Sikah",
+     "adhanType": {
+      "id": "Adzan Ashar",
+      "en": "Asr Adhan"
+     },
+     "iqamah": "16:00"
+    },
+    {
+     "prayerKey": "maghrib",
+     "time": "18:18",
+     "name": "Syekh Imad Baqri",
+     "arabic": "الشيخ عماد بقري",
+     "maqam": "Rast",
+     "adhanType": {
+      "id": "Adzan Maghrib",
+      "en": "Maghrib Adhan"
+     },
+     "iqamah": "18:28"
+    },
+    {
+     "prayerKey": "isha",
+     "time": "19:48",
+     "name": "Syekh Ali Ahmed Mullah",
+     "arabic": "الشيخ علي ملا",
+     "maqam": "Nahawand",
+     "adhanType": {
+      "id": "Adzan Isya",
+      "en": "Isha Adhan"
+     },
+     "iqamah": "20:08"
+    }
+   ]
+  },
+  "jumat": {
+   "key": "jumat",
+   "dayName": {
+    "id": "Jumat",
+    "en": "Friday"
+   },
+   "dateHijri": "14 Rabi'ul Akhir",
+   "dateFull": "Jumat, 14 Rabi'ul Akhir 1448 H",
+   "schedule": [
+    {
+     "prayerKey": "fajr1",
+     "time": "04:00",
+     "name": "Syekh Hussain Syahat",
+     "arabic": "الشيخ حسين شحات",
+     "maqam": "Hijaz",
+     "adhanType": {
+      "id": "Adzan 1 Subuh",
+      "en": "1st Fajr Adhan"
+     },
+     "iqamah": "04:20"
+    },
+    {
+     "prayerKey": "fajr2",
+     "time": "04:55",
+     "name": "Syekh Muhammad Al-Amri",
+     "arabic": "الشيخ محمد العمري",
+     "maqam": "Hijaz",
+     "adhanType": {
+      "id": "Adzan 2 Subuh",
+      "en": "2nd Fajr Adhan"
+     },
+     "iqamah": "05:20"
+    },
+    {
+     "prayerKey": "dhuhr",
+     "time": "12:15",
+     "name": "Syekh Ahmad Nahhas",
+     "arabic": "الشيخ أحمد نحاس",
+     "maqam": "Bayati",
+     "adhanType": {
+      "id": "Adzan 1 & 2 Shalat Jumat",
+      "en": "1st & 2nd Friday Adhan"
+     },
+     "iqamah": "12:35"
+    },
+    {
+     "prayerKey": "asr",
+     "time": "15:40",
+     "name": "Syekh Muhammad Al-Amri",
+     "arabic": "الشيخ محمد العمري",
+     "maqam": "Sikah",
+     "adhanType": {
+      "id": "Adzan Ashar",
+      "en": "Asr Adhan"
+     },
+     "iqamah": "16:00"
+    },
+    {
+     "prayerKey": "maghrib",
+     "time": "18:18",
+     "name": "Syekh Ahmad Nahhas",
+     "arabic": "الشيخ أحمد نحاس",
+     "maqam": "Rast",
+     "adhanType": {
+      "id": "Adzan Maghrib",
+      "en": "Maghrib Adhan"
+     },
+     "iqamah": "18:28"
+    },
+    {
+     "prayerKey": "isha",
+     "time": "19:48",
+     "name": "Syekh Muhammad Al-Amri",
+     "arabic": "الشيخ محمد العمري",
+     "maqam": "Nahawand",
+     "adhanType": {
+      "id": "Adzan Isya",
+      "en": "Isha Adhan"
+     },
+     "iqamah": "20:08"
+    }
+   ]
+  },
+  "sabtu": {
+   "key": "sabtu",
+   "dayName": {
+    "id": "Sabtu",
+    "en": "Saturday"
+   },
+   "dateHijri": "15 Rabi'ul Akhir",
+   "dateFull": "Sabtu, 15 Rabi'ul Akhir 1448 H",
+   "schedule": [
+    {
+     "prayerKey": "fajr1",
+     "time": "04:00",
+     "name": "Syekh Muhammad Al-Amri",
+     "arabic": "الشيخ محمد العمري",
+     "maqam": "Hijaz",
+     "adhanType": {
+      "id": "Adzan 1 Subuh",
+      "en": "1st Fajr Adhan"
+     },
+     "iqamah": "04:20"
+    },
+    {
+     "prayerKey": "fajr2",
+     "time": "04:55",
+     "name": "Syekh Hamad Daghreeri",
+     "arabic": "الشيخ حمد دغريري",
+     "maqam": "Hijaz",
+     "adhanType": {
+      "id": "Adzan 2 Subuh",
+      "en": "2nd Fajr Adhan"
+     },
+     "iqamah": "05:20"
+    },
+    {
+     "prayerKey": "dhuhr",
+     "time": "12:15",
+     "name": "Syekh Turki Al-Hasani",
+     "arabic": "الشيخ تركي الحسني",
+     "maqam": "Bayati",
+     "adhanType": {
+      "id": "Adzan Dzuhur",
+      "en": "Dhuhr Adhan"
+     },
+     "iqamah": "12:35"
+    },
+    {
+     "prayerKey": "asr",
+     "time": "15:40",
+     "name": "Syekh Ahmad Nahhas",
+     "arabic": "الشيخ أحمد نحاس",
+     "maqam": "Sikah",
+     "adhanType": {
+      "id": "Adzan Ashar",
+      "en": "Asr Adhan"
+     },
+     "iqamah": "16:00"
+    },
+    {
+     "prayerKey": "maghrib",
+     "time": "18:18",
+     "name": "Syekh Muhammad Al-Maghribi",
+     "arabic": "الشيخ محمد المغربي",
+     "maqam": "Rast",
+     "adhanType": {
+      "id": "Adzan Maghrib",
+      "en": "Maghrib Adhan"
+     },
+     "iqamah": "18:28"
+    },
+    {
+     "prayerKey": "isha",
+     "time": "19:48",
+     "name": "Syekh Ahmad Nahhas",
+     "arabic": "الشيخ أحمد نحاس",
+     "maqam": "Nahawand",
+     "adhanType": {
+      "id": "Adzan Isya",
+      "en": "Isha Adhan"
+     },
+     "iqamah": "20:08"
+    }
+   ]
+  }
+ },
+ "madinah": {
+  "ahad": {
+   "key": "ahad",
+   "dayName": {
+    "id": "Ahad",
+    "en": "Sunday"
+   },
+   "dateHijri": "09 Rabi'uts Tsani",
+   "dateFull": "Ahad, 09 Rabi'uts Tsani 1448 H",
+   "schedule": [
+    {
+     "prayerKey": "fajr1",
+     "time": "03:52",
+     "name": "Syekh Ahmad Al-Anshari",
+     "arabic": "الشيخ أحمد الأنصاري",
+     "maqam": "Hijaz",
+     "adhanType": {
+      "id": "Adzan 1 Subuh",
+      "en": "1st Fajr Adhan"
+     },
+     "iqamah": "04:12"
+    },
+    {
+     "prayerKey": "fajr2",
+     "time": "04:52",
+     "name": "Syekh Abdul Rahman Khasyoggi",
+     "arabic": "الشيخ عبدالرحمن خاشقجي",
+     "maqam": "Hijaz",
+     "adhanType": {
+      "id": "Adzan 2 Subuh",
+      "en": "2nd Fajr Adhan"
+     },
+     "iqamah": "05:17"
+    },
+    {
+     "prayerKey": "dhuhr",
+     "time": "12:15",
+     "name": "Syekh Muhammad Hakim",
+     "arabic": "الشيخ محمد حكيم",
+     "maqam": "Bayati",
+     "adhanType": {
+      "id": "Adzan Dzuhur",
+      "en": "Dhuhr Adhan"
+     },
+     "iqamah": "12:35"
+    },
+    {
+     "prayerKey": "asr",
+     "time": "15:42",
+     "name": "Syekh Umar Kamal",
+     "arabic": "الشيخ عمر كمال",
+     "maqam": "Sikah",
+     "adhanType": {
+      "id": "Adzan Ashar",
+      "en": "Asr Adhan"
+     },
+     "iqamah": "16:02"
+    },
+    {
+     "prayerKey": "maghrib",
+     "time": "18:21",
+     "name": "Syekh Usamah Al-Akhdhar",
+     "arabic": "الشيخ أسامة الأخضر",
+     "maqam": "Rast",
+     "adhanType": {
+      "id": "Adzan Maghrib",
+      "en": "Maghrib Adhan"
+     },
+     "iqamah": "18:31"
+    },
+    {
+     "prayerKey": "isha",
+     "time": "19:51",
+     "name": "Syekh Anas Sharif",
+     "arabic": "الشيخ أنس الشريف",
+     "maqam": "Nahawand",
+     "adhanType": {
+      "id": "Adzan Isya",
+      "en": "Isha Adhan"
+     },
+     "iqamah": "20:11"
+    }
+   ]
+  },
+  "senin": {
+   "key": "senin",
+   "dayName": {
+    "id": "Senin",
+    "en": "Monday"
+   },
+   "dateHijri": "10 Rabi'uts Tsani",
+   "dateFull": "Senin, 10 Rabi'uts Tsani 1448 H",
+   "schedule": [
+    {
+     "prayerKey": "fajr1",
+     "time": "03:53",
+     "name": "Syekh Umar Kamal",
+     "arabic": "الشيخ عمر كمال",
+     "maqam": "Hijaz",
+     "adhanType": {
+      "id": "Adzan 1 Subuh",
+      "en": "1st Fajr Adhan"
+     },
+     "iqamah": "04:13"
+    },
+    {
+     "prayerKey": "fajr2",
+     "time": "04:53",
+     "name": "Syekh Muhammad Hakim",
+     "arabic": "الشيخ محمد حكيم",
+     "maqam": "Hijaz",
+     "adhanType": {
+      "id": "Adzan 2 Subuh",
+      "en": "2nd Fajr Adhan"
+     },
+     "iqamah": "05:18"
+    },
+    {
+     "prayerKey": "dhuhr",
+     "time": "12:15",
+     "name": "Syekh Ahmad Afifi",
+     "arabic": "الشيخ أحمد عفيفي",
+     "maqam": "Bayati",
+     "adhanType": {
+      "id": "Adzan Dzuhur",
+      "en": "Dhuhr Adhan"
+     },
+     "iqamah": "12:35"
+    },
+    {
+     "prayerKey": "asr",
+     "time": "15:41",
+     "name": "Syekh Muhammad Qassas",
+     "arabic": "الشيخ محمد قصاص",
+     "maqam": "Sikah",
+     "adhanType": {
+      "id": "Adzan Ashar",
+      "en": "Asr Adhan"
+     },
+     "iqamah": "16:01"
+    },
+    {
+     "prayerKey": "maghrib",
+     "time": "18:20",
+     "name": "Syekh Adil Katib",
+     "arabic": "الشيخ عادل كاتب",
+     "maqam": "Rast",
+     "adhanType": {
+      "id": "Adzan Maghrib",
+      "en": "Maghrib Adhan"
+     },
+     "iqamah": "18:30"
+    },
+    {
+     "prayerKey": "isha",
+     "time": "19:50",
+     "name": "Syekh Abdullah Al-Hunaini",
+     "arabic": "الشيخ عبدالله الحنيني",
+     "maqam": "Nahawand",
+     "adhanType": {
+      "id": "Adzan Isya",
+      "en": "Isha Adhan"
+     },
+     "iqamah": "20:10"
+    }
+   ]
+  },
+  "selasa": {
+   "key": "selasa",
+   "dayName": {
+    "id": "Selasa",
+    "en": "Tuesday"
+   },
+   "dateHijri": "11 Rabi'uts Tsani",
+   "dateFull": "Selasa, 11 Rabi'uts Tsani 1448 H",
+   "schedule": [
+    {
+     "prayerKey": "fajr1",
+     "time": "03:53",
+     "name": "Syekh Muhammad Qassas",
+     "arabic": "الشيخ محمد قصاص",
+     "maqam": "Hijaz",
+     "adhanType": {
+      "id": "Adzan 1 Subuh",
+      "en": "1st Fajr Adhan"
+     },
+     "iqamah": "04:13"
+    },
+    {
+     "prayerKey": "fajr2",
+     "time": "04:53",
+     "name": "Syekh Ahmad Afifi",
+     "arabic": "الشيخ أحمد عفيفي",
+     "maqam": "Hijaz",
+     "adhanType": {
+      "id": "Adzan 2 Subuh",
+      "en": "2nd Fajr Adhan"
+     },
+     "iqamah": "05:18"
+    },
+    {
+     "prayerKey": "dhuhr",
+     "time": "12:15",
+     "name": "Syekh Umar Sumbul",
+     "arabic": "الشيخ عمر سنبل",
+     "maqam": "Bayati",
+     "adhanType": {
+      "id": "Adzan Dzuhur",
+      "en": "Dhuhr Adhan"
+     },
+     "iqamah": "12:35"
+    },
+    {
+     "prayerKey": "asr",
+     "time": "15:41",
+     "name": "Syekh Mahdi Barri",
+     "arabic": "الشيخ مهدي بري",
+     "maqam": "Sikah",
+     "adhanType": {
+      "id": "Adzan Ashar",
+      "en": "Asr Adhan"
+     },
+     "iqamah": "16:01"
+    },
+    {
+     "prayerKey": "maghrib",
+     "time": "18:19",
+     "name": "Syekh Anas Sharif",
+     "arabic": "الشيخ أنس الشريف",
+     "maqam": "Rast",
+     "adhanType": {
+      "id": "Adzan Maghrib",
+      "en": "Maghrib Adhan"
+     },
+     "iqamah": "18:29"
+    },
+    {
+     "prayerKey": "isha",
+     "time": "19:49",
+     "name": "Syekh Iyad Shukri",
+     "arabic": "الشيخ إياد شكري",
+     "maqam": "Nahawand",
+     "adhanType": {
+      "id": "Adzan Isya",
+      "en": "Isha Adhan"
+     },
+     "iqamah": "20:09"
+    }
+   ]
+  },
+  "rabu": {
+   "key": "rabu",
+   "dayName": {
+    "id": "Rabu",
+    "en": "Wednesday"
+   },
+   "dateHijri": "12 Rabi'uts Tsani",
+   "dateFull": "Rabu, 12 Rabi'uts Tsani 1448 H",
+   "schedule": [
+    {
+     "prayerKey": "fajr1",
+     "time": "03:53",
+     "name": "Syekh Mahdi Barri",
+     "arabic": "الشيخ مهدي بري",
+     "maqam": "Hijaz",
+     "adhanType": {
+      "id": "Adzan 1 Subuh",
+      "en": "1st Fajr Adhan"
+     },
+     "iqamah": "04:13"
+    },
+    {
+     "prayerKey": "fajr2",
+     "time": "04:53",
+     "name": "Syekh Umar Sumbul",
+     "arabic": "الشيخ عمر سنبل",
+     "maqam": "Hijaz",
+     "adhanType": {
+      "id": "Adzan 2 Subuh",
+      "en": "2nd Fajr Adhan"
+     },
+     "iqamah": "05:18"
+    },
+    {
+     "prayerKey": "dhuhr",
+     "time": "12:14",
+     "name": "Syekh Saud Bukhari",
+     "arabic": "الشيخ سعود بخاري",
+     "maqam": "Bayati",
+     "adhanType": {
+      "id": "Adzan Dzuhur",
+      "en": "Dhuhr Adhan"
+     },
+     "iqamah": "12:34"
+    },
+    {
+     "prayerKey": "asr",
+     "time": "15:40",
+     "name": "Syekh Sami Diwoli",
+     "arabic": "الشيخ سامي ديولي",
+     "maqam": "Sikah",
+     "adhanType": {
+      "id": "Adzan Ashar",
+      "en": "Asr Adhan"
+     },
+     "iqamah": "16:00"
+    },
+    {
+     "prayerKey": "maghrib",
+     "time": "18:18",
+     "name": "Syekh Issam Bukhari",
+     "arabic": "الشيخ عصام بخاري",
+     "maqam": "Rast",
+     "adhanType": {
+      "id": "Adzan Maghrib",
+      "en": "Maghrib Adhan"
+     },
+     "iqamah": "18:28"
+    },
+    {
+     "prayerKey": "isha",
+     "time": "19:48",
+     "name": "Syekh Abdul Majeed Surayhi",
+     "arabic": "الشيخ عبدالمجيد السريحي",
+     "maqam": "Nahawand",
+     "adhanType": {
+      "id": "Adzan Isya",
+      "en": "Isha Adhan"
+     },
+     "iqamah": "20:08"
+    }
+   ]
+  },
+  "kamis": {
+   "key": "kamis",
+   "dayName": {
+    "id": "Kamis",
+    "en": "Thursday"
+   },
+   "dateHijri": "13 Rabi'uts Tsani",
+   "dateFull": "Kamis, 13 Rabi'uts Tsani 1448 H",
+   "schedule": [
+    {
+     "prayerKey": "fajr1",
+     "time": "03:54",
+     "name": "Syekh Sami Diwoli",
+     "arabic": "الشيخ سامي ديولي",
+     "maqam": "Hijaz",
+     "adhanType": {
+      "id": "Adzan 1 Subuh",
+      "en": "1st Fajr Adhan"
+     },
+     "iqamah": "04:14"
+    },
+    {
+     "prayerKey": "fajr2",
+     "time": "04:54",
+     "name": "Syekh Saud Bukhari",
+     "arabic": "الشيخ سعود بخاري",
+     "maqam": "Hijaz",
+     "adhanType": {
+      "id": "Adzan 2 Subuh",
+      "en": "2nd Fajr Adhan"
+     },
+     "iqamah": "05:19"
+    },
+    {
+     "prayerKey": "dhuhr",
+     "time": "12:14",
+     "name": "Syekh Hasan Khasyoggi",
+     "arabic": "الشيخ حسن خاشقجي",
+     "maqam": "Bayati",
+     "adhanType": {
+      "id": "Adzan Dzuhur",
+      "en": "Dhuhr Adhan"
+     },
+     "iqamah": "12:34"
+    },
+    {
+     "prayerKey": "asr",
+     "time": "15:40",
+     "name": "Syekh Asyraf Afifi",
+     "arabic": "الشيخ أشرف عفيفي",
+     "maqam": "Sikah",
+     "adhanType": {
+      "id": "Adzan Ashar",
+      "en": "Asr Adhan"
+     },
+     "iqamah": "16:00"
+    },
+    {
+     "prayerKey": "maghrib",
+     "time": "18:16",
+     "name": "Syekh Abdul Rahman Khasyoggi",
+     "arabic": "الشيخ عبدالرحمن خاشقجي",
+     "maqam": "Rast",
+     "adhanType": {
+      "id": "Adzan Maghrib",
+      "en": "Maghrib Adhan"
+     },
+     "iqamah": "18:26"
+    },
+    {
+     "prayerKey": "isha",
+     "time": "19:46",
+     "name": "Syekh Ahmad Al-Anshari",
+     "arabic": "الشيخ أحمد الأنصاري",
+     "maqam": "Nahawand",
+     "adhanType": {
+      "id": "Adzan Isya",
+      "en": "Isha Adhan"
+     },
+     "iqamah": "20:06"
+    }
+   ]
+  },
+  "jumat": {
+   "key": "jumat",
+   "dayName": {
+    "id": "Jumat",
+    "en": "Friday"
+   },
+   "dateHijri": "14 Rabi'uts Tsani",
+   "dateFull": "Jumat, 14 Rabi'uts Tsani 1448 H",
+   "schedule": [
+    {
+     "prayerKey": "fajr1",
+     "time": "03:54",
+     "name": "Syekh Asyraf Afifi",
+     "arabic": "الشيخ أشرف عفيفي",
+     "maqam": "Hijaz",
+     "adhanType": {
+      "id": "Adzan 1 Subuh",
+      "en": "1st Fajr Adhan"
+     },
+     "iqamah": "04:14"
+    },
+    {
+     "prayerKey": "fajr2",
+     "time": "04:54",
+     "name": "Syekh Hasan Khasyoggi",
+     "arabic": "الشيخ حسن خاشقجي",
+     "maqam": "Hijaz",
+     "adhanType": {
+      "id": "Adzan 2 Subuh",
+      "en": "2nd Fajr Adhan"
+     },
+     "iqamah": "05:19"
+    },
+    {
+     "prayerKey": "dhuhr",
+     "time": "12:14",
+     "name": "Syekh Usamah Al-Akhdhar",
+     "arabic": "الشيخ أسامة الأخضر",
+     "maqam": "Bayati",
+     "adhanType": {
+      "id": "Adzan Shalat Jumat",
+      "en": "Friday Prayer Adhan"
+     },
+     "iqamah": "12:34"
+    },
+    {
+     "prayerKey": "asr",
+     "time": "15:39",
+     "name": "Syekh Anas Sharif",
+     "arabic": "الشيخ أنس الشريف",
+     "maqam": "Sikah",
+     "adhanType": {
+      "id": "Adzan Ashar",
+      "en": "Asr Adhan"
+     },
+     "iqamah": "15:59"
+    },
+    {
+     "prayerKey": "maghrib",
+     "time": "18:15",
+     "name": "Syekh Muhammad Hakim",
+     "arabic": "الشيخ محمد حكيم",
+     "maqam": "Rast",
+     "adhanType": {
+      "id": "Adzan Maghrib",
+      "en": "Maghrib Adhan"
+     },
+     "iqamah": "18:25"
+    },
+    {
+     "prayerKey": "isha",
+     "time": "19:45",
+     "name": "Syekh Umar Kamal",
+     "arabic": "الشيخ عمر كمال",
+     "maqam": "Nahawand",
+     "adhanType": {
+      "id": "Adzan Isya",
+      "en": "Isha Adhan"
+     },
+     "iqamah": "20:05"
+    }
+   ]
+  },
+  "sabtu": {
+   "key": "sabtu",
+   "dayName": {
+    "id": "Sabtu",
+    "en": "Saturday"
+   },
+   "dateHijri": "15 Rabi'uts Tsani",
+   "dateFull": "Sabtu, 15 Rabi'uts Tsani 1448 H",
+   "schedule": [
+    {
+     "prayerKey": "fajr1",
+     "time": "03:55",
+     "name": "Syekh Anas Sharif",
+     "arabic": "الشيخ أنس الشريف",
+     "maqam": "Hijaz",
+     "adhanType": {
+      "id": "Adzan 1 Subuh",
+      "en": "1st Fajr Adhan"
+     },
+     "iqamah": "04:15"
+    },
+    {
+     "prayerKey": "fajr2",
+     "time": "04:55",
+     "name": "Syekh Usamah Al-Akhdhar",
+     "arabic": "الشيخ أسامة الأخضر",
+     "maqam": "Hijaz",
+     "adhanType": {
+      "id": "Adzan 2 Subuh",
+      "en": "2nd Fajr Adhan"
+     },
+     "iqamah": "05:20"
+    },
+    {
+     "prayerKey": "dhuhr",
+     "time": "12:13",
+     "name": "Syekh Adil Katib",
+     "arabic": "الشيخ عادل كاتب",
+     "maqam": "Bayati",
+     "adhanType": {
+      "id": "Adzan Dzuhur",
+      "en": "Dhuhr Adhan"
+     },
+     "iqamah": "12:33"
+    },
+    {
+     "prayerKey": "asr",
+     "time": "15:39",
+     "name": "Syekh Abdullah Al-Hunaini",
+     "arabic": "الشيخ عبدالله الحنيني",
+     "maqam": "Sikah",
+     "adhanType": {
+      "id": "Adzan Ashar",
+      "en": "Asr Adhan"
+     },
+     "iqamah": "15:59"
+    },
+    {
+     "prayerKey": "maghrib",
+     "time": "18:14",
+     "name": "Syekh Ahmad Afifi",
+     "arabic": "الشيخ أحمد عفيفي",
+     "maqam": "Rast",
+     "adhanType": {
+      "id": "Adzan Maghrib",
+      "en": "Maghrib Adhan"
+     },
+     "iqamah": "18:24"
+    },
+    {
+     "prayerKey": "isha",
+     "time": "19:44",
+     "name": "Syekh Muhammad Qassas",
+     "arabic": "الشيخ محمد قصاص",
+     "maqam": "Nahawand",
+     "adhanType": {
+      "id": "Adzan Isya",
+      "en": "Isha Adhan"
+     },
+     "iqamah": "20:04"
+    }
+   ]
+  }
+ }
+}
