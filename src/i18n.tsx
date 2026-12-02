@@ -313,6 +313,26 @@ const dict = {
   video_error: { id: 'Video belum bisa dimuat. Buka kanal resmi di bawah atau coba lagi.', en: 'Videos could not be loaded. Open the official channels below or try again.' },
   video_live_tip: { id: 'Tips: buka tab Live di kanal Masjidil Haram & Masjid Nabawi untuk kajian yang sedang berlangsung.', en: 'Tip: open the Live tab on the Haram & Nabawi channels for lessons happening now.' },
 
+  // Fitur anggota (wajib login)
+  members_title: { id: 'Fitur Anggota', en: 'Members Feature' },
+  members_sub: { id: 'Masuk untuk membuka fitur ini', en: 'Sign in to open this feature' },
+  members_gate_title: { id: 'Masuk untuk melanjutkan', en: 'Sign in to continue' },
+  members_gate_desc: {
+    id: 'Fitur ini khusus pengguna terdaftar. Daftar gratis untuk membuka semua fitur Haramain Life.',
+    en: 'This feature is for registered users. Sign up for free to unlock all of Haramain Life.',
+  },
+  members_features: { id: 'Yang Anda dapatkan', en: 'What you get' },
+  members_f_quran: { id: "Al-Qur'an & rekap tadarus", en: "Al-Qur'an & recitation recap" },
+  members_f_quran_d: { id: 'Mushaf Madinah, penanda bacaan, tersimpan di akun', en: 'Madinah Mushaf, reading marks, saved to your account' },
+  members_f_learn: { id: 'Belajar haji, umrah & estimasi manasik', en: 'Learn Hajj, Umrah & rites planner' },
+  members_f_learn_d: { id: 'Panduan langkah demi langkah dengan doa', en: 'Step-by-step guides with supplications' },
+  members_f_kajian: { id: 'Jadwal kajian, video & fawaid', en: 'Lessons, videos & fawaid' },
+  members_f_kajian_d: { id: 'Majelis ilmu Masjidil Haram & Masjid Nabawi', en: 'Study circles of the Two Holy Mosques' },
+  members_f_map: { id: 'Peta Haramain & tempat ziyarah', en: 'Haramain map & places to visit' },
+  members_f_map_d: { id: 'Gerbang, layanan, sejarah & dalil', en: 'Gates, services, history & evidence' },
+  members_f_journal: { id: 'Jurnal ibadah, doa & audio adzan', en: 'Worship journal, duas & adhan audio' },
+  members_f_journal_d: { id: 'Catat ibadah harian Anda di Tanah Suci', en: 'Log your daily worship in the Holy Land' },
+
   // Al-Qur'an
   quran_title: { id: "Al-Qur'an", en: "Al-Qur'an" },
   quran_sub: { id: 'Mushaf Madinah · 604 halaman', en: 'Madinah Mushaf · 604 pages' },

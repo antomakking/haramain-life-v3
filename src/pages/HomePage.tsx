@@ -88,7 +88,7 @@ const menus: { to: string; label: TKey; Icon: LucideIcon; badge?: Badge }[] = [
   { to: '/estimasi', label: 'menu_estimator', Icon: Calculator },
   { to: '/peta', label: 'menu_map', Icon: Map },
   { to: '/tren', label: 'menu_trend', Icon: BarChart3 },
-  { to: '/jurnal', label: 'menu_journal', Icon: BookOpen, badge: 'login' },
+  { to: '/jurnal', label: 'menu_journal', Icon: BookOpen },
   { to: '/cuaca', label: 'menu_weather', Icon: CloudSun },
   { to: '/audio-adzan', label: 'menu_audio', Icon: Headphones },
   { to: '/doa', label: 'menu_dua', Icon: HandHeart },

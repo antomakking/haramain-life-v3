@@ -74,6 +74,11 @@ docs/SUPABASE.md           Panduan penyiapan Supabase
 
 ## Riwayat perubahan
 
+### Fitur gratis vs wajib login
+
+- Gratis tanpa login: Beranda, Live Makkah, Live Madinah, Jadwal Shalat, Berita, Cuaca (juga Store, Profil, Tentang, Privasi).
+- Semua fitur lain dibungkus `RequireLogin` di `src/App.tsx` (rute bersarang) dan menampilkan ajakan masuk/daftar; label "LOGIN" di kartu beranda dihapus.
+
 ### Tempat Ziyarah
 
 - `src/data/ziyarah.ts`: 11 tempat di Makkah & 9 di Madinah. Keutamaan hanya dari Al-Qur'an & hadits shahih/hasan (dengan rujukan); tempat tanpa dalil keutamaan khusus ditandai "nilai sejarah" beserta catatan dan adab (hal yang tidak ada tuntunannya).

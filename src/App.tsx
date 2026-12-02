@@ -3,6 +3,7 @@ import { Navigate, Route, Routes } from 'react-router';
 import { AppShell } from './components/AppShell';
 import HomePage from './pages/HomePage';
 import { RouteTracker } from './components/Tracking';
+import { RequireLogin } from './components/RequireLogin';
 
 // Halaman selain beranda dimuat saat dibuka agar beranda cepat tampil
 const StorePage = lazy(() => import('./pages/StorePage'));
@@ -46,26 +47,29 @@ export default function App() {
         <Route path="live" element={<Navigate to="/live/makkah" replace />} />
         <Route path="live/:city" element={<Lazy><LivePage /></Lazy>} />
         <Route path="jadwal-shalat" element={<Lazy><PrayerTimesPage /></Lazy>} />
-        <Route path="imam" element={<Lazy><ImamPage /></Lazy>} />
-        <Route path="estimasi" element={<Lazy><EstimatorPage /></Lazy>} />
-        <Route path="peta" element={<Lazy><GateMapPage /></Lazy>} />
-        <Route path="tren" element={<Lazy><CrowdTrendPage /></Lazy>} />
-        <Route path="jurnal" element={<Lazy><JournalPage /></Lazy>} />
         <Route path="cuaca" element={<Lazy><WeatherPage /></Lazy>} />
-        <Route path="audio-adzan" element={<Lazy><AudioPage /></Lazy>} />
-        <Route path="doa" element={<Lazy><DuaPage /></Lazy>} />
-        <Route path="roaming" element={<Lazy><RoamingPage /></Lazy>} />
-        <Route path="kajian" element={<Lazy><KajianPage /></Lazy>} />
-        <Route path="belajar/:jenis" element={<Lazy><BelajarPage /></Lazy>} />
         <Route path="berita" element={<Lazy><BeritaPage /></Lazy>} />
         <Route path="berita/:id" element={<Lazy><BeritaPage /></Lazy>} />
-        <Route path="fawaid" element={<Lazy><FawaidPage /></Lazy>} />
-        <Route path="video-kajian" element={<Lazy><VideoKajianPage /></Lazy>} />
-        <Route path="quran" element={<Lazy><QuranPage /></Lazy>} />
-        <Route path="quran/hal/:page" element={<Lazy><QuranReaderPage /></Lazy>} />
-        <Route path="quran/tadarus" element={<Lazy><TadarusPage /></Lazy>} />
-        <Route path="ziyarah" element={<Lazy><ZiyarahPage /></Lazy>} />
-        <Route path="ziyarah/:id" element={<Lazy><ZiyarahPage /></Lazy>} />
+        {/* Wajib login */}
+        <Route element={<RequireLogin />}>
+          <Route path="imam" element={<Lazy><ImamPage /></Lazy>} />
+          <Route path="estimasi" element={<Lazy><EstimatorPage /></Lazy>} />
+          <Route path="peta" element={<Lazy><GateMapPage /></Lazy>} />
+          <Route path="tren" element={<Lazy><CrowdTrendPage /></Lazy>} />
+          <Route path="jurnal" element={<Lazy><JournalPage /></Lazy>} />
+          <Route path="audio-adzan" element={<Lazy><AudioPage /></Lazy>} />
+          <Route path="doa" element={<Lazy><DuaPage /></Lazy>} />
+          <Route path="roaming" element={<Lazy><RoamingPage /></Lazy>} />
+          <Route path="kajian" element={<Lazy><KajianPage /></Lazy>} />
+          <Route path="belajar/:jenis" element={<Lazy><BelajarPage /></Lazy>} />
+          <Route path="fawaid" element={<Lazy><FawaidPage /></Lazy>} />
+          <Route path="video-kajian" element={<Lazy><VideoKajianPage /></Lazy>} />
+          <Route path="quran" element={<Lazy><QuranPage /></Lazy>} />
+          <Route path="quran/hal/:page" element={<Lazy><QuranReaderPage /></Lazy>} />
+          <Route path="quran/tadarus" element={<Lazy><TadarusPage /></Lazy>} />
+          <Route path="ziyarah" element={<Lazy><ZiyarahPage /></Lazy>} />
+          <Route path="ziyarah/:id" element={<Lazy><ZiyarahPage /></Lazy>} />
+        </Route>
         <Route path="admin" element={<Lazy><AdminPage /></Lazy>} />
         <Route path="tentang" element={<Lazy><InfoPage kind="about" /></Lazy>} />
         <Route path="privasi" element={<Lazy><InfoPage kind="privacy" /></Lazy>} />
