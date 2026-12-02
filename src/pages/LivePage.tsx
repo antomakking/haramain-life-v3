@@ -37,7 +37,6 @@ function YouTubePlayer({ city }: { city: City }) {
   const [index, setIndex] = useState(0);
   const [failed, setFailed] = useState(false);
   const frame = useRef<HTMLIFrameElement>(null);
-  const channel = stream.externalUrl.match(/@([^/]+)/)?.[1] ?? 'YouTube';
   const mosque = t(city === 'makkah' ? 'haram' : 'nabawi');
 
   useEffect(() => {
@@ -120,28 +119,16 @@ function YouTubePlayer({ city }: { city: City }) {
         </p>
       )}
       {failed && (
-        <p role="alert" className="m-0 rounded-xl bg-[#FDE2E0] px-3 py-2 text-xs font-semibold text-[#9B1C14]">
+        <p role="alert" className="m-0 flex flex-wrap items-center gap-x-2 gap-y-1 rounded-xl bg-[#FDE2E0] px-3 py-2 text-xs font-semibold text-[#9B1C14]">
           {t('live_unavailable')}
+          <button type="button" onClick={nextSource} className="cursor-pointer border-0 bg-transparent p-0 font-extrabold text-[#9B1C14] underline">
+            {t('other_source')}
+          </button>
+          <a href={stream.externalUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 font-extrabold underline">
+            {t('open_youtube')} <ExternalLink aria-hidden size={12} />
+          </a>
         </p>
       )}
-      <div className="flex items-center justify-between gap-2 px-1">
-        <span className="min-w-0 truncate text-xs text-muted">{t('source_youtube', { channel })}</span>
-        <div className="flex shrink-0 items-center gap-3">
-          {playing && sources.length > 1 && (
-            <button type="button" onClick={nextSource} className="min-h-8 cursor-pointer border-0 bg-transparent p-0 text-xs font-bold text-leaf">
-              {t('other_source')}
-            </button>
-          )}
-          <a
-            href={stream.externalUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="flex min-h-8 items-center gap-1 text-xs font-bold text-leaf"
-          >
-            {t('open_youtube')} <ExternalLink aria-hidden size={13} />
-          </a>
-        </div>
-      </div>
     </div>
   );
 }
