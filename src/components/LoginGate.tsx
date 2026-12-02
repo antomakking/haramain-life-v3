@@ -1,4 +1,4 @@
-import { Link } from 'react-router';
+import { Link, useLocation } from 'react-router';
 import { Lock, type LucideIcon } from 'lucide-react';
 import { useI18n } from '../i18n';
 import { Card, SectionTitle } from './ui';
@@ -22,6 +22,8 @@ export function LoginGate({
   features: GateFeature[];
 }) {
   const { t } = useI18n();
+  const { pathname } = useLocation();
+  const next = encodeURIComponent(pathname);
   return (
     <>
       <Card className="flex flex-col items-center gap-2.5 px-5 py-6 text-center">
@@ -31,12 +33,12 @@ export function LoginGate({
         <h2 className="m-0 text-lg font-extrabold">{title}</h2>
         <p className="m-0 max-w-[290px] text-[13px] leading-normal text-muted">{desc}</p>
         <Link
-          to="/masuk"
+          to={`/masuk?next=${next}`}
           className="mt-1.5 flex h-12 w-full items-center justify-center rounded-2xl bg-gold text-[15px] font-extrabold text-ink"
         >
           {t('login')}
         </Link>
-        <Link to="/masuk?tab=daftar" className="flex min-h-10 items-center text-[13px] font-bold text-leaf">
+        <Link to={`/masuk?tab=daftar&next=${next}`} className="flex min-h-10 items-center text-[13px] font-bold text-leaf">
           {t('no_account')}
         </Link>
       </Card>

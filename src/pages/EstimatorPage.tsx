@@ -6,6 +6,7 @@ import { useNow } from '../hooks/useNow';
 import { calculateManasik, type SaiMode, type TahallulMode, type ThawafFloor } from '../lib/manasik';
 import { formatMinutes, getSaudiNowDate } from '../lib/time';
 import { PageHeader } from '../components/PageHeader';
+import { trackEvent } from '../lib/analytics';
 import { Card, Chips, Page, SectionTitle } from '../components/ui';
 
 interface Opt<T extends string> {
@@ -120,6 +121,7 @@ export default function EstimatorPage() {
     try {
       await navigator.clipboard.writeText(text);
       setCopied(true);
+      trackEvent('copy_estimator', { hour: startHour, floor, sai, tah });
       setTimeout(() => setCopied(false), 2500);
     } catch {}
   };

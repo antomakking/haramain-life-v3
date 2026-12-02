@@ -3,6 +3,8 @@ import { Link } from 'react-router';
 import { BookOpen, Download, Gift, Lock, Search, ShoppingCart } from 'lucide-react';
 import { pick, useI18n } from '../i18n';
 import { useAppState } from '../state/AppState';
+import { useAuth } from '../state/Auth';
+import { trackEvent } from '../lib/analytics';
 import { PRODUCTS, formatRupiah, type Product } from '../data/products';
 import { PageHeader } from '../components/PageHeader';
 import { DarkSegmented, Page } from '../components/ui';
@@ -18,6 +20,8 @@ const tone: Record<Product['tone'], { bg: string; icon: string }> = {
 export default function StorePage() {
   const { t, lang } = useI18n();
   const { cartCount, addToCart } = useAppState();
+  const { user } = useAuth();
+  const [checkoutMsg, setCheckoutMsg] = useState(false);
   const [cat, setCat] = useState<Cat>('all');
   const [q, setQ] = useState('');
 
@@ -35,7 +39,7 @@ export default function StorePage() {
         back={false}
         right={
           <Link
-            to="/masuk"
+            to={user ? '/store' : '/masuk?next=%2Fstore'}
             aria-label={`${t('cart')} (${cartCount})`}
             className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-ink-edge text-white"
           >
@@ -103,7 +107,10 @@ export default function StorePage() {
                       <span className="mt-0.5 text-sm font-extrabold text-gold-deep">{p.price === null ? t('price_soon') : formatRupiah(p.price)}</span>
                       <button
                         type="button"
-                        onClick={() => addToCart(p.id)}
+                        onClick={() => {
+                          addToCart(p.id);
+                          trackEvent('add_to_cart', { product: p.id });
+                        }}
                         className="mt-auto h-10 cursor-pointer rounded-xl border-0 bg-ink text-[13px] font-bold text-white"
                       >
                         {t('add_cart')}
@@ -118,10 +125,21 @@ export default function StorePage() {
 
         <div className="flex items-center gap-3 rounded-2xl border border-dashed border-[#C9BFA8] bg-white px-4 py-3.5">
           <Lock aria-hidden size={22} />
-          <p className="m-0 flex-1 text-xs leading-snug text-muted">{t('store_login_note')}</p>
-          <Link to="/masuk" className="flex h-10 items-center rounded-full bg-gold px-3.5 text-[13px] font-extrabold text-ink">
-            {cartCount > 0 ? t('checkout', { n: cartCount }) : t('login')}
-          </Link>
+          <p className="m-0 flex-1 text-xs leading-snug text-muted">{checkoutMsg ? t('checkout_soon') : t('store_login_note')}</p>
+          {user ? (
+            <button
+              type="button"
+              onClick={() => setCheckoutMsg(true)}
+              disabled={cartCount === 0}
+              className="flex h-10 cursor-pointer items-center rounded-full border-0 bg-gold px-3.5 text-[13px] font-extrabold text-ink disabled:opacity-50"
+            >
+              {t('checkout', { n: cartCount })}
+            </button>
+          ) : (
+            <Link to="/masuk?next=%2Fstore" className="flex h-10 items-center rounded-full bg-gold px-3.5 text-[13px] font-extrabold text-ink">
+              {cartCount > 0 ? t('checkout', { n: cartCount }) : t('login')}
+            </Link>
+          )}
         </div>
       </Page>
     </>

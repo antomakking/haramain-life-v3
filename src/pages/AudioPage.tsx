@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { BookOpen, Mic2, Pause, Play, SkipBack, SkipForward, Users } from 'lucide-react';
 import { pick, useI18n } from '../i18n';
 import { TRACKS, type Track } from '../data/audio';
+import { trackEvent } from '../lib/analytics';
 import { PageHeader } from '../components/PageHeader';
 import { Card, Page, SectionTitle } from '../components/ui';
 
@@ -147,7 +148,10 @@ export default function AudioPage() {
             ref={audio}
             src={track.url}
             preload="none"
-            onPlay={() => setPlaying(true)}
+            onPlay={() => {
+              setPlaying(true);
+              trackEvent('play_audio', { track: track.id });
+            }}
             onPlaying={() => setLoading(false)}
             onPause={() => setPlaying(false)}
             onWaiting={() => setLoading(true)}

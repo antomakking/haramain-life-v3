@@ -1,0 +1,167 @@
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import type { Session, User } from '@supabase/supabase-js';
+import { supabase } from '../lib/supabase';
+
+export interface Profile {
+  id: string;
+  full_name: string | null;
+}
+
+interface AuthValue {
+  /** true sampai sesi tersimpan selesai dibaca */
+  loading: boolean;
+  session: Session | null;
+  user: User | null;
+  profile: Profile | null;
+  displayName: string | null;
+  isAdmin: boolean;
+  /** true saat pengguna membuka tautan "atur ulang kata sandi" dari email */
+  recovering: boolean;
+  signIn: (email: string, password: string) => Promise<string | null>;
+  signUp: (name: string, email: string, password: string) => Promise<{ error: string | null; needsConfirm: boolean }>;
+  signInWithGoogle: () => Promise<string | null>;
+  sendReset: (email: string) => Promise<string | null>;
+  updatePassword: (password: string) => Promise<string | null>;
+  signOut: () => Promise<void>;
+}
+
+const AuthContext = createContext<AuthValue | null>(null);
+
+export function AuthProvider({ children }: { children: ReactNode }) {
+  const [loading, setLoading] = useState(true);
+  const [session, setSession] = useState<Session | null>(null);
+  const [profile, setProfile] = useState<Profile | null>(null);
+  const [isAdmin, setIsAdmin] = useState(false);
+  const [recovering, setRecovering] = useState(false);
+
+  useEffect(() => {
+    supabase.auth.getSession().then(({ data }) => {
+      setSession(data.session);
+      setLoading(false);
+    });
+    const { data } = supabase.auth.onAuthStateChange((event, s) => {
+      setSession(s);
+      if (event === 'PASSWORD_RECOVERY') setRecovering(true);
+      if (event === 'SIGNED_OUT') setRecovering(false);
+    });
+    return () => data.subscription.unsubscribe();
+  }, []);
+
+  const userId = session?.user.id ?? null;
+
+  useEffect(() => {
+    if (!userId) {
+      setProfile(null);
+      setIsAdmin(false);
+      return;
+    }
+    let alive = true;
+    // Dijalankan terpisah dari onAuthStateChange agar tidak mengunci klien Supabase
+    supabase
+      .from('profiles')
+      .select('id, full_name')
+      .eq('id', userId)
+      .maybeSingle()
+      .then(({ data }) => alive && setProfile(data));
+    supabase
+      .from('admins')
+      .select('user_id')
+      .eq('user_id', userId)
+      .maybeSingle()
+      .then(({ data }) => alive && setIsAdmin(!!data));
+    return () => {
+      alive = false;
+    };
+  }, [userId]);
+
+  const signIn = useCallback(async (email: string, password: string) => {
+    const { error } = await supabase.auth.signInWithPassword({ email, password });
+    return error ? error.message : null;
+  }, []);
+
+  const signUp = useCallback(async (name: string, email: string, password: string) => {
+    const { data, error } = await supabase.auth.signUp({
+      email,
+      password,
+      options: { data: { full_name: name }, emailRedirectTo: `${location.origin}/profil` },
+    });
+    return { error: error ? error.message : null, needsConfirm: !error && !data.session };
+  }, []);
+
+  const signInWithGoogle = useCallback(async () => {
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider: 'google',
+      options: { redirectTo: `${location.origin}/profil` },
+    });
+    return error ? error.message : null;
+  }, []);
+
+  const sendReset = useCallback(async (email: string) => {
+    const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: `${location.origin}/masuk?tab=sandi-baru` });
+    return error ? error.message : null;
+  }, []);
+
+  const updatePassword = useCallback(async (password: string) => {
+    const { error } = await supabase.auth.updateUser({ password });
+    if (!error) setRecovering(false);
+    return error ? error.message : null;
+  }, []);
+
+  const signOut = useCallback(async () => {
+    await supabase.auth.signOut();
+  }, []);
+
+  const user = session?.user ?? null;
+  const displayName =
+    profile?.full_name ||
+    (user?.user_metadata?.full_name as string | undefined) ||
+    (user?.user_metadata?.name as string | undefined) ||
+    user?.email?.split('@')[0] ||
+    null;
+
+  const value = useMemo(
+    () => ({
+      loading,
+      session,
+      user,
+      profile,
+      displayName,
+      isAdmin,
+      recovering,
+      signIn,
+      signUp,
+      signInWithGoogle,
+      sendReset,
+      updatePassword,
+      signOut,
+    }),
+    [loading, session, user, profile, displayName, isAdmin, recovering, signIn, signUp, signInWithGoogle, sendReset, updatePassword, signOut],
+  );
+
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+}
+
+export function useAuth(): AuthValue {
+  const ctx = useContext(AuthContext);
+  if (!ctx) throw new Error('useAuth harus dipakai di dalam AuthProvider');
+  return ctx;
+}
+
+/** Terjemahkan pesan galat Supabase yang umum ke bahasa pengguna. */
+export function authErrorKey(message: string):
+  | 'err_invalid_login'
+  | 'err_email_taken'
+  | 'err_weak_password'
+  | 'err_not_confirmed'
+  | 'err_rate_limit'
+  | 'err_network'
+  | 'err_generic' {
+  const m = message.toLowerCase();
+  if (m.includes('invalid login')) return 'err_invalid_login';
+  if (m.includes('already registered') || m.includes('already been registered')) return 'err_email_taken';
+  if (m.includes('password should') || m.includes('weak password')) return 'err_weak_password';
+  if (m.includes('not confirmed')) return 'err_not_confirmed';
+  if (m.includes('rate limit') || m.includes('too many')) return 'err_rate_limit';
+  if (m.includes('fetch') || m.includes('network')) return 'err_network';
+  return 'err_generic';
+}

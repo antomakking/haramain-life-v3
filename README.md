@@ -13,6 +13,8 @@ node server.js     # menyajikan dist/ dengan header keamanan
 
 Salin `.env.example` menjadi `.env` jika memerlukan variabel lingkungan.
 
+Database memakai Supabase. Langkah penyiapan (SQL, URL, email, Google, admin) ada di [`docs/SUPABASE.md`](docs/SUPABASE.md).
+
 ## Struktur
 
 ```
@@ -29,6 +31,10 @@ src/
   lib/manasik.ts           Rumus estimasi waktu manasik
   lib/crowd.ts             Perkiraan kepadatan saat ini
   lib/pwa.ts               Service worker & tombol pasang aplikasi
+  lib/supabase.ts          Klien Supabase (URL & publishable key)
+  lib/analytics.ts         Pencatatan pengunjung anonim
+  lib/journal.ts           Data Jurnal Ibadah
+  state/Auth.tsx           Sesi login, daftar, lupa sandi
   data/portal/*.json       Data dari portal v2: siaran, imam, muadzin, khatib Jumat, profil ulama, peta
   data/products.ts         Katalog Store sementara
   components/              Kerangka aplikasi, navigasi bawah, header, peta Leaflet, gerbang login
@@ -36,6 +42,8 @@ src/
   data/dhikr.ts, audio.ts  Teks doa & wirid, daftar audio
   lib/weather.ts           Cuaca Open-Meteo & saran panas
 public/                    Logo, ikon PWA, favicon, sitemap
+supabase/migrations/       Skema database & aturan keamanan
+docs/SUPABASE.md           Panduan penyiapan Supabase
 ```
 
 | Rute | Halaman |
@@ -57,6 +65,14 @@ public/                    Logo, ikon PWA, favicon, sitemap
 | `/profil`, `/tentang`, `/privasi` | Profil & pengaturan |
 
 ## Riwayat perubahan
+
+### Tahap 2 — database Supabase
+
+- Pencatatan pengunjung anonim (tanpa IP): halaman yang dibuka, perangkat, bahasa, kota, dan aksi penting. Bisa dimatikan pengunjung di Profil.
+- Pemberitahuan privasi saat kunjungan pertama dan kebijakan privasi lengkap.
+- Masuk, daftar, lupa & atur ulang kata sandi, masuk dengan Google (setelah diaktifkan), keluar.
+- Jurnal Ibadah (catat, ringkasan, hapus) dan Riwayat aktivitas untuk pengguna yang masuk.
+- Skema & aturan keamanan di `supabase/migrations/`.
 
 ### Tahap 1 — tampilan baru
 

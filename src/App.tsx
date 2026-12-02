@@ -2,6 +2,7 @@ import { lazy, Suspense } from 'react';
 import { Navigate, Route, Routes } from 'react-router';
 import { AppShell } from './components/AppShell';
 import HomePage from './pages/HomePage';
+import { RouteTracker } from './components/Tracking';
 
 // Halaman selain beranda dimuat saat dibuka agar beranda cepat tampil
 const StorePage = lazy(() => import('./pages/StorePage'));
@@ -24,6 +25,8 @@ const NotFoundPage = lazy(() => import('./pages/NotFoundPage'));
 
 export default function App() {
   return (
+    <>
+    <RouteTracker />
     <Routes>
       <Route element={<AppShell />}>
         <Route index element={<HomePage />} />
@@ -48,6 +51,7 @@ export default function App() {
       </Route>
       <Route path="masuk" element={<Lazy><LoginPage /></Lazy>} />
     </Routes>
+    </>
   );
 }
 

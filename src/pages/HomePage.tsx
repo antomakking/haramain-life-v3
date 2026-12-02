@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import { useI18n, type TKey } from '../i18n';
 import { useAppState } from '../state/AppState';
+import { useAuth } from '../state/Auth';
 import { useNow } from '../hooks/useNow';
 import { formatAst, nextPrayer, remaining } from '../lib/prayer';
 import { crowdNow } from '../lib/crowd';
@@ -49,6 +50,7 @@ const badgeKey: Record<Badge, TKey> = { live: 'badge_live', new: 'badge_new', lo
 export default function HomePage() {
   const { t, lang, setLang } = useI18n();
   const { city } = useAppState();
+  const { user, displayName } = useAuth();
   const now = useNow(1000 * 15);
   const next = nextPrayer(city, now);
   const left = remaining(next.time, now);
@@ -88,13 +90,15 @@ export default function HomePage() {
         {/* Kartu sapaan & waktu */}
         <div className="flex flex-col gap-3.5 rounded-[22px] border border-ink-line bg-ink-2 p-[18px]">
           <div className="flex items-center justify-between gap-3">
-            <div>
-              <p className="m-0 text-lg font-bold text-white">{t('greeting')}</p>
-              <p className="m-0 mt-0.5 text-xs text-sub">{t('greeting_sub')}</p>
+            <div className="min-w-0">
+              <p className="m-0 line-clamp-2 text-lg font-bold text-white">{user && displayName ? t('greeting_user', { name: displayName }) : t('greeting')}</p>
+              <p className="m-0 mt-0.5 text-xs text-sub">{user ? t('greeting_user_sub') : t('greeting_sub')}</p>
             </div>
-            <Link to="/masuk" className="flex h-11 shrink-0 items-center rounded-full bg-gold px-[18px] text-sm font-extrabold whitespace-nowrap text-ink">
-              {t('login')}
-            </Link>
+            {!user && (
+              <Link to="/masuk" className="flex h-11 shrink-0 items-center rounded-full bg-gold px-[18px] text-sm font-extrabold whitespace-nowrap text-ink">
+                {t('login')}
+              </Link>
+            )}
           </div>
 
           <div className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl bg-ink-line">

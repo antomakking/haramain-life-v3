@@ -2,6 +2,7 @@ import { CreditCard, ExternalLink, QrCode, Radio, ShieldCheck, Signal, Smartphon
 import { useI18n, type TKey } from '../i18n';
 import { PageHeader } from '../components/PageHeader';
 import { Card, Page, SectionTitle } from '../components/ui';
+import { trackEvent } from '../lib/analytics';
 
 const PORTAL = 'https://pulsa.haramainlife.com/';
 
@@ -40,6 +41,7 @@ export default function RoamingPage() {
             href={PORTAL}
             target="_blank"
             rel="noopener noreferrer"
+            onClick={() => trackEvent('open_roaming_portal')}
             className="mt-1 flex h-12 items-center justify-center gap-2 rounded-2xl bg-gold text-sm font-extrabold text-ink"
           >
             {t('rm_cta')} <ExternalLink aria-hidden size={16} />

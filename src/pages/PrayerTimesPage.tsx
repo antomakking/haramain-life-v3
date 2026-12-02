@@ -5,6 +5,7 @@ import { useAppState } from '../state/AppState';
 import { useNow } from '../hooks/useNow';
 import { AST_TZ, nextPrayer, prayerTimesFor, type PrayerKey } from '../lib/prayer';
 import { PageHeader } from '../components/PageHeader';
+import { trackEvent } from '../lib/analytics';
 import { CityToggle, Page } from '../components/ui';
 
 const icons: Record<PrayerKey, typeof Sun> = {
@@ -49,6 +50,7 @@ export default function PrayerTimesPage() {
     const turningOn = !reminders[key];
     toggleReminder(key);
     if (!turningOn) return;
+    trackEvent('reminder_on', { prayer: key });
     if (!adhanEnabled) setAdhanEnabled(true);
     if (typeof Notification !== 'undefined' && Notification.permission === 'default') {
       const res = await Notification.requestPermission();
