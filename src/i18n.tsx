@@ -480,6 +480,8 @@ const dict = {
   // Ziyarah
   ziy_title: { id: 'Tempat Ziyarah', en: 'Places to Visit' },
   ziy_sub: { id: 'Sejarah, keutamaan & faidah berdasarkan dalil shahih', en: 'History, virtues & lessons from authentic evidence' },
+  ar_home_title: { id: 'Bahasa Arab', en: 'Learn Arabic' },
+  ar_home_desc: { id: 'Percakapan fusha & ammiyah Saudi untuk belanja, taksi, hotel & di Haram', en: 'Standard & Saudi Arabic: shopping, taxis, hotels, at the Haram' },
   ziy_home_desc: { id: 'Sejarah, keutamaan berdalil & lokasi peta', en: 'History, evidenced virtues & map locations' },
   ziy_count: { id: '{n} tempat', en: '{n} places' },
   ziy_history: { id: 'Sejarah', en: 'History' },
