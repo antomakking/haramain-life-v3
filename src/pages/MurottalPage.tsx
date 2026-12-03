@@ -61,6 +61,7 @@ export default function MurottalPage() {
   const setImam = (v: string) => setSel({ city, imam: v, prayer: 'all' });
   const setPrayer = (p: MurottalPrayer | 'all') => setSel({ city, imam, prayer: p });
   const [playing, setPlaying] = useState<SheetVideo | null>(null);
+  const [shown, setShown] = useState({ key: '', n: 40 });
 
   const load = useCallback(() => {
     setVideos(undefined);
@@ -96,6 +97,8 @@ export default function MurottalPage() {
   }, [byImam, lang, t]);
 
   const list = prayer === 'all' ? byImam : byImam.filter((v) => v.prayer === prayer);
+  const listKey = `${city}|${imam}|${prayer}`;
+  const limit = shown.key === listKey ? shown.n : 40;
   const imamName = (id: string | null) => MUROTTAL_IMAMS.find((im) => im.id === id)?.name;
   const prayerName = (p: MurottalPrayer | null) => {
     const found = MUROTTAL_PRAYERS.find((x) => x.value === p);
@@ -109,7 +112,7 @@ export default function MurottalPage() {
   };
 
   const mosque = t(city === 'makkah' ? 'haram' : 'nabawi');
-  const sources = city === 'makkah' ? MUROTTAL_SOURCES.slice(0, 1) : MUROTTAL_SOURCES.slice(1);
+  const sources = MUROTTAL_SOURCES.filter((s) => s.city === city);
 
   return (
     <>
@@ -162,7 +165,7 @@ export default function MurottalPage() {
                 {imam === 'all' ? mosque : (imamName(imam) ?? t('murottal_other'))}
               </SectionTitle>
               <div className="flex flex-col gap-3.5">
-                {list.slice(0, 120).map((v) => (
+                {list.slice(0, limit).map((v) => (
                   <button key={v.id} type="button" onClick={() => play(v)} className="flex w-full cursor-pointer gap-3 border-0 bg-transparent p-0 text-left text-ink">
                     <span className="relative aspect-video w-[44%] shrink-0 overflow-hidden rounded-xl bg-line">
                       <img src={ytThumb(v.id)} alt="" loading="lazy" className="h-full w-full object-cover" />
@@ -183,6 +186,15 @@ export default function MurottalPage() {
                   </button>
                 ))}
               </div>
+              {list.length > limit && (
+                <button
+                  type="button"
+                  onClick={() => setShown({ key: listKey, n: limit + 40 })}
+                  className="mt-3.5 min-h-11 w-full cursor-pointer rounded-xl border border-line bg-white text-[13px] font-bold text-ink"
+                >
+                  {t('murottal_more', { n: list.length - limit })}
+                </button>
+              )}
             </section>
           </>
         )}

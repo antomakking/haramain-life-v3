@@ -342,6 +342,7 @@ const dict = {
   murottal_count: { id: '{n} video', en: '{n} videos' },
   murottal_error: { id: 'Video murottal belum bisa dimuat. Coba lagi atau buka kanal sumber di bawah.', en: 'Recitation videos could not be loaded. Try again or open the source channels below.' },
   murottal_source: { id: 'Sumber video', en: 'Video sources' },
+  murottal_more: { id: 'Tampilkan lebih banyak ({n} lagi)', en: 'Show more ({n} left)' },
 
   // Kontak darurat
   em_title: { id: 'Kontak Darurat', en: 'Emergency Contacts' },
