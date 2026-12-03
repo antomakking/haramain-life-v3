@@ -96,6 +96,7 @@ export default async function handler(): Promise<Response> {
   const jobs = MUROTTAL_SOURCES.flatMap((s) => [
     { channel: s.name, city: s.city, url: `https://www.youtube.com/@${s.handle}/videos` },
     ...s.playlists.map((p) => ({ channel: s.name, city: s.city, url: `https://www.youtube.com/playlist?list=${p}` })),
+    ...(s.searches ?? []).map((q) => ({ channel: s.name, city: s.city, url: `https://www.youtube.com/@${s.handle}/search?query=${encodeURIComponent(q)}` })),
   ]);
   const results = await Promise.allSettled(jobs.map((j) => pageVideos(j.url).then((vs) => vs.map((v) => ({ ...v, channel: j.channel, city: j.city })))));
 
