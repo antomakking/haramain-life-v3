@@ -10,4 +10,4 @@ Tempel di **Authentication → Emails → Templates** (perlu Custom SMTP aktif p
 | Change email address | `change-email.html` | Konfirmasi perubahan email — Haramain Life |
 
 Variabel `{{ .ConfirmationURL }}`, `{{ .Email }}`, `{{ .NewEmail }}` diisi otomatis oleh Supabase — jangan diubah.
-Logo diambil dari `https://haramain-life-v3.vercel.app/logo.png`.
+Logo diambil dari `https://haramainlife.com/email-logo.png`: PNG tanpa transparansi dengan latar hijau header (#13261D) dan ruang tepi, agar tampil utuh di Gmail, Outlook, dan mode gelap.
