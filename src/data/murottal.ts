@@ -14,13 +14,34 @@ type Bi = { id: string; en: string };
 export interface MurottalSource {
   handle: string;
   name: string;
+  /** Kota yang diambil dari kanal ini (video kota lain diabaikan agar tidak dobel). */
+  city: City;
   /** Playlist tambahan (ID) selain tab Video kanal. */
   playlists: string[];
 }
 
 export const MUROTTAL_SOURCES: MurottalSource[] = [
-  { handle: 'Emam_moathen', name: 'شؤون الأئمة والمؤذنين', playlists: ['PLTynHrPb2k6Q'] },
-  { handle: 'TILAWAT_AL_HARAMIN', name: 'تلاوات الحرمين الشريفين', playlists: [] },
+  // تلاوات الفروض 1448هـ
+  { handle: 'Emam_moathen', name: 'شؤون الأئمة والمؤذنين', city: 'makkah', playlists: ['PLTynHrPb2k6Q'] },
+  {
+    handle: 'TILAWAT_AL_HARAMIN',
+    name: 'تلاوات الحرمين الشريفين',
+    city: 'madinah',
+    // Playlist per imam Masjid Nabawi + Tarawih & Tahajud Nabawi 1447
+    playlists: [
+      'PL3_ajdGXvc8eBd0rAsdOROu5cLth-aLVV', // Abdul Muhsin Al-Qasim
+      'PL3_ajdGXvc8fgvNr29nRPFsS45ZHLeGkX', // Husain Alu Syaikh
+      'PL3_ajdGXvc8c35i5B3NiXcusfpCvnPzLB', // Abdullah Al-Bu'ayjan
+      'PL3_ajdGXvc8c7hMPqTkMzZtXhaJMOOT2l', // Ali Al-Hudzaifi
+      'PL3_ajdGXvc8cxNex1nECR0_ZYQvcDLBZ5', // Ahmad Al-Hudzaifi
+      'PL3_ajdGXvc8e-ww3frtxQ6Kerz7KY2iSd', // Abdul Bari Ats-Tsubaiti
+      'PL3_ajdGXvc8eoegEJAHKlIRsjjBGPxAJc', // Shalah Al-Budair
+      'PL3_ajdGXvc8cJk1Xz4C4I902Kjx6GEu69', // Khalid Al-Muhanna
+      'PL3_ajdGXvc8fw9b1HQUmEv3oIidpwyVPD', // Abdullah Al-Qarafi
+      'PL3_ajdGXvc8fdfVoOyD4lCVeHr-QksoR3', // Muhammad Barhaji
+      'PL3_ajdGXvc8cZIRgKJT0yntXjBDA2TG62', // Tarawih & Tahajud Nabawi 1447
+    ],
+  },
 ];
 
 export interface MurottalImam {

@@ -94,10 +94,10 @@ const PRAYER_ORDER = { isha: 6, tarawih: 7, maghrib: 5, asr: 4, jumuah: 3, dhuhr
 
 export default async function handler(): Promise<Response> {
   const jobs = MUROTTAL_SOURCES.flatMap((s) => [
-    { channel: s.name, url: `https://www.youtube.com/@${s.handle}/videos` },
-    ...s.playlists.map((p) => ({ channel: s.name, url: `https://www.youtube.com/playlist?list=${p}` })),
+    { channel: s.name, city: s.city, url: `https://www.youtube.com/@${s.handle}/videos` },
+    ...s.playlists.map((p) => ({ channel: s.name, city: s.city, url: `https://www.youtube.com/playlist?list=${p}` })),
   ]);
-  const results = await Promise.allSettled(jobs.map((j) => pageVideos(j.url).then((vs) => vs.map((v) => ({ ...v, channel: j.channel })))));
+  const results = await Promise.allSettled(jobs.map((j) => pageVideos(j.url).then((vs) => vs.map((v) => ({ ...v, channel: j.channel, city: j.city })))));
 
   const seen = new Set<string>();
   const videos: MurottalVideo[] = [];
@@ -107,7 +107,7 @@ export default async function handler(): Promise<Response> {
       if (seen.has(v.id)) continue;
       seen.add(v.id);
       const c = classifyMurottal(v.id, v.title, v.channel, v.duration);
-      if (c) videos.push(c);
+      if (c && c.city === v.city) videos.push(c);
     }
   }
   // Terbaru dulu (tanggal Hijriah di judul), lalu urutan shalat dalam sehari
