@@ -186,6 +186,7 @@ const dict = {
   iqamah: { id: 'Iqamah', en: 'Iqamah' },
   imam_week: { id: 'Periode jadwal imam: {period}', en: 'Imam roster period: {period}' },
   imam_primary: { id: 'Imam {prayer} pekan ini', en: '{prayer} imam this week' },
+  muadzin_auto_source: { id: 'Diperbarui otomatis dari jadwal resmi @moathemam', en: 'Auto-updated from the official @moathemam schedule' },
   imam_auto_source: { id: 'Diperbarui otomatis dari Telegram Haramain Sharif Updates', en: 'Auto-updated from Haramain Sharif Updates on Telegram' },
   muadzin_today: { id: 'Muadzin hari ini · {day}', en: "Today's muadhins · {day}" },
   fajr1: { id: 'Adzan 1 Subuh', en: '1st Fajr adhan' },
