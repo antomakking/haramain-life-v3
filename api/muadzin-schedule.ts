@@ -26,20 +26,38 @@ function toBase64(buf: ArrayBuffer): string {
   return btoa(bin);
 }
 
-async function readWeek(p: MuadzinPost, key: string, model: string): Promise<LiveMuadzinWeek | null> {
+/** Model dicoba berurutan; yang sibuk (503/429) atau tidak tersedia (404) dilewati. */
+const FALLBACK_MODELS = ['gemini-2.5-flash', 'gemini-flash-latest', 'gemini-2.5-flash-lite', 'gemini-flash-lite-latest'];
+
+async function callGemini(models: string[], key: string, body: string): Promise<Response> {
+  const errors: string[] = [];
+  for (const model of models) {
+    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'x-goog-api-key': key },
+      body,
+    });
+    if (res.ok) return res;
+    const msg = ((await res.json().catch(() => null)) as { error?: { message?: string } } | null)?.error?.message ?? '';
+    errors.push(`${model} ${res.status}${msg ? `: ${msg.slice(0, 120)}` : ''}`);
+    if (![404, 429, 500, 503].includes(res.status)) break;
+  }
+  throw new Error(`gemini — ${errors.join(' | ')}`);
+}
+
+async function readWeek(p: MuadzinPost, key: string, models: string[]): Promise<LiveMuadzinWeek | null> {
   const img = await fetch(p.photo);
   if (!img.ok) return null;
   const mime = img.headers.get('content-type')?.split(';')[0] || 'image/jpeg';
   const data = toBase64(await img.arrayBuffer());
-  const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
-    method: 'POST',
-    headers: { 'content-type': 'application/json', 'x-goog-api-key': key },
-    body: JSON.stringify({
+  const res = await callGemini(
+    models,
+    key,
+    JSON.stringify({
       contents: [{ role: 'user', parts: [{ inline_data: { mime_type: mime, data } }, { text: MUADZIN_PROMPT }] }],
       generationConfig: { temperature: 0, responseMimeType: 'application/json', responseSchema: MUADZIN_SCHEMA },
     }),
-  });
-  if (!res.ok) throw new Error(`gemini ${res.status}`);
+  );
   const json = (await res.json()) as { candidates?: { content?: { parts?: { text?: string }[] } }[] };
   const text = json.candidates?.[0]?.content?.parts?.map((x) => x.text ?? '').join('') ?? '';
   const days = normalizeDays(JSON.parse(text || '{}'));
@@ -66,12 +84,12 @@ function currentPost(posts: MuadzinPost[]): MuadzinPost | undefined {
 export async function GET(): Promise<Response> {
   const key = process.env.GEMINI_API_KEY;
   if (!key) return reply({ error: 'GEMINI_API_KEY belum diatur' }, false);
-  const model = process.env.GEMINI_MODEL || 'gemini-flash-latest';
+  const models = [...new Set([process.env.GEMINI_MODEL, ...FALLBACK_MODELS].filter((m): m is string => Boolean(m)))];
   try {
     const page = await fetch(SEARCH, { headers: { 'user-agent': 'Mozilla/5.0 (compatible; HaramainLife/1.0)' } });
     if (!page.ok) return reply({ error: `telegram ${page.status}` }, false);
     const post = currentPost(parseMuadzinPosts(await page.text()));
-    const week = post ? await readWeek(post, key, model) : null;
+    const week = post ? await readWeek(post, key, models) : null;
     const weeks: LiveMuadzinWeek[] = week ? [week] : [];
     return reply({ source: `https://t.me/${CHANNEL}`, makkah: weeks }, weeks.length > 0);
   } catch (e) {
