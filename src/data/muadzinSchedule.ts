@@ -2,7 +2,7 @@
  * Jadwal muadzin mingguan Masjidil Haram yang dibaca otomatis dari gambar resmi
  * kanal Telegram @moathemam ("جدول المؤذنين الأسبوعي بالمسجد الحرام …").
  */
-import { htmlToLines } from './imamSchedule';
+import { htmlToLines } from './imamSchedule.js';
 
 export type MuadzinSlotKey = 'fajr1' | 'fajr2' | 'dhuhr' | 'jumuah' | 'asr' | 'maghrib' | 'isha';
 export const MUADZIN_DAY_KEYS = ['ahad', 'senin', 'selasa', 'rabu', 'kamis', 'jumat', 'sabtu'] as const;
