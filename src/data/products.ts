@@ -53,14 +53,6 @@ export const PRODUCTS: Product[] = [
     price: null,
     tone: 'gold',
   },
-  {
-    id: 'gift-tasbih',
-    category: 'gift',
-    name: { id: 'Tasbih Kayu Kokka', en: 'Kokka Wood Prayer Beads' },
-    meta: { id: 'Dikirim dari Indonesia', en: 'Ships from Indonesia' },
-    price: null,
-    tone: 'dark',
-  },
 ];
 
 export function formatRupiah(n: number): string {
