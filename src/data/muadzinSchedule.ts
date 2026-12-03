@@ -65,7 +65,7 @@ export function weekStartAfter(iso: string): string {
 export const MUADZIN_PROMPT = `Gambar ini adalah jadwal mingguan muadzin Masjidil Haram (bahasa Arab).
 Untuk setiap hari (الأحد=ahad, الاثنين=senin, الثلاثاء=selasa, الأربعاء=rabu, الخميس=kamis, الجمعة=jumat, السبت=sabtu) ambil:
 - hijri: tanggal yang tertulis di judul hari (mis. "19/6"), angka Latin.
-- slots: setiap baris adzan. key: الفجر١=fajr1, الفجر٢=fajr2, الظهر=dhuhr, الجمعة (adzan 1 & 2 shalat Jumat)=jumuah, العصر=asr, المغرب=maghrib, العشاء=isha.
+- slots: setiap baris adzan yang memuat NAMA muadzin. Baris yang hanya berisi label (mis. "الأذان (١) | الأذان (٢)") lewati. key: الفجر١=fajr1, الفجر٢=fajr2, الظهر=dhuhr, الجمعة (adzan 1 & 2 shalat Jumat)=jumuah, العصر=asr, المغرب=maghrib, العشاء=isha.
   arabic: nama muadzin persis seperti tertulis (tanpa kata "الشيخ"); bila ada dua nama (Jumat), gabungkan dengan " / ".
   name: transliterasi Latin gaya Indonesia diawali "Syekh", mis. "Syekh Abdullah Ba'afif", "Syekh Ali Mulla"; dua nama digabung " / ".
 Jangan mengarang; hanya isi yang terbaca jelas.`;
@@ -111,6 +111,8 @@ export function normalizeDays(raw: unknown): LiveMuadzinDay[] {
     if (!d || !MUADZIN_DAY_KEYS.includes(d.day) || byDay.has(d.day)) continue;
     const seen = new Set<string>();
     const slots = (Array.isArray(d.slots) ? d.slots : [])
+      // Buang baris yang hanya berisi label (mis. "الأذان (١) | الأذان (٢)") tanpa nama muadzin.
+      .filter((s) => s && !/الأذان|^adzan|^adhan/i.test(`${s.arabic ?? ''} ${s.name ?? ''}`.trim()))
       .filter((s) => s && SLOT_ORDER.includes(s.key) && String(s.name ?? '').trim() && !seen.has(s.key) && seen.add(s.key))
       .map((s) => ({ key: s.key, name: String(s.name).trim(), arabic: String(s.arabic ?? '').trim() }))
       .sort((a, b) => SLOT_ORDER.indexOf(a.key) - SLOT_ORDER.indexOf(b.key));
