@@ -2,6 +2,7 @@
  * GET /api/muadzin-schedule
  * Jadwal muadzin mingguan Masjidil Haram. Gambar resmi @moathemam dibaca dengan
  * Gemini (GEMINI_API_KEY di Vercel). Hasil di-cache CDN 6 jam.
+ * Runtime Node (bukan Edge) agar boleh berjalan sampai 60 detik (lihat vercel.json).
  */
 import {
   MUADZIN_PROMPT,
@@ -12,8 +13,6 @@ import {
   type LiveMuadzinWeek,
   type MuadzinPost,
 } from '../src/data/muadzinSchedule';
-
-export const config = { runtime: 'edge' };
 
 declare const process: { env: Record<string, string | undefined> };
 
@@ -58,18 +57,22 @@ function reply(body: unknown, ok: boolean): Response {
   });
 }
 
-export default async function handler(): Promise<Response> {
+/** Pilih pos untuk pekan yang sedang berjalan (waktu Makkah). */
+function currentPost(posts: MuadzinPost[]): MuadzinPost | undefined {
+  const today = new Date(Date.now() + 3 * 3600_000).toISOString().slice(0, 10);
+  return posts.find((p) => weekStartAfter(p.date) <= today) ?? posts[0];
+}
+
+export async function GET(): Promise<Response> {
   const key = process.env.GEMINI_API_KEY;
   if (!key) return reply({ error: 'GEMINI_API_KEY belum diatur' }, false);
   const model = process.env.GEMINI_MODEL || 'gemini-flash-latest';
   try {
     const page = await fetch(SEARCH, { headers: { 'user-agent': 'Mozilla/5.0 (compatible; HaramainLife/1.0)' } });
     if (!page.ok) return reply({ error: `telegram ${page.status}` }, false);
-    // Dua pos terbaru: pekan berjalan + pekan berikutnya (diumumkan sebelum Ahad).
-    const posts = parseMuadzinPosts(await page.text()).slice(0, 2);
-    const weeks = (await Promise.all(posts.map((p) => readWeek(p, key, model).catch(() => null)))).filter(
-      (w): w is LiveMuadzinWeek => Boolean(w),
-    );
+    const post = currentPost(parseMuadzinPosts(await page.text()));
+    const week = post ? await readWeek(post, key, model) : null;
+    const weeks: LiveMuadzinWeek[] = week ? [week] : [];
     return reply({ source: `https://t.me/${CHANNEL}`, makkah: weeks }, weeks.length > 0);
   } catch (e) {
     return reply({ error: e instanceof Error ? e.message : 'gagal' }, false);
