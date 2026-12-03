@@ -4,5 +4,10 @@
       "source": "/((?!assets/|api/|.*\\..*).*)",
       "destination": "/index.html"
     }
-  ]
+  ],
+  "functions": {
+    "api/muadzin-schedule.ts": {
+      "maxDuration": 60
+    }
+  }
 }
