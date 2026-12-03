@@ -132,6 +132,7 @@ export default function ImamPage() {
           label={t('menu_imam')}
           tabs={[
             { to: '/imam', label: t('tab_imam_profile') },
+            { to: '/imam/murottal', label: t('tab_imam_murottal') },
             { to: '/audio-adzan', label: t('tab_imam_audio') },
           ]}
         />

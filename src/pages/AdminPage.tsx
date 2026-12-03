@@ -35,6 +35,7 @@ const PAGE_NAMES: Record<string, string> = {
   '/jurnal': 'Jurnal Ibadah',
   '/cuaca': 'Cuaca',
   '/audio-adzan': 'Audio Adzan',
+  '/imam/murottal': 'Video Murottal',
   '/darurat': 'Kontak Darurat',
   '/bahasa-arab': 'Bahasa Arab',
   '/ziyarah/museum/makkah': 'Museum Makkah',

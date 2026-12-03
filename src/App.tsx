@@ -23,6 +23,7 @@ const JournalPage = lazy(() => import('./pages/JournalPage'));
 const InfoPage = lazy(() => import('./pages/InfoPage'));
 const WeatherPage = lazy(() => import('./pages/WeatherPage'));
 const AudioPage = lazy(() => import('./pages/AudioPage'));
+const MurottalPage = lazy(() => import('./pages/MurottalPage'));
 const DuaPage = lazy(() => import('./pages/DuaPage'));
 const RoamingPage = lazy(() => import('./pages/RoamingPage'));
 const KajianPage = lazy(() => import('./pages/KajianPage'));
@@ -64,6 +65,7 @@ export default function App() {
         {/* Wajib login */}
         <Route element={<RequireLogin />}>
           <Route path="imam" element={<Lazy><ImamPage /></Lazy>} />
+          <Route path="imam/murottal" element={<Lazy><MurottalPage /></Lazy>} />
           <Route path="estimasi" element={<Lazy><EstimatorPage /></Lazy>} />
           <Route path="peta" element={<Lazy><GateMapPage /></Lazy>} />
           <Route path="tren" element={<Lazy><CrowdTrendPage /></Lazy>} />

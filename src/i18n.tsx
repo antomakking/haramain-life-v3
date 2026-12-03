@@ -331,6 +331,17 @@ const dict = {
   tab_kajian_video: { id: 'Video', en: 'Video' },
   tab_imam_profile: { id: 'Profil', en: 'Profiles' },
   tab_imam_audio: { id: 'Audio Adzan', en: 'Adhan Audio' },
+  tab_imam_murottal: { id: 'Murottal', en: 'Recitations' },
+  murottal_title: { id: 'Video Murottal Imam', en: 'Imam Recitation Videos' },
+  murottal_sub: { id: 'Tilawah shalat fardhu imam Masjidil Haram & Nabawi', en: 'Prayer recitations by the imams of the Two Holy Mosques' },
+  murottal_all: { id: 'Semua', en: 'All' },
+  murottal_other: { id: 'Imam lainnya', en: 'Other imams' },
+  murottal_all_prayers: { id: 'Semua shalat', en: 'All prayers' },
+  murottal_by_imam: { id: 'Pilih imam', en: 'Choose imam' },
+  murottal_by_prayer: { id: 'Pilih shalat', en: 'Choose prayer' },
+  murottal_count: { id: '{n} video', en: '{n} videos' },
+  murottal_error: { id: 'Video murottal belum bisa dimuat. Coba lagi atau buka kanal sumber di bawah.', en: 'Recitation videos could not be loaded. Try again or open the source channels below.' },
+  murottal_source: { id: 'Sumber video', en: 'Video sources' },
 
   // Kontak darurat
   em_title: { id: 'Kontak Darurat', en: 'Emergency Contacts' },

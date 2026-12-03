@@ -119,7 +119,7 @@ export default defineConfig(() => {
             },
             {
               // Berita & video kajian: utamakan jaringan, simpan salinan untuk dibuka luring
-              urlPattern: ({ url }) => url.origin === self.location.origin && /^\/api\/(news|videos)/.test(url.pathname),
+              urlPattern: ({ url }) => url.origin === self.location.origin && /^\/api\/(news|videos|murottal)/.test(url.pathname),
               handler: 'NetworkFirst',
               options: {
                 cacheName: 'konten-api-cache',
