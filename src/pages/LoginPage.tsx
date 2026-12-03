@@ -5,6 +5,7 @@ import { useI18n, type TKey } from '../i18n';
 import { authErrorKey, useAuth } from '../state/Auth';
 import { trackEvent } from '../lib/analytics';
 import { isValidPhone, normalizePhone } from '../lib/phone';
+import { LocationPicker } from '../components/LocationPicker';
 import { Frame } from '../components/AppShell';
 
 type Mode = 'masuk' | 'daftar' | 'lupa' | 'sandi-baru';
@@ -74,6 +75,10 @@ export default function LoginPage() {
       } else if (mode === 'daftar') {
         if (!isValidPhone(phone)) {
           setError('err_phone');
+          return;
+        }
+        if (!place.trim()) {
+          setError('err_location');
           return;
         }
         const { error: err, needsConfirm } = await auth.signUp({
@@ -167,7 +172,7 @@ export default function LoginPage() {
         {mode === 'daftar' && (
           <>
             <Field name="phone" label={t('phone')} type="tel" inputMode="tel" placeholder="0812xxxxxxxx" autoComplete="tel" value={phone} onChange={setPhone} maxLength={20} />
-            <Field name="location" label={t('location')} type="text" placeholder={t('location_ph')} autoComplete="address-level2" value={place} onChange={setPlace} maxLength={80} />
+            <LocationPicker value={place} onChange={setPlace} />
           </>
         )}
         {mode !== 'sandi-baru' && <Field name="email" label={t('email')} type="email" placeholder="nama@email.com" autoComplete="email" value={email} onChange={setEmail} />}

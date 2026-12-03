@@ -53,8 +53,14 @@ export default defineConfig(() => {
           navigateFallback: '/index.html',
           navigateFallbackDenylist: [/^\/api\//],
           globPatterns: ['**/*.{js,css,html,ico,png,svg,woff,woff2,json,xml,txt}'],
-          globIgnores: ['assets/aistudio/**', '**/assets/aistudio/**'],
+          globIgnores: ['assets/aistudio/**', '**/assets/aistudio/**', 'data/lokasi/**'],
           runtimeCaching: [
+            {
+              // Data wilayah (negara/provinsi/kota) dimuat saat formulir lokasi dibuka
+              urlPattern: ({ url }) => url.pathname.startsWith('/data/lokasi/'),
+              handler: 'StaleWhileRevalidate',
+              options: { cacheName: 'lokasi-data', expiration: { maxEntries: 60 } },
+            },
             {
               urlPattern: /^https:\/\/fonts\.googleapis\.com\/.*/i,
               handler: 'CacheFirst',
