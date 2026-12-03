@@ -37,20 +37,22 @@ export type LiveImamSchedule = Partial<Record<City, LiveImamWeek>> & {
 export function parseKhutbahPost(lines: string[], post: number, date: string): { city: City; khutbah: LiveKhutbah }[] {
   const out: { city: City; khutbah: LiveKhutbah }[] = [];
   let cur: { city: City; khutbah: LiveKhutbah } | null = null;
-  for (const l of lines) {
-    if (/friday\s+khutbah\s+schedule/i.test(l)) {
-      const city: City | null = /haram/i.test(l) ? 'makkah' : /nabaw/i.test(l) ? 'madinah' : null;
+  for (const raw of lines) {
+    const l = raw.normalize('NFKC').replace(/[​-‏⁦-⁩]/g, '').trim();
+    if (/khutb|خطب/i.test(l) && /schedule|جدول|friday|جمعة/i.test(l)) {
+      const city: City | null =
+        /⟦M⟧|haram|makk/i.test(l) ? 'makkah' : /⟦N⟧|nab[ae]w|madin/i.test(l) ? 'madinah' : null;
       cur = city ? { city, khutbah: { post, date, hijri: { id: '', en: '' }, khatib: '' } } : null;
       if (cur) out.push(cur);
       continue;
     }
     if (!cur) continue;
-    const reserve = l.match(/^reserve\s+khat[ei]+b\s*:\s*(.+)$/i);
-    const main = l.match(/^khat[ei]+b\s*:\s*(.+)$/i);
-    if (reserve) cur.khutbah.reserve = cleanName(reserve[1]);
-    else if (main) cur.khutbah.khatib = cleanName(main[1]);
+    const line = l.replace(/⟦[MN]⟧/g, '').trim();
+    const kv = line.match(/^([^:]{2,40}):\s*(.+)$/);
+    if (kv && /reserve|backup|cadangan|احتياط/i.test(kv[1])) cur.khutbah.reserve = cleanName(kv[2]);
+    else if (kv && !cur.khutbah.khatib) cur.khutbah.khatib = cleanName(kv[2]);
     else if (!cur.khutbah.hijri.id) {
-      const m = l.match(/^(\d{1,2})\s+(.+?)\s+(\d{4})/);
+      const m = line.match(/^(\d{1,2})\s+(.+?)\s+(\d{4})/);
       if (m) {
         const [mi, me] = month(m[2]);
         cur.khutbah.hijri = { id: `${Number(m[1])} ${mi} ${m[3]} H`, en: `${Number(m[1])} ${me} ${m[3]} AH` };
@@ -162,7 +164,7 @@ export function parseTelegramPage(html: string, into: LiveImamSchedule = {}): Li
     const post = Number(part.match(/data-post="[^"/]+\/(\d+)"/)?.[1] ?? 0);
     const body = part.match(/<div class="tgme_widget_message_text[^"]*"[^>]*>([\s\S]*?)<\/div>/)?.[1];
     if (!post || !body) continue;
-    const lines = htmlToLines(body);
+    const lines = htmlToLines(body.replace(/🕋/g, ' ⟦M⟧ ').replace(/🕌/g, ' ⟦N⟧ '));
     const date = part.match(/<time[^>]*datetime="([^"]+)"/)?.[1] ?? '';
     for (const k of parseKhutbahPost(lines, post, date)) {
       into.friday ??= {};
