@@ -12,7 +12,7 @@ import {
   weekStartAfter,
   type LiveMuadzinWeek,
   type MuadzinPost,
-} from '../src/data/muadzinSchedule';
+} from '../src/data/muadzinSchedule.js';
 
 declare const process: { env: Record<string, string | undefined> };
 
