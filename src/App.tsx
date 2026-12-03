@@ -27,6 +27,7 @@ const DuaPage = lazy(() => import('./pages/DuaPage'));
 const RoamingPage = lazy(() => import('./pages/RoamingPage'));
 const KajianPage = lazy(() => import('./pages/KajianPage'));
 const BelajarPage = lazy(() => import('./pages/BelajarPage'));
+const ArabicPage = lazy(() => import('./pages/ArabicPage'));
 const BeritaPage = lazy(() => import('./pages/BeritaPage'));
 const FawaidPage = lazy(() => import('./pages/FawaidPage'));
 const VideoKajianPage = lazy(() => import('./pages/VideoKajianPage'));
@@ -73,6 +74,9 @@ export default function App() {
           <Route path="roaming" element={<Lazy><RoamingPage /></Lazy>} />
           <Route path="kajian" element={<Lazy><KajianPage /></Lazy>} />
           <Route path="belajar/:jenis" element={<Lazy><BelajarPage /></Lazy>} />
+          <Route path="bahasa-arab" element={<Lazy><ArabicPage /></Lazy>} />
+          <Route path="bahasa-arab/:section" element={<Lazy><ArabicPage /></Lazy>} />
+          <Route path="bahasa-arab/:section/:id" element={<Lazy><ArabicPage /></Lazy>} />
           <Route path="fawaid" element={<Lazy><FawaidPage /></Lazy>} />
           <Route path="video-kajian" element={<Lazy><VideoKajianPage /></Lazy>} />
           <Route path="quran" element={<Lazy><QuranPage /></Lazy>} />

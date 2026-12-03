@@ -18,6 +18,7 @@ import {
   Tent,
   Wifi,
   Landmark,
+  Languages,
   Map,
   MapPinned,
   Mic2,
@@ -243,6 +244,25 @@ export default function HomePage() {
           </Link>
         ))}
       </section>
+
+      {/* Belajar Bahasa Arab */}
+      <div className="px-5 pt-3">
+        <Link to="/bahasa-arab" className="flex items-center gap-3.5 rounded-[22px] border border-line bg-white p-4">
+          <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-[18px] bg-mint text-pine">
+            <Languages aria-hidden size={28} />
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="flex items-center gap-2 text-[15px] font-extrabold">
+              {t('ar_home_title')}
+              <span className="rounded-full bg-gold px-2 py-0.5 text-[10px] font-extrabold text-ink">{t('badge_new')}</span>
+            </span>
+            <span className="block text-xs leading-snug text-muted">{t('ar_home_desc')}</span>
+          </span>
+          <span aria-hidden className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-sand text-pine">
+            <ArrowRight size={18} />
+          </span>
+        </Link>
+      </div>
 
       {/* Tempat Ziyarah */}
       <div className="px-5 pt-3">

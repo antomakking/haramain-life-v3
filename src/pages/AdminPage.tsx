@@ -36,6 +36,7 @@ const PAGE_NAMES: Record<string, string> = {
   '/cuaca': 'Cuaca',
   '/audio-adzan': 'Audio Adzan',
   '/darurat': 'Kontak Darurat',
+  '/bahasa-arab': 'Bahasa Arab',
   '/doa': 'Dzikir & Doa',
   '/roaming': 'Paket Roaming',
   '/hotel-kuliner': 'Hotel & Kuliner',
