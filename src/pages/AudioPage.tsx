@@ -46,7 +46,7 @@ export default function AudioPage() {
       title: pick(track.title, lang),
       artist: pick(track.artist, lang),
       album: 'Haramain Life',
-      artwork: [{ src: '/pwa-512x512.png', sizes: '512x512', type: 'image/png' }],
+      artwork: [{ src: '/icons/icon-512-v2.png', sizes: '512x512', type: 'image/png' }],
     });
     navigator.mediaSession.setActionHandler('previoustrack', () => go(-1));
     navigator.mediaSession.setActionHandler('nexttrack', () => go(1));
