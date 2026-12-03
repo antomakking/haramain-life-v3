@@ -25,6 +25,12 @@ function Field(props: { label: string; type: string; name: string; placeholder: 
   );
 }
 
+/**
+ * Login Google dinonaktifkan sampai provider Google diaktifkan di Supabase
+ * (Authentication → Sign In / Providers → Google). Aktifkan lagi dengan VITE_GOOGLE_LOGIN="true" di Vercel.
+ */
+const GOOGLE_LOGIN = import.meta.env.VITE_GOOGLE_LOGIN === 'true';
+
 /** Hanya izinkan tujuan internal agar tidak bisa dipakai untuk mengalihkan ke situs lain. */
 function safeNext(next: string | null): string {
   return next && next.startsWith('/') && !next.startsWith('//') ? next : '/profil';
@@ -216,7 +222,7 @@ export default function LoginPage() {
           {t(cta[mode])}
         </button>
 
-        {(mode === 'masuk' || mode === 'daftar') && (
+        {GOOGLE_LOGIN && (mode === 'masuk' || mode === 'daftar') && (
           <>
             <div className="flex items-center gap-2.5 text-xs text-muted">
               <span className="h-px flex-1 bg-line" />
