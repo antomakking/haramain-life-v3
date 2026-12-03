@@ -19,7 +19,46 @@ export interface LiveImamWeek {
   entries: LiveImamEntry[];
 }
 
-export type LiveImamSchedule = Partial<Record<City, LiveImamWeek>>;
+export interface LiveKhutbah {
+  post: number;
+  /** Waktu posting (ISO). */
+  date: string;
+  /** Tanggal Hijriah, mis. { id: "17 Jumadil Akhir 1448 H", en: "17 Jumada Al-Akhirah 1448 AH" }. */
+  hijri: { id: string; en: string };
+  khatib: string;
+  reserve?: string;
+}
+
+export type LiveImamSchedule = Partial<Record<City, LiveImamWeek>> & {
+  friday?: Partial<Record<City, LiveKhutbah>>;
+};
+
+/** Parse pesan "Masjid Al-Haram – Friday Khutbah Schedule" (bisa memuat dua masjid sekaligus). */
+export function parseKhutbahPost(lines: string[], post: number, date: string): { city: City; khutbah: LiveKhutbah }[] {
+  const out: { city: City; khutbah: LiveKhutbah }[] = [];
+  let cur: { city: City; khutbah: LiveKhutbah } | null = null;
+  for (const l of lines) {
+    if (/friday\s+khutbah\s+schedule/i.test(l)) {
+      const city: City | null = /haram/i.test(l) ? 'makkah' : /nabaw/i.test(l) ? 'madinah' : null;
+      cur = city ? { city, khutbah: { post, date, hijri: { id: '', en: '' }, khatib: '' } } : null;
+      if (cur) out.push(cur);
+      continue;
+    }
+    if (!cur) continue;
+    const reserve = l.match(/^reserve\s+khat[ei]+b\s*:\s*(.+)$/i);
+    const main = l.match(/^khat[ei]+b\s*:\s*(.+)$/i);
+    if (reserve) cur.khutbah.reserve = cleanName(reserve[1]);
+    else if (main) cur.khutbah.khatib = cleanName(main[1]);
+    else if (!cur.khutbah.hijri.id) {
+      const m = l.match(/^(\d{1,2})\s+(.+?)\s+(\d{4})/);
+      if (m) {
+        const [mi, me] = month(m[2]);
+        cur.khutbah.hijri = { id: `${Number(m[1])} ${mi} ${m[3]} H`, en: `${Number(m[1])} ${me} ${m[3]} AH` };
+      }
+    }
+  }
+  return out.filter((x) => x.khutbah.khatib);
+}
 
 const PRAYERS: Record<string, ImamPrayerKey> = {
   fajr: 'fajr',
@@ -123,7 +162,14 @@ export function parseTelegramPage(html: string, into: LiveImamSchedule = {}): Li
     const post = Number(part.match(/data-post="[^"/]+\/(\d+)"/)?.[1] ?? 0);
     const body = part.match(/<div class="tgme_widget_message_text[^"]*"[^>]*>([\s\S]*?)<\/div>/)?.[1];
     if (!post || !body) continue;
-    const parsed = parseImamPost(htmlToLines(body), post);
+    const lines = htmlToLines(body);
+    const date = part.match(/<time[^>]*datetime="([^"]+)"/)?.[1] ?? '';
+    for (const k of parseKhutbahPost(lines, post, date)) {
+      into.friday ??= {};
+      const prev = into.friday[k.city];
+      if (!prev || prev.post < post) into.friday[k.city] = k.khutbah;
+    }
+    const parsed = parseImamPost(lines, post);
     if (!parsed) continue;
     const prev = into[parsed.city];
     if (!prev || prev.post < post) into[parsed.city] = parsed.week;

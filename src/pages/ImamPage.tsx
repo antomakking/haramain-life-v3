@@ -187,16 +187,39 @@ export default function ImamPage() {
   const [open, setOpen] = useState<string | null>(null);
   const closeSheet = useCallback(() => setOpen(null), []);
 
-  const live = useLiveImams()?.[city as City];
+  const liveAll = useLiveImams();
+  const live = liveAll?.[city as City];
+  const { weekday } = astDateParts(now);
+  const isFriday = weekday === 5;
+  // Khatib Jumat: dipakai hanya bila diumumkan hari ini/kemarin (waktu Makkah).
+  const ksaDay = (d: Date) => new Date(d.getTime() + 3 * 3600_000).toISOString().slice(0, 10);
+  const khutbahRaw = liveAll?.friday?.[city as City];
+  const khutbah =
+    isFriday && khutbahRaw?.date && now.getTime() - new Date(khutbahRaw.date).getTime() < 36 * 3600_000 && ksaDay(new Date(khutbahRaw.date)) <= ksaDay(now)
+      ? khutbahRaw
+      : null;
+  const isJumuah = (key: string) => isFriday && key === 'dhuhr';
+  const prayerLabel = (key: ImamEntry['prayerKey']) => (isJumuah(key) ? t('jumuah_prayer') : t(key));
   const staticImams = IMAMS[city as City];
-  const imams: ImamEntry[] = live
+  const imams: ImamEntry[] = (live
     ? live.entries.map((e) => {
         const known = staticImams.find((s) => s.name === e.name && s.prayerKey === e.prayerKey);
         const label = t('imam_primary', { prayer: t(e.prayerKey) });
         const tag: Bi = known?.tag ?? { id: label, en: label };
         return { prayerKey: e.prayerKey, name: e.name, backupName: e.backupName, arabic: known?.arabic ?? '', role: known?.role ?? tag, bio: known?.bio ?? tag, tag };
       })
-    : staticImams;
+    : staticImams
+  ).slice();
+  if (isFriday) {
+    const i = imams.findIndex((im) => im.prayerKey === 'dhuhr');
+    if (i >= 0) {
+      const tag: Bi = {
+        id: `${t('khatib_imam_jumuah')}${khutbah ? ` · ${khutbah.hijri.id}` : ''}`,
+        en: `${t('khatib_imam_jumuah')}${khutbah ? ` · ${khutbah.hijri.en}` : ''}`,
+      };
+      imams[i] = { ...imams[i], name: khutbah?.khatib ?? t('khatib_pending'), backupName: khutbah?.reserve, arabic: '', role: tag, bio: tag, tag };
+    }
+  }
   const period = live?.period.id ? live.period : IMAM_PERIOD;
   const times = prayerTimesFor(city, now);
   const timeOf = (key: string) => times.find((p) => p.key === key)?.label ?? '';
@@ -204,7 +227,6 @@ export default function ImamPage() {
   const nextKey = next.key === 'sunrise' ? 'dhuhr' : next.key;
   const nextImam = imams.find((i) => i.prayerKey === nextKey) ?? imams[0];
 
-  const { weekday } = astDateParts(now);
   const day = MUADZINS[city][DAY_KEYS[weekday]];
   const liveMuadzin = useLiveMuadzinToday(now, DAY_KEYS[weekday]);
   const liveDay = city === 'makkah' ? liveMuadzin : null;
@@ -229,11 +251,12 @@ export default function ImamPage() {
             <User aria-hidden size={28} className="text-gold" />
           </span>
           <div className="min-w-0 flex-1">
-            <p className="m-0 text-[11px] font-extrabold tracking-wide text-gold">{t('next_imam', { prayer: t(nextKey).toUpperCase() })}</p>
+            <p className="m-0 text-[11px] font-extrabold tracking-wide text-gold">{t('next_imam', { prayer: prayerLabel(nextKey).toUpperCase() })}</p>
             <p className="m-0 mt-0.5 text-base font-extrabold text-white">{nextImam.name}</p>
             <button
               type="button"
               onClick={() => setOpen(nextImam.name)}
+              hidden={isJumuah(nextImam.prayerKey) && !khutbah}
               className="inline-flex min-h-8 cursor-pointer items-center border-0 bg-transparent p-0 text-xs font-bold text-sub"
             >
               {t('view_profile')}
@@ -248,11 +271,11 @@ export default function ImamPage() {
               <button
                 key={im.prayerKey}
                 type="button"
-                onClick={() => setOpen(im.name)}
+                onClick={() => !(isJumuah(im.prayerKey) && !khutbah) && setOpen(im.name)}
                 className="flex w-full cursor-pointer items-center gap-3 border-0 border-b border-line-soft bg-white px-4 py-3.5 text-left last:border-b-0"
               >
                 <span className="w-[66px] shrink-0">
-                  <span className="block text-[13px] font-extrabold">{t(im.prayerKey)}</span>
+                  <span className="block text-[13px] font-extrabold">{prayerLabel(im.prayerKey)}</span>
                   <span className="block text-xs text-muted tabular-nums">{timeOf(im.prayerKey)}</span>
                 </span>
                 <span className="min-w-0 flex-1">
@@ -260,7 +283,7 @@ export default function ImamPage() {
                   <span className="block text-xs text-muted">{pick(im.tag, lang)}</span>
                   {im.backupName && (
                     <span className="block text-[11px] text-muted">
-                      {t('backup_imam')}: {im.backupName}
+                      {t(isJumuah(im.prayerKey) ? 'backup_khatib' : 'backup_imam')}: {im.backupName}
                     </span>
                   )}
                 </span>
