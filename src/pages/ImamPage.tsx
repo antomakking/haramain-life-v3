@@ -4,7 +4,8 @@ import { pick, useI18n } from '../i18n';
 import { useAppState } from '../state/AppState';
 import { useNow } from '../hooks/useNow';
 import { astDateParts, nextPrayer, prayerTimesFor, type City } from '../lib/prayer';
-import { DAY_KEYS, IMAM_PERIOD, IMAMS, MUADZINS } from '../data/portal';
+import { DAY_KEYS, IMAM_PERIOD, IMAMS, MUADZINS, type Bi, type ImamEntry } from '../data/portal';
+import type { LiveImamSchedule } from '../data/imamSchedule';
 import { findScholar, type ScholarProfile } from '../data/scholars';
 import { PageHeader } from '../components/PageHeader';
 import { SectionTabs } from '../components/SectionTabs';
@@ -107,6 +108,39 @@ function ProfileSheet({ name, onClose }: { name: string; onClose: () => void }) 
   );
 }
 
+const LIVE_KEY = 'hl:imam-schedule';
+
+/** Jadwal imam mingguan terbaru dari /api/imam-schedule (disimpan sementara di perangkat). */
+function useLiveImams(): LiveImamSchedule | null {
+  const [data, setData] = useState<LiveImamSchedule | null>(() => {
+    try {
+      const raw = localStorage.getItem(LIVE_KEY);
+      return raw ? (JSON.parse(raw) as LiveImamSchedule) : null;
+    } catch {
+      return null;
+    }
+  });
+  useEffect(() => {
+    let alive = true;
+    fetch('/api/imam-schedule')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((j: LiveImamSchedule | null) => {
+        if (!alive || !j || !(j.makkah || j.madinah)) return;
+        setData(j);
+        try {
+          localStorage.setItem(LIVE_KEY, JSON.stringify(j));
+        } catch {
+          /* abaikan */
+        }
+      })
+      .catch(() => {});
+    return () => {
+      alive = false;
+    };
+  }, []);
+  return data;
+}
+
 export default function ImamPage() {
   const { t, lang } = useI18n();
   const { city } = useAppState();
@@ -114,7 +148,17 @@ export default function ImamPage() {
   const [open, setOpen] = useState<string | null>(null);
   const closeSheet = useCallback(() => setOpen(null), []);
 
-  const imams = IMAMS[city as City];
+  const live = useLiveImams()?.[city as City];
+  const staticImams = IMAMS[city as City];
+  const imams: ImamEntry[] = live
+    ? live.entries.map((e) => {
+        const known = staticImams.find((s) => s.name === e.name && s.prayerKey === e.prayerKey);
+        const label = t('imam_primary', { prayer: t(e.prayerKey) });
+        const tag: Bi = known?.tag ?? { id: label, en: label };
+        return { prayerKey: e.prayerKey, name: e.name, backupName: e.backupName, arabic: known?.arabic ?? '', role: known?.role ?? tag, bio: known?.bio ?? tag, tag };
+      })
+    : staticImams;
+  const period = live?.period ?? IMAM_PERIOD;
   const times = prayerTimesFor(city, now);
   const timeOf = (key: string) => times.find((p) => p.key === key)?.label ?? '';
   const next = nextPrayer(city, now);
@@ -182,7 +226,9 @@ export default function ImamPage() {
               </button>
             ))}
           </Card>
-          <p className="m-0 mt-2 px-1 text-[11px] text-muted">{t('imam_week', { period: pick(IMAM_PERIOD, lang) })}</p>
+          <p className="m-0 mt-2 px-1 text-[11px] text-muted">{t('imam_week', { period: pick(period, lang) })}
+            {live && <span className="block">{t('imam_auto_source')}</span>}
+          </p>
         </section>
 
         {day && (
