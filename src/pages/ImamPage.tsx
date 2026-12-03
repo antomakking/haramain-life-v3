@@ -158,7 +158,7 @@ export default function ImamPage() {
         return { prayerKey: e.prayerKey, name: e.name, backupName: e.backupName, arabic: known?.arabic ?? '', role: known?.role ?? tag, bio: known?.bio ?? tag, tag };
       })
     : staticImams;
-  const period = live?.period ?? IMAM_PERIOD;
+  const period = live?.period.id ? live.period : IMAM_PERIOD;
   const times = prayerTimesFor(city, now);
   const timeOf = (key: string) => times.find((p) => p.key === key)?.label ?? '';
   const next = nextPrayer(city, now);
