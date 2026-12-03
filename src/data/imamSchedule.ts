@@ -55,6 +55,7 @@ function month(raw: string): [string, string] {
 function decodeEntities(s: string): string {
   return s
     .replace(/&nbsp;/g, ' ')
+    .replace(/&[lr]lm;/g, '')
     .replace(/&amp;/g, '&')
     .replace(/&quot;/g, '"')
     .replace(/&#0?39;|&apos;/g, "'")
