@@ -9,7 +9,7 @@ export interface SheetVideo {
 }
 
 /** Lembar bawah berisi pemutar YouTube untuk satu video. */
-export function VideoSheet({ video, onClose }: { video: SheetVideo | null; onClose: () => void }) {
+export function VideoSheet({ video, onClose, hideYoutubeLink = false }: { video: SheetVideo | null; onClose: () => void; hideYoutubeLink?: boolean }) {
   const { t } = useI18n();
 
   useEffect(() => {
@@ -58,14 +58,16 @@ export function VideoSheet({ video, onClose }: { video: SheetVideo | null; onClo
             className="h-full w-full border-0"
           />
         </div>
-        <a
-          href={`https://www.youtube.com/watch?v=${video.id}`}
-          target="_blank"
-          rel="noreferrer"
-          className="mt-3 flex min-h-11 items-center justify-center gap-2 rounded-xl border border-ink-edge text-[13px] font-bold text-white"
-        >
-          {t('open_youtube')} <ExternalLink aria-hidden size={15} />
-        </a>
+        {!hideYoutubeLink && (
+          <a
+            href={`https://www.youtube.com/watch?v=${video.id}`}
+            target="_blank"
+            rel="noreferrer"
+            className="mt-3 flex min-h-11 items-center justify-center gap-2 rounded-xl border border-ink-edge text-[13px] font-bold text-white"
+          >
+            {t('open_youtube')} <ExternalLink aria-hidden size={15} />
+          </a>
+        )}
       </div>
     </div>
   );
