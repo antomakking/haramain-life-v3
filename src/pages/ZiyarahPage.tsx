@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from "react-router";
 import {
   AlertTriangle,
   BookMarked,
+  Building2,
   ScrollText,
   ChevronLeft,
   GraduationCap,
@@ -284,29 +285,27 @@ export default function ZiyarahPage() {
               className="rotate-180 text-gold"
             />
           </Link>
-          <div className="grid grid-cols-2 gap-2.5">
-            <Link
-              to={`/ziyarah/pejabat/${city}`}
-              className="flex min-h-14 items-center gap-3 rounded-[20px] border border-ink-edge bg-ink-2 px-3.5 py-2.5 text-white"
-            >
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white/10 text-gold">
-                <Landmark aria-hidden size={17} />
-              </span>
-              <span className="text-[13px] leading-tight font-extrabold">
-                Pejabat Kota
-              </span>
-            </Link>
-            <Link
-              to={`/ziyarah/kampus/${city}`}
-              className="flex min-h-14 items-center gap-3 rounded-[20px] border border-ink-edge bg-ink-2 px-3.5 py-2.5 text-white"
-            >
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white/10 text-gold">
-                <GraduationCap aria-hidden size={17} />
-              </span>
-              <span className="text-[13px] leading-tight font-extrabold">
-                Kampus
-              </span>
-            </Link>
+          <div className="grid grid-cols-3 gap-2.5">
+            {(
+              [
+                { to: `/ziyarah/pejabat/${city}`, label: "Pejabat Kota", Icon: Landmark },
+                { to: `/ziyarah/kampus/${city}`, label: "Kampus", Icon: GraduationCap },
+                { to: `/ziyarah/museum/${city}`, label: "Museum", Icon: Building2 },
+              ] as const
+            ).map(({ to, label, Icon }) => (
+              <Link
+                key={to}
+                to={to}
+                className="flex min-h-[76px] flex-col items-center justify-center gap-1.5 rounded-[20px] border border-ink-edge bg-ink-2 px-2 py-3 text-center text-white"
+              >
+                <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/10 text-gold">
+                  <Icon aria-hidden size={18} />
+                </span>
+                <span className="text-[12.5px] leading-tight font-extrabold">
+                  {label}
+                </span>
+              </Link>
+            ))}
           </div>
         </div>
       </PageHeader>
