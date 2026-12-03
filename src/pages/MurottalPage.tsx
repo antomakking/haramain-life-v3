@@ -226,7 +226,7 @@ export default function MurottalPage() {
         </section>
         <div className="h-2" />
       </Page>
-      <VideoSheet video={playing} onClose={() => setPlaying(null)} />
+      <VideoSheet video={playing} onClose={() => setPlaying(null)} hideYoutubeLink />
     </>
   );
 }
