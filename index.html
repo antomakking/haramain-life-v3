@@ -235,8 +235,73 @@
         window._deferredPrompt = e;
       });
     </script>
+    <!-- Layar pembuka (splash) saat aplikasi PWA dibuka -->
+    <style>
+      #hl-splash{display:none}
+      html.hl-splash-on #hl-splash{position:fixed;inset:0;z-index:2147483000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;overflow:hidden;color:#fff;
+        background:radial-gradient(120% 80% at 50% 42%,#1f4231 0%,#13261D 45%,#08110d 100%);
+        font-family:'Plus Jakarta Sans',system-ui,-apple-system,'Segoe UI',sans-serif;transition:opacity .55s ease,visibility .55s ease}
+      html.hl-splash-on #hl-splash.hl-out{opacity:0;visibility:hidden}
+      #hl-splash .hl-pattern{position:absolute;inset:-20%;opacity:.09;
+        background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96' viewBox='0 0 96 96'%3E%3Cg fill='none' stroke='%23D9B25F' stroke-width='1.2'%3E%3Crect x='28' y='28' width='40' height='40'/%3E%3Crect x='28' y='28' width='40' height='40' transform='rotate(45 48 48)'/%3E%3Ccircle cx='48' cy='48' r='9'/%3E%3Cpath d='M0 48h20M76 48h20M48 0v20M48 76v20'/%3E%3C/g%3E%3C/svg%3E");
+        background-size:96px 96px;animation:hl-drift 30s linear infinite}
+      #hl-splash .hl-vignette{position:absolute;inset:0;background:radial-gradient(60% 45% at 50% 40%,transparent 0%,rgba(5,10,8,.55) 100%)}
+      #hl-splash .hl-inner{position:relative;display:flex;flex-direction:column;align-items:center;padding:0 28px;text-align:center;animation:hl-rise .9s cubic-bezier(.2,.7,.2,1) both}
+      #hl-splash .hl-badge{position:relative;width:148px;height:148px;display:flex;align-items:center;justify-content:center}
+      #hl-splash .hl-glow{position:absolute;inset:-34px;border-radius:50%;background:radial-gradient(circle,rgba(217,178,95,.32) 0%,rgba(217,178,95,0) 65%);animation:hl-pulse 3.2s ease-in-out infinite}
+      #hl-splash .hl-ring{position:absolute;inset:0;border-radius:50%;border:1.5px solid rgba(217,178,95,.85)}
+      #hl-splash .hl-ring2{position:absolute;inset:-14px;border-radius:50%;border:1px dashed rgba(217,178,95,.35);animation:hl-spin 24s linear infinite}
+      #hl-splash .hl-logo{width:124px;height:124px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 10px 40px rgba(0,0,0,.45)}
+      #hl-splash .hl-logo img{width:112px;height:112px;object-fit:contain}
+      #hl-splash .hl-ar{margin:42px 0 0;font-family:'Amiri',serif;font-size:30px;line-height:1.5;color:#D9B25F;letter-spacing:0}
+      #hl-splash .hl-line{width:150px;height:1px;margin:14px 0 18px;background:linear-gradient(90deg,transparent,#D9B25F,transparent)}
+      #hl-splash .hl-name{margin:0;font-size:38px;line-height:1.05;font-weight:800;letter-spacing:-.5px}
+      #hl-splash .hl-cities{margin:10px 0 0;font-size:11px;font-weight:700;letter-spacing:.42em;color:#D9B25F;text-transform:uppercase}
+      #hl-splash .hl-tag{margin:18px 0 0;font-size:14px;color:rgba(255,255,255,.72)}
+      #hl-splash .hl-dots{position:absolute;bottom:calc(56px + env(safe-area-inset-bottom));display:flex;gap:8px}
+      #hl-splash .hl-dots i{width:7px;height:7px;border-radius:50%;background:#D9B25F;opacity:.25;animation:hl-dot 1.2s ease-in-out infinite}
+      #hl-splash .hl-dots i:nth-child(2){animation-delay:.18s}#hl-splash .hl-dots i:nth-child(3){animation-delay:.36s}
+      @keyframes hl-rise{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:none}}
+      @keyframes hl-pulse{0%,100%{opacity:.65;transform:scale(.96)}50%{opacity:1;transform:scale(1.04)}}
+      @keyframes hl-spin{to{transform:rotate(360deg)}}
+      @keyframes hl-drift{to{transform:translate(96px,96px)}}
+      @keyframes hl-dot{0%,100%{opacity:.25;transform:scale(.85)}50%{opacity:1;transform:scale(1)}}
+      @media (prefers-reduced-motion:reduce){#hl-splash *{animation:none!important}}
+    </style>
+    <script>
+      // Tampil saat dibuka sebagai aplikasi terpasang (sekali per sesi), atau dengan ?splash=1
+      (function () {
+        try {
+          var forced = /[?&]splash=1\b/.test(location.search);
+          var standalone = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+          if (forced || (standalone && !sessionStorage.getItem('hl-splash'))) {
+            document.documentElement.classList.add('hl-splash-on');
+            window.__hlSplashAt = Date.now();
+            sessionStorage.setItem('hl-splash', '1');
+          }
+        } catch (e) {}
+      })();
+    </script>
   </head>
   <body>
+    <div id="hl-splash" aria-hidden="true">
+      <div class="hl-pattern"></div>
+      <div class="hl-vignette"></div>
+      <div class="hl-inner">
+        <div class="hl-badge">
+          <div class="hl-glow"></div>
+          <div class="hl-ring2"></div>
+          <div class="hl-ring"></div>
+          <div class="hl-logo"><img src="/logo.png" alt="" width="112" height="112" /></div>
+        </div>
+        <p class="hl-ar" lang="ar" dir="rtl">الحَرَمَانِ الشَّرِيفَانِ</p>
+        <div class="hl-line"></div>
+        <p class="hl-name">Haramain Life</p>
+        <p class="hl-cities">Makkah &middot; Madinah</p>
+        <p class="hl-tag">Pendamping ibadah di Tanah Suci</p>
+      </div>
+      <div class="hl-dots"><i></i><i></i><i></i></div>
+    </div>
     <noscript>Haramain Life membutuhkan JavaScript untuk berjalan.</noscript>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
