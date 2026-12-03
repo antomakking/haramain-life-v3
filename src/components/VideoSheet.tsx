@@ -8,7 +8,7 @@ export interface SheetVideo {
   channel?: string;
 }
 
-/** Lembar bawah berisi pemutar YouTube untuk satu video. */
+/** Jendela pemutar YouTube di tengah layar untuk satu video. */
 export function VideoSheet({ video, onClose, hideYoutubeLink = false }: { video: SheetVideo | null; onClose: () => void; hideYoutubeLink?: boolean }) {
   const { t } = useI18n();
 
@@ -26,18 +26,22 @@ export function VideoSheet({ video, onClose, hideYoutubeLink = false }: { video:
 
   if (!video) return null;
   return (
-    <div className="fixed inset-0 z-[100] flex items-end justify-center bg-black/60" onClick={onClose} role="presentation">
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-label={video.title}
-        onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-[480px] rounded-t-[26px] bg-ink px-4 pt-3 pb-[max(18px,env(safe-area-inset-bottom))]"
-      >
+    <div
+      className="fixed inset-0 z-[100] flex items-center justify-center bg-black/75 px-3 pt-[max(12px,env(safe-area-inset-top))] pb-[max(12px,env(safe-area-inset-bottom))] backdrop-blur-sm"
+      onClick={onClose}
+      role="presentation"
+    >
+      <div role="dialog" aria-modal="true" aria-label={video.title} onClick={(e) => e.stopPropagation()} className="w-full max-w-[560px] rounded-[26px] bg-ink p-3.5 shadow-2xl">
         <div className="mb-3 flex items-start gap-3">
           <div className="min-w-0 flex-1">
-            <p className="m-0 line-clamp-2 text-sm leading-snug font-extrabold text-white">{video.title}</p>
-            {video.channel && <p className="m-0 mt-0.5 truncate text-xs text-sub">{video.channel}</p>}
+            <p dir="auto" className="m-0 line-clamp-2 text-sm leading-snug font-extrabold text-white">
+              {video.title}
+            </p>
+            {video.channel && (
+              <p dir="auto" className="m-0 mt-0.5 truncate text-xs text-sub">
+                {video.channel}
+              </p>
+            )}
           </div>
           <button
             type="button"
