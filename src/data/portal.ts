@@ -61,7 +61,7 @@ export interface FridayKhatib {
 
 export interface MapPoi {
   id: string;
-  category: 'gate' | 'sacred' | 'health' | 'hotel' | 'food';
+  category: 'gate' | 'sacred' | 'health' | 'hotel' | 'food' | 'museum';
   coords: [number, number];
   gateNo?: string;
   name: Bi;

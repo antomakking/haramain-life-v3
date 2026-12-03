@@ -15,6 +15,7 @@ const dotStyle: Record<MapPoi['category'], string> = {
   health: 'bg-live text-white',
   hotel: 'bg-[#1D5C8C] text-white',
   food: 'bg-[#C2571B] text-white',
+  museum: 'bg-[#6B4A9B] text-white',
 };
 
 function shortLabel(p: MapPoi) {
