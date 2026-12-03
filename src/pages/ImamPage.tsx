@@ -6,6 +6,7 @@ import { useNow } from '../hooks/useNow';
 import { astDateParts, nextPrayer, prayerTimesFor, type City } from '../lib/prayer';
 import { DAY_KEYS, IMAM_PERIOD, IMAMS, MUADZINS, type Bi, type ImamEntry } from '../data/portal';
 import type { LiveImamSchedule } from '../data/imamSchedule';
+import type { LiveMuadzinDay, LiveMuadzinWeek } from '../data/muadzinSchedule';
 import { findScholar, type ScholarProfile } from '../data/scholars';
 import { PageHeader } from '../components/PageHeader';
 import { SectionTabs } from '../components/SectionTabs';
@@ -141,6 +142,44 @@ function useLiveImams(): LiveImamSchedule | null {
   return data;
 }
 
+const MUADZIN_KEY = 'hl:muadzin-schedule';
+
+/** Jadwal muadzin Haram hari ini dari /api/muadzin-schedule (gambar resmi dibaca Gemini). */
+function useLiveMuadzinToday(now: Date, dayKey: string): LiveMuadzinDay | null {
+  const [weeks, setWeeks] = useState<LiveMuadzinWeek[]>(() => {
+    try {
+      return JSON.parse(localStorage.getItem(MUADZIN_KEY) ?? '[]') as LiveMuadzinWeek[];
+    } catch {
+      return [];
+    }
+  });
+  useEffect(() => {
+    let alive = true;
+    fetch('/api/muadzin-schedule')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((j: { makkah?: LiveMuadzinWeek[] } | null) => {
+        if (!alive || !j?.makkah?.length) return;
+        setWeeks(j.makkah);
+        try {
+          localStorage.setItem(MUADZIN_KEY, JSON.stringify(j.makkah));
+        } catch {
+          /* abaikan */
+        }
+      })
+      .catch(() => {});
+    return () => {
+      alive = false;
+    };
+  }, []);
+  const today = new Date(now.getTime() + 3 * 3600_000).toISOString().slice(0, 10);
+  const week = weeks.find((w) => {
+    const end = new Date(`${w.start}T00:00:00Z`);
+    end.setUTCDate(end.getUTCDate() + 7);
+    return w.start <= today && today < end.toISOString().slice(0, 10);
+  });
+  return week?.days.find((d) => d.day === dayKey) ?? null;
+}
+
 export default function ImamPage() {
   const { t, lang } = useI18n();
   const { city } = useAppState();
@@ -167,6 +206,8 @@ export default function ImamPage() {
 
   const { weekday } = astDateParts(now);
   const day = MUADZINS[city][DAY_KEYS[weekday]];
+  const liveMuadzin = useLiveMuadzinToday(now, DAY_KEYS[weekday]);
+  const liveDay = city === 'makkah' ? liveMuadzin : null;
   const mosque = t(city === 'makkah' ? 'haram' : 'nabawi');
 
   return (
@@ -231,7 +272,27 @@ export default function ImamPage() {
           </p>
         </section>
 
-        {day && (
+        {liveDay ? (
+          <section>
+            <SectionTitle>{t('muadzin_today', { day: pick(day?.dayName ?? { id: '', en: '' }, lang) })}</SectionTitle>
+            <Card className="overflow-hidden">
+              {liveDay.slots.map((m) => (
+                <div key={m.key} className="flex items-center gap-3 border-b border-line-soft px-4 py-3 last:border-b-0">
+                  <span className="w-[84px] shrink-0 text-[13px] font-extrabold">{t(m.key)}</span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-[13px] font-bold">{m.name}</span>
+                    {m.arabic && (
+                      <span dir="rtl" className="block font-arabic text-xs text-muted">
+                        {m.arabic}
+                      </span>
+                    )}
+                  </span>
+                </div>
+              ))}
+            </Card>
+            <p className="m-0 mt-2 px-1 text-[11px] text-muted">{t('muadzin_auto_source')}</p>
+          </section>
+        ) : day && (
           <section>
             <SectionTitle>{t('muadzin_today', { day: pick(day.dayName, lang) })}</SectionTitle>
             <Card className="overflow-hidden">
