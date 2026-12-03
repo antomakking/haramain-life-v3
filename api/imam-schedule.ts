@@ -2,7 +2,7 @@
  * GET /api/imam-schedule
  * Jadwal imam mingguan Masjidil Haram & Masjid Nabawi, dibaca dari pratinjau
  * publik kanal Telegram @haramainsharif (salinan teks jadwal resmi @moathemam).
- * Tanpa API key. Bila gagal, aplikasi memakai data bawaan (imams.json).
+ * Juga khatib Jumat ("Friday Khutbah Schedule"). Tanpa API key. Bila gagal, aplikasi memakai data bawaan (imams.json).
  */
 import { parseTelegramPage, type LiveImamSchedule } from '../src/data/imamSchedule';
 
@@ -11,7 +11,7 @@ export const config = { runtime: 'edge' };
 const CHANNEL = 'haramainsharif';
 const URLS = [
   `https://t.me/s/${CHANNEL}?q=${encodeURIComponent('Weekly Imams Schedule')}`,
-  `https://t.me/s/${CHANNEL}`,
+  `https://t.me/s/${CHANNEL}?q=${encodeURIComponent('Friday Khutbah Schedule')}`,
 ];
 
 export default async function handler(): Promise<Response> {
@@ -25,7 +25,6 @@ export default async function handler(): Promise<Response> {
     } catch {
       /* coba sumber berikutnya */
     }
-    if (result.makkah && result.madinah) break;
   }
   const ok = Boolean(result.makkah || result.madinah);
   return new Response(JSON.stringify({ source: `https://t.me/${CHANNEL}`, ...result }), {
