@@ -151,8 +151,13 @@ export function latinDigits(s: string): string {
 }
 
 function parseHijri(title: string): [number, number, number] | null {
-  const s = latinDigits(title);
-  for (const [name, month] of HIJRI_MONTHS) {
+  // Samakan variasi ejaan: "ذوالقعدة" → "ذو القعدة", "جمادي" → "جمادى", hamzah → alif polos
+  const s = latinDigits(title)
+    .replace(/(ذو|ذي)(?=ال)/g, '$1 ')
+    .replace(/جمادي/g, 'جمادى')
+    .replace(/[أإآ]/g, 'ا');
+  for (const [raw, month] of HIJRI_MONTHS) {
+    const name = raw.replace(/[أإآ]/g, 'ا');
     const i = s.indexOf(name);
     if (i < 0) continue;
     const day = s.slice(0, i).match(/(\d{1,2})\s*$/);
