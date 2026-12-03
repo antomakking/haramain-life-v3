@@ -30,3 +30,23 @@ for co in countries:
     json.dump(data, open(os.path.join(out, f'n/{iso}.json'), 'w'), ensure_ascii=False, separators=(',', ':'))
 json.dump(clist, open(os.path.join(out, 'countries.json'), 'w'), ensure_ascii=False, separators=(',', ':'))
 print(len(clist), 'countries')
+
+# Arab Saudi: dikurasi manual — 13 wilayah (mintaqah, setara provinsi) dan kota/muhafazah utamanya.
+# Data dr5hn untuk SA tercampur (mis. Abha tercatat di wilayah Makkah), jadi diganti.
+SA = [
+    ['Wilayah Makkah', ['Makkah', 'Jeddah', 'Taif', 'Rabigh', 'Al-Jumum', 'Khulais', 'Al-Kamil', 'Bahrah', 'Al-Lith', 'Al-Qunfudhah', 'Adham', 'Al-Ardiyat', 'Maysan', 'Al-Khurmah', 'Ranyah', 'Turabah', 'Al-Muwayh']],
+    ['Wilayah Madinah', ['Madinah', 'Yanbu', 'Al-Ula', 'Badr', 'Khaybar', 'Al-Hanakiyah', 'Al-Mahd', "Wadi al-Fara'", 'Al-Ais']],
+    ['Wilayah Riyadh', ['Riyadh', 'Ad-Diriyah', 'Al-Kharj', 'Ad-Dawadimi', "Al-Majma'ah", "Al-Quway'iyah", 'Wadi ad-Dawasir', 'Al-Aflaj', 'Az-Zulfi', 'Shaqra', 'Hautat Bani Tamim', 'Afif', 'As-Sulayyil', 'Dhurma', 'Al-Muzahimiyah', 'Rumah', 'Thadiq', 'Huraymila', 'Al-Hariq', 'Al-Ghat', 'Marat']],
+    ['Wilayah Timur (Asy-Syarqiyah)', ['Dammam', 'Al-Khobar', 'Dhahran', 'Al-Ahsa (Hofuf)', 'Al-Jubail', 'Al-Qatif', 'Hafar al-Batin', 'Al-Khafji', 'Ras Tanura', 'Abqaiq', "An-Nu'ayriyah", 'Qaryat al-Ulya']],
+    ['Wilayah Al-Qassim', ['Buraidah', 'Unaizah', 'Ar-Rass', 'Al-Bukayriyah', "Al-Badai'", 'Al-Mithnab', 'Riyadh al-Khabra', 'Uyun al-Jiwa', 'Al-Asyah']],
+    ['Wilayah Asir', ['Abha', 'Khamis Mushait', 'Bisha', 'An-Namas', 'Muhayil', 'Sarat Abidah', 'Tathlith', 'Rijal Alma', 'Ahad Rufaidah', 'Dhahran al-Janub', 'Balqarn', 'Al-Majardah']],
+    ['Wilayah Tabuk', ['Tabuk', 'Al-Wajh', 'Duba', 'Umluj', 'Tayma', 'Haql']],
+    ["Wilayah Ha'il", ["Ha'il", "Baqa'a", 'Al-Ghazalah', 'Asy-Syinan', 'Mawqaq', "Samira'"]],
+    ['Wilayah Perbatasan Utara', ['Arar', 'Rafha', 'Turaif', 'Al-Uwayqilah']],
+    ['Wilayah Jazan', ['Jazan', 'Sabya', 'Abu Arish', 'Samtah', 'Ahad al-Masarihah', 'Ad-Dayer', 'Baish', 'Al-Aridhah', 'Farasan', 'Ad-Darb', 'Al-Harth', 'Damad', 'Al-Aidabi']],
+    ['Wilayah Najran', ['Najran', 'Sharurah', 'Hubuna', 'Badr al-Janub', 'Yadamah', 'Thar', 'Khubash']],
+    ['Wilayah Al-Bahah', ['Al-Bahah', 'Baljurashi', 'Al-Mandaq', 'Al-Mikhwah', 'Al-Aqiq', 'Qilwah', 'Al-Qara', 'Bani Hasan']],
+    ['Wilayah Al-Jauf', ['Sakaka', 'Dumat al-Jandal', 'Al-Qurayyat', 'Tabarjal']],
+]
+json.dump(SA, open(os.path.join(out, 'n/SA.json'), 'w'), ensure_ascii=False, separators=(',', ':'))
+print('SA curated:', len(SA), 'wilayah')

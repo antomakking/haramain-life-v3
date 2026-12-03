@@ -316,6 +316,8 @@ export function LocationPicker({ value, onChange }: { value: string; onChange: (
     return (row?.[1] ?? []).map((n) => ({ value: n, label: n }));
   }, [states, province]);
   const isID = iso === 'ID';
+  // Arab Saudi memakai istilah wilayah (mintaqah) yang setara provinsi; ibu kotanya sering bernama sama (Wilayah Makkah → Kota Makkah)
+  const isSA = iso === 'SA';
   const noStates = states !== null && states.length === 0;
 
   // Laporkan nilai gabungan setiap kali pilihan berubah
@@ -347,8 +349,9 @@ export function LocationPicker({ value, onChange }: { value: string; onChange: (
       />
       {!noStates && (
         <Combo
-          label={isID ? 'Provinsi' : 'Provinsi / Negara bagian'}
-          placeholder={isID ? 'Pilih provinsi…' : 'Ketik 3 huruf untuk mencari…'}
+          label={isID ? 'Provinsi' : isSA ? 'Wilayah (Mintaqah)' : 'Provinsi / Negara bagian'}
+          placeholder={isID ? 'Pilih provinsi…' : isSA ? 'Pilih wilayah…' : 'Ketik 3 huruf untuk mencari…'}
+          hint={isSA ? 'Wilayah setara provinsi. Contoh: Jeddah dan Kota Makkah sama-sama berada di Wilayah Makkah.' : undefined}
           options={provinceOptions}
           value={province}
           loading={loadingStates}
@@ -362,8 +365,8 @@ export function LocationPicker({ value, onChange }: { value: string; onChange: (
         />
       )}
       <Combo
-        label={isID ? 'Kota / Kabupaten' : 'Kota'}
-        placeholder={!province && !noStates ? 'Pilih provinsi dulu' : cityOptions.length > 60 ? 'Ketik 3 huruf untuk mencari…' : 'Pilih atau ketik kota…'}
+        label={isID ? 'Kota / Kabupaten' : isSA ? 'Kota / Muhafazah' : 'Kota'}
+        placeholder={!province && !noStates ? (isSA ? 'Pilih wilayah dulu' : 'Pilih provinsi dulu') : cityOptions.length > 60 ? 'Ketik 3 huruf untuk mencari…' : 'Pilih atau ketik kota…'}
         options={cityOptions}
         value={city}
         disabled={!province && !noStates}
