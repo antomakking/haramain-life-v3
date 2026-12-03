@@ -729,6 +729,7 @@ const dict = {
   phone: { id: 'No. HP / WhatsApp', en: 'Phone / WhatsApp' },
   location: { id: 'Lokasi (kota/kabupaten)', en: 'Location (city)' },
   location_ph: { id: 'Misal: Makassar', en: 'E.g. Jakarta' },
+  err_location: { id: 'Lengkapi lokasi: pilih negara, provinsi, dan kota/kabupaten.', en: 'Please complete your location: country, province and city.' },
   err_phone: { id: 'No. HP tidak valid. Gunakan 8–15 angka, misal 081234567890.', en: 'Invalid phone number. Use 8–15 digits, e.g. +6281234567890.' },
   account_data: { id: 'DATA AKUN', en: 'ACCOUNT DETAILS' },
   edit: { id: 'Ubah', en: 'Edit' },

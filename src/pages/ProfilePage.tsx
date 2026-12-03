@@ -9,6 +9,7 @@ import { analyticsEnabled, setAnalyticsEnabled, trackEvent } from '../lib/analyt
 import { isValidPhone, normalizePhone } from '../lib/phone';
 import { PageHeader } from '../components/PageHeader';
 import { Page } from '../components/ui';
+import { LocationPicker } from '../components/LocationPicker';
 import { SaranForm } from '../components/SaranForm';
 
 function Row({ Icon, label, children }: { Icon: LucideIcon; label: string; children?: ReactNode }) {
@@ -114,10 +115,7 @@ function AccountDetails() {
             <span className="text-xs font-bold text-muted">{t('phone')}</span>
             <input type="tel" inputMode="tel" value={phone} onChange={(e) => setPhone(e.target.value)} maxLength={20} placeholder="0812xxxxxxxx" autoComplete="tel" className={input} />
           </label>
-          <label className="flex flex-col gap-1.5">
-            <span className="text-xs font-bold text-muted">{t('location')}</span>
-            <input value={place} onChange={(e) => setPlace(e.target.value)} maxLength={80} placeholder={t('location_ph')} autoComplete="address-level2" className={input} />
-          </label>
+          <LocationPicker value={place} onChange={setPlace} />
           {msg && !msg.ok && (
             <p role="alert" className="m-0 rounded-xl bg-[#FDE2E0] px-3 py-2 text-xs font-semibold text-[#9B1C14]">
               {msg.text}
