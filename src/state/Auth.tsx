@@ -38,6 +38,41 @@ interface AuthValue {
 
 const AuthContext = createContext<AuthValue | null>(null);
 
+/** Sesi masuk hanya berlaku pada hari kalender yang sama (waktu perangkat). */
+const LOGIN_DAY_KEY = 'hl-login-day';
+const today = () => {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+};
+function readLoginDay(): string | null {
+  try {
+    return localStorage.getItem(LOGIN_DAY_KEY);
+  } catch {
+    return null;
+  }
+}
+function writeLoginDay(v: string | null) {
+  try {
+    if (v) localStorage.setItem(LOGIN_DAY_KEY, v);
+    else localStorage.removeItem(LOGIN_DAY_KEY);
+  } catch {
+    /* abaikan */
+  }
+}
+/** Keluarkan pengguna bila hari sudah berganti sejak ia masuk. Mengembalikan true bila sesi diakhiri. */
+async function expireIfNewDay(session: Session | null): Promise<boolean> {
+  if (!session) return false;
+  const day = readLoginDay();
+  if (!day) {
+    writeLoginDay(today());
+    return false;
+  }
+  if (day === today()) return false;
+  writeLoginDay(null);
+  await supabase.auth.signOut({ scope: 'local' });
+  return true;
+}
+
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(true);
   const [session, setSession] = useState<Session | null>(null);
@@ -46,16 +81,32 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [recovering, setRecovering] = useState(false);
 
   useEffect(() => {
-    supabase.auth.getSession().then(({ data }) => {
-      setSession(data.session);
+    supabase.auth.getSession().then(async ({ data }) => {
+      const expired = await expireIfNewDay(data.session);
+      setSession(expired ? null : data.session);
       setLoading(false);
     });
     const { data } = supabase.auth.onAuthStateChange((event, s) => {
       setSession(s);
+      if (event === 'SIGNED_IN' && !readLoginDay()) writeLoginDay(today());
       if (event === 'PASSWORD_RECOVERY') setRecovering(true);
-      if (event === 'SIGNED_OUT') setRecovering(false);
+      if (event === 'SIGNED_OUT') {
+        setRecovering(false);
+        writeLoginDay(null);
+      }
     });
-    return () => data.subscription.unsubscribe();
+    // Periksa lagi saat aplikasi dibuka kembali dan setiap menit (melewati tengah malam).
+    const check = () => {
+      supabase.auth.getSession().then(({ data: d }) => expireIfNewDay(d.session));
+    };
+    const onVisible = () => document.visibilityState === 'visible' && check();
+    document.addEventListener('visibilitychange', onVisible);
+    const timer = window.setInterval(check, 60_000);
+    return () => {
+      data.subscription.unsubscribe();
+      document.removeEventListener('visibilitychange', onVisible);
+      window.clearInterval(timer);
+    };
   }, []);
 
   const userId = session?.user.id ?? null;
@@ -87,6 +138,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const signIn = useCallback(async (email: string, password: string) => {
     const { error } = await supabase.auth.signInWithPassword({ email, password });
+    if (!error) writeLoginDay(today());
     return error ? error.message : null;
   }, []);
 
