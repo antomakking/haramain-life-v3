@@ -18,11 +18,13 @@ export interface MurottalSource {
   city: City;
   /** Playlist tambahan (ID) selain tab Video kanal. */
   playlists: string[];
+  /** Kata kunci pencarian di dalam kanal, untuk imam yang jarang muncul di unggahan terbaru. */
+  searches?: string[];
 }
 
 export const MUROTTAL_SOURCES: MurottalSource[] = [
   // تلاوات الفروض 1448هـ
-  { handle: 'Emam_moathen', name: 'شؤون الأئمة والمؤذنين', city: 'makkah', playlists: ['PLTynHrPb2k6Q'] },
+  { handle: 'Emam_moathen', name: 'شؤون الأئمة والمؤذنين', city: 'makkah', playlists: ['PLTynHrPb2k6Q'], searches: ['صلاة السديس'] },
   {
     handle: 'TILAWAT_AL_HARAMIN',
     name: 'تلاوات الحرمين الشريفين',
