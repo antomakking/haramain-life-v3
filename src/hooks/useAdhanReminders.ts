@@ -26,7 +26,7 @@ export function useAdhanReminders() {
         const id = `${loc.id}-${p.key}-${p.time.toISOString()}`;
         if (diff >= 0 && diff < 60000 && !fired.current.has(id)) {
           fired.current.add(id);
-          const options = { body: t('notif_body', { name: t(p.key), city: loc.name }), icon: '/pwa-192x192.png', tag: id };
+          const options = { body: t('notif_body', { name: t(p.key), city: loc.name }), icon: '/icons/icon-192-v2.png', tag: id };
           // Android Chrome hanya mengizinkan notifikasi lewat service worker
           if ('serviceWorker' in navigator) {
             navigator.serviceWorker.ready
