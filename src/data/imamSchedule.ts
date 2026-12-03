@@ -82,9 +82,9 @@ export function parseImamPost(lines: string[], post: number): { city: City; week
   const city: City | null = /haram/i.test(head) ? 'makkah' : /nabaw/i.test(head) ? 'madinah' : null;
   if (!city) return null;
 
-  const periodLine = lines.find((l) => /^from\b/i.test(l)) ?? '';
-  const pm = periodLine.match(/from\s+\w+\s+(\d{1,2})\s+(.+?)\s+to\s+\w+\s+(\d{1,2})\s+(.+?)\s+(\d{4})/i);
-  let period = { id: periodLine, en: periodLine };
+  const all = lines.join(' ');
+  const pm = all.match(/from\s+(?:\w+,?\s+)?(\d{1,2})\s+(.+?)\s+(?:to|until|-|–)\s+(?:\w+,?\s+)?(\d{1,2})\s+(.+?)\s+(\d{4})/i);
+  let period = { id: '', en: '' };
   if (pm) {
     const [, d1, m1raw, d2, m2raw, y] = pm;
     const m1 = month(m1raw);
