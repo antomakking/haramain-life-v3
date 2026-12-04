@@ -213,11 +213,12 @@ export default function ImamPage() {
   if (isFriday) {
     const i = imams.findIndex((im) => im.prayerKey === 'dhuhr');
     if (i >= 0) {
-      const tag: Bi = {
-        id: `${t('khatib_imam_jumuah')}${khutbah ? ` · ${khutbah.hijri.id}` : ''}`,
-        en: `${t('khatib_imam_jumuah')}${khutbah ? ` · ${khutbah.hijri.en}` : ''}`,
-      };
-      imams[i] = { ...imams[i], name: khutbah?.khatib ?? t('khatib_pending'), backupName: khutbah?.reserve, arabic: '', role: tag, bio: tag, tag };
+      // Sebelum pengumuman resmi khatib terbit, pakai imam Dzuhur pekan ini sebagai imam & khatib (sementara).
+      const suffix = khutbah ? { id: ` · ${khutbah.hijri.id}`, en: ` · ${khutbah.hijri.en}` } : { id: ` · ${t('jumuah_tentative')}`, en: ` · ${t('jumuah_tentative')}` };
+      const tag: Bi = { id: `${t('khatib_imam_jumuah')}${suffix.id}`, en: `${t('khatib_imam_jumuah')}${suffix.en}` };
+      imams[i] = khutbah
+        ? { ...imams[i], name: khutbah.khatib, backupName: khutbah.reserve, arabic: '', role: tag, bio: tag, tag }
+        : { ...imams[i], role: tag, bio: tag, tag };
     }
   }
   const period = live?.period.id ? live.period : IMAM_PERIOD;
@@ -256,7 +257,6 @@ export default function ImamPage() {
             <button
               type="button"
               onClick={() => setOpen(nextImam.name)}
-              hidden={isJumuah(nextImam.prayerKey) && !khutbah}
               className="inline-flex min-h-8 cursor-pointer items-center border-0 bg-transparent p-0 text-xs font-bold text-sub"
             >
               {t('view_profile')}
@@ -271,7 +271,7 @@ export default function ImamPage() {
               <button
                 key={im.prayerKey}
                 type="button"
-                onClick={() => !(isJumuah(im.prayerKey) && !khutbah) && setOpen(im.name)}
+                onClick={() => setOpen(im.name)}
                 className="flex w-full cursor-pointer items-center gap-3 border-0 border-b border-line-soft bg-white px-4 py-3.5 text-left last:border-b-0"
               >
                 <span className="w-[66px] shrink-0">
@@ -283,7 +283,7 @@ export default function ImamPage() {
                   <span className="block text-xs text-muted">{pick(im.tag, lang)}</span>
                   {im.backupName && (
                     <span className="block text-[11px] text-muted">
-                      {t(isJumuah(im.prayerKey) ? 'backup_khatib' : 'backup_imam')}: {im.backupName}
+                      {t(isJumuah(im.prayerKey) && khutbah ? 'backup_khatib' : 'backup_imam')}: {im.backupName}
                     </span>
                   )}
                 </span>
