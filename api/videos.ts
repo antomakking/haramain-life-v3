@@ -9,7 +9,7 @@ import { findChannelId, parseYouTubeFeed, type FeedVideo } from './_feeds';
 export const config = { runtime: 'edge' };
 
 const HEADERS = {
-  'user-agent': 'Mozilla/5.0 (compatible; HaramainLife/3.0; +https://haramain-life-v3.vercel.app)',
+  'user-agent': 'Mozilla/5.0 (compatible; HaramainLife/3.0; +https://haramainlife.com)',
   'accept-language': 'en-US,en;q=0.8',
   cookie: 'CONSENT=YES+1; SOCS=CAI',
 };
