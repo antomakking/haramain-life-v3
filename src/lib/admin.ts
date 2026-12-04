@@ -83,6 +83,17 @@ export async function fetchUsers(search: string, page: number): Promise<AdminUse
   return (data ?? []) as AdminUser[];
 }
 
+/** Peta id pengguna → { nama, email } untuk melabeli log (maks. 2.000 akun). */
+export async function fetchUserNames(): Promise<Map<string, { name: string; email: string }>> {
+  const map = new Map<string, { name: string; email: string }>();
+  for (let p = 0; p < 40; p++) {
+    const rows = await fetchUsers('', p);
+    for (const u of rows) map.set(u.id, { name: u.full_name?.trim() || u.email.split('@')[0], email: u.email });
+    if (rows.length < LOG_PAGE) break;
+  }
+  return map;
+}
+
 /** Kirim email atur ulang kata sandi ke pengguna (lewat layanan email Supabase). */
 export async function sendPasswordReset(email: string): Promise<string | null> {
   const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: `${location.origin}/masuk?tab=sandi-baru` });

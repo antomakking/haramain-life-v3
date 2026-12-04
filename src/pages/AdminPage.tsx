@@ -7,7 +7,7 @@ import { Link } from 'react-router';
 import { CheckCircle2, Download, KeyRound, Mail, MapPin, MessageCircle, Phone, RefreshCw, Search, ShieldAlert } from 'lucide-react';
 import { useAuth } from '../state/Auth';
 import { AST_TZ } from '../lib/prayer';
-import { downloadCsv, fetchDashboard, fetchEvents, fetchPageViews, fetchUsers, sendPasswordReset, LOG_PAGE, type AdminUser, type Dashboard, type EventRow, type KeyCount, type PageViewRow } from '../lib/admin';
+import { downloadCsv, fetchDashboard, fetchEvents, fetchPageViews, fetchUserNames, fetchUsers, sendPasswordReset, LOG_PAGE, type AdminUser, type Dashboard, type EventRow, type KeyCount, type PageViewRow } from '../lib/admin';
 import { whatsappUrl } from '../lib/phone';
 import ContentAdmin from './admin/ContentAdmin';
 import SaranAdmin from './admin/SaranAdmin';
@@ -328,6 +328,7 @@ function Overview() {
 function Logs() {
   const [kind, setKind] = useState<'views' | 'events'>('views');
   const [rows, setRows] = useState<(PageViewRow | EventRow)[]>([]);
+  const [names, setNames] = useState<Map<string, { name: string; email: string }>>(new Map());
   const [page, setPage] = useState(0);
   const [done, setDone] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -356,11 +357,22 @@ function Logs() {
     loadPage(0, true);
   }, [loadPage]);
 
+  useEffect(() => {
+    fetchUserNames()
+      .then(setNames)
+      .catch(() => {});
+  }, []);
+
   const exportCsv = () => {
     const stamp = new Date().toISOString().slice(0, 10);
     downloadCsv(
       `haramain-${kind === 'views' ? 'kunjungan' : 'aksi'}-${stamp}.csv`,
-      rows.map((r) => ({ ...r, waktu_ast: fullTime(r.created_at) })),
+      rows.map((r) => ({
+        ...r,
+        nama: r.user_id ? names.get(r.user_id)?.name ?? '' : '',
+        email: r.user_id ? names.get(r.user_id)?.email ?? '' : '',
+        waktu_ast: fullTime(r.created_at),
+      })),
     );
   };
 
@@ -396,18 +408,21 @@ function Logs() {
             {rows.map((r) => {
               const isEvent = 'name' in r;
               const title = isEvent ? EVENT_NAMES[r.name] ?? r.name : PAGE_NAMES[r.path] ?? r.path;
+              const who = r.user_id ? names.get(r.user_id) : undefined;
               const sub = isEvent ? `${r.path ?? ''}${Object.keys(r.props ?? {}).length ? ` · ${JSON.stringify(r.props)}` : ''}` : `${r.path}${r.referrer_host ? ` · dari ${r.referrer_host}` : ''}`;
               return (
                 <li key={`${isEvent ? 'e' : 'v'}${r.id}`} className="flex items-start gap-3 border-b border-line-soft px-4 py-2.5 last:border-b-0">
                   <div className="min-w-0 flex-1">
-                    <p className="m-0 text-[13px] font-bold">{title}</p>
+                    <p className="m-0 truncate text-[13px] font-extrabold text-pine" title={who?.email}>
+                      {r.user_id ? who?.name ?? 'Akun' : 'Tamu'}
+                      {!r.user_id && <span className="font-mono text-[10px] font-semibold text-muted"> #{r.visitor_id.slice(0, 6)}</span>}
+                    </p>
+                    <p className="m-0 text-[13px] font-semibold">{title}</p>
                     <p className="m-0 truncate text-[11px] text-muted">{sub}</p>
                   </div>
                   <div className="shrink-0 text-right">
                     <p className="m-0 text-[11px] font-semibold tabular-nums">{fullTime(r.created_at)}</p>
-                    <p className="m-0 font-mono text-[10px] text-muted" title={r.visitor_id}>
-                      {r.user_id ? 'akun · ' : ''}#{r.visitor_id.slice(0, 6)}
-                    </p>
+                    {who?.email && <p className="m-0 max-w-[140px] truncate text-[10px] text-muted">{who.email}</p>}
                   </div>
                 </li>
               );
