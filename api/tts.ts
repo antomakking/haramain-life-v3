@@ -9,7 +9,7 @@ import * as data from '../src/data/bahasaArab.js';
 declare const process: { env: Record<string, string | undefined> };
 
 const VOICE = 'Charon'; // suara laki-laki yang tenang & jelas
-const MODELS = ['gemini-2.5-flash-preview-tts', 'gemini-2.5-flash-tts', 'gemini-2.5-pro-preview-tts'];
+const MODELS = ['gemini-2.5-flash-preview-tts', 'gemini-2.5-pro-preview-tts'];
 
 let allowed: Set<string> | null = null;
 function allowedTexts(): Set<string> {
@@ -59,7 +59,8 @@ export async function GET(req: Request): Promise<Response> {
 
   const models = [...new Set([process.env.GEMINI_TTS_MODEL, ...MODELS].filter((m): m is string => Boolean(m)))];
   const body = JSON.stringify({
-    contents: [{ parts: [{ text: `Read aloud in clear, slow Modern Standard Arabic pronunciation: ${text}` }] }],
+    // "…" menandai isian kosong di frasa (mis. «فيه …؟»); dibacakan sebagai jeda singkat.
+    contents: [{ parts: [{ text: `Read aloud in clear, slow Arabic pronunciation: ${text.replace(/\s*(…|\.{3})\s*/g, '، ')}` }] }],
     generationConfig: {
       responseModalities: ['AUDIO'],
       speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: VOICE } } },
