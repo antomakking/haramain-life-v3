@@ -77,7 +77,6 @@ export default function LoginPage() {
       if (mode === 'masuk') {
         const err = await auth.signIn(email.trim(), password);
         if (err) setError(authErrorKey(err));
-        else trackEvent('sign_in', { method: 'email' });
       } else if (mode === 'daftar') {
         if (!isValidPhone(phone)) {
           setError('err_phone');

@@ -125,15 +125,16 @@ export type EventName =
   | 'journal_add'
   | 'belajar_step_done'
   | 'play_video'
-  | 'quran_mark';
+  | 'quran_mark'
+  | 'page_time';
 
-export function trackEvent(name: EventName, props: Record<string, string | number | boolean> = {}) {
+export function trackEvent(name: EventName, props: Record<string, string | number | boolean> = {}, path?: string) {
   if (!analyticsEnabled()) return;
   supabase
     .rpc('track_event', {
       p_visitor_id: visitorId(),
       p_name: name,
-      p_path: location.pathname,
+      p_path: path ?? location.pathname,
       p_props: props,
     })
     .then(({ error }) => {

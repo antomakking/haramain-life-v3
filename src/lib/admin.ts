@@ -116,6 +116,7 @@ export async function fetchEvents(page: number): Promise<EventRow[]> {
   const { data, error } = await supabase
     .from('events')
     .select('id, visitor_id, user_id, name, path, props, created_at')
+    .neq('name', 'page_time')
     .order('created_at', { ascending: false })
     .range(from, from + LOG_PAGE - 1);
   if (error) throw error;

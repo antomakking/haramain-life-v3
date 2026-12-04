@@ -4,13 +4,14 @@
  */
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router';
-import { CheckCircle2, Download, KeyRound, Mail, MapPin, MessageCircle, Phone, RefreshCw, Search, ShieldAlert } from 'lucide-react';
+import { Activity, CheckCircle2, Download, KeyRound, Mail, MapPin, MessageCircle, Phone, RefreshCw, Search, ShieldAlert } from 'lucide-react';
 import { useAuth } from '../state/Auth';
 import { AST_TZ } from '../lib/prayer';
 import { downloadCsv, fetchDashboard, fetchEvents, fetchPageViews, fetchUserNames, fetchUsers, sendPasswordReset, LOG_PAGE, type AdminUser, type Dashboard, type EventRow, type KeyCount, type PageViewRow } from '../lib/admin';
 import { whatsappUrl } from '../lib/phone';
 import ContentAdmin from './admin/ContentAdmin';
 import SaranAdmin from './admin/SaranAdmin';
+import UserActivity from './admin/UserActivity';
 import { countSaranBaru } from '../lib/saran';
 import { PageHeader } from '../components/PageHeader';
 import { Card, Chips, DarkSegmented, Page, SectionTitle } from '../components/ui';
@@ -73,6 +74,7 @@ const EVENT_NAMES: Record<string, string> = {
   belajar_step_done: 'Tandai langkah manasik',
   play_video: 'Putar video kajian',
   quran_mark: 'Tandai batas bacaan Al-Qur\'an',
+  page_time: 'Lama di halaman',
 };
 
 const LABELS: Record<string, string> = {
@@ -307,7 +309,7 @@ function Overview() {
 
           <Card className="p-4">
             <SectionTitle>Aksi pengunjung</SectionTitle>
-            <HList items={data.events.map((e) => ({ label: EVENT_NAMES[e.key] ?? e.key, n: e.n }))} />
+            <HList items={data.events.filter((e) => e.key !== 'page_time').map((e) => ({ label: EVENT_NAMES[e.key] ?? e.key, n: e.n }))} />
           </Card>
 
           <Breakdown title="Perangkat" data={data.devices} />
@@ -446,7 +448,7 @@ function Logs() {
   );
 }
 
-function UserCard({ u }: { u: AdminUser }) {
+function UserCard({ u, onActivity }: { u: AdminUser; onActivity: () => void }) {
   const [state, setState] = useState<'idle' | 'busy' | 'sent' | 'error'>('idle');
   const [err, setErr] = useState('');
   const reset = async () => {
@@ -499,7 +501,14 @@ function UserCard({ u }: { u: AdminUser }) {
       <p className="m-0 text-[11px] text-muted">
         Daftar {dt(u.created_at)} · Terakhir masuk {dt(u.last_sign_in_at)}
       </p>
-      <div>
+      <div className="flex flex-wrap items-center gap-2">
+        <button
+          type="button"
+          onClick={onActivity}
+          className="flex h-9 cursor-pointer items-center gap-1.5 rounded-xl border-0 bg-ink px-3 text-xs font-bold text-white"
+        >
+          <Activity aria-hidden size={15} className="text-gold" /> Lihat aktivitas
+        </button>
         {state === 'sent' ? (
           <p className="m-0 flex items-center gap-1.5 text-xs font-bold text-pine">
             <CheckCircle2 aria-hidden size={15} /> Email atur ulang terkirim ke {u.email}
@@ -514,13 +523,14 @@ function UserCard({ u }: { u: AdminUser }) {
             <KeyRound aria-hidden size={15} /> {state === 'busy' ? 'Mengirim…' : 'Kirim reset kata sandi'}
           </button>
         )}
-        {state === 'error' && <p className="m-0 mt-1 text-[11px] font-semibold text-[#9B1C14]">Gagal: {err}</p>}
+        {state === 'error' && <p className="m-0 w-full text-[11px] font-semibold text-[#9B1C14]">Gagal: {err}</p>}
       </div>
     </li>
   );
 }
 
 function Users() {
+  const [activityOf, setActivityOf] = useState<AdminUser | null>(null);
   const [q, setQ] = useState('');
   const [query, setQuery] = useState('');
   const [rows, setRows] = useState<AdminUser[]>([]);
@@ -568,6 +578,7 @@ function Users() {
 
   return (
     <>
+      {activityOf && <UserActivity user={activityOf} eventNames={EVENT_NAMES} onClose={() => setActivityOf(null)} />}
       <form
         onSubmit={(e) => {
           e.preventDefault();
@@ -619,7 +630,7 @@ function Users() {
         <Card className="overflow-hidden">
           <ul className="m-0 list-none p-0">
             {rows.map((u) => (
-              <UserCard key={u.id} u={u} />
+              <UserCard key={u.id} u={u} onActivity={() => setActivityOf(u)} />
             ))}
           </ul>
         </Card>
