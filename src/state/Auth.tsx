@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import type { Session, User } from '@supabase/supabase-js';
 import { supabase } from '../lib/supabase';
+import { trackEvent } from '../lib/analytics';
 
 export interface Profile {
   id: string;
@@ -88,7 +89,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     });
     const { data } = supabase.auth.onAuthStateChange((event, s) => {
       setSession(s);
-      if (event === 'SIGNED_IN' && !readLoginDay()) writeLoginDay(today());
+      if (event === 'SIGNED_IN' && !readLoginDay()) {
+        // Login baru (bukan pemulihan sesi): catat tanggal & event "Masuk akun" (email maupun Google).
+        writeLoginDay(today());
+        const method = (s?.user.app_metadata?.provider as string | undefined) ?? 'email';
+        window.setTimeout(() => trackEvent('sign_in', { method }), 0);
+      }
       if (event === 'PASSWORD_RECOVERY') setRecovering(true);
       if (event === 'SIGNED_OUT') {
         setRecovering(false);
@@ -138,7 +144,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const signIn = useCallback(async (email: string, password: string) => {
     const { error } = await supabase.auth.signInWithPassword({ email, password });
-    if (!error) writeLoginDay(today());
     return error ? error.message : null;
   }, []);
 
