@@ -31,8 +31,9 @@ Proyek Supabase yang dibuat sejak 30 Mei 2026 tidak otomatis membuka tabel ke ap
 - **Site URL**: alamat aplikasi setelah dipasang (mis. `https://haramainlife.com`). Selama belum deploy, isi `http://localhost:3000`.
 - **Redirect URLs**: tambahkan
   - `http://localhost:3000/**`
-  - alamat Vercel nanti, mis. `https://haramain-life-v3.vercel.app/**`
-  - domain resmi, mis. `https://haramainlife.com/**`
+  - domain resmi `https://haramainlife.com/**`
+
+  Alamat lama `haramain-life-v3.vercel.app` dialihkan permanen (308) ke haramainlife.com, jadi tidak perlu dimasukkan.
 
 Tanpa langkah ini, tautan konfirmasi email & lupa kata sandi akan mengarah ke alamat yang salah.
 
