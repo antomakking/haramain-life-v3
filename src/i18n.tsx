@@ -69,7 +69,7 @@ const dict = {
   jumuah: { id: 'Jumat', en: "Jumu'ah" },
   jumuah_prayer: { id: 'Shalat Jumat', en: "Jumu'ah" },
   khatib_imam_jumuah: { id: 'Khatib & Imam Shalat Jumat', en: "Jumu'ah Khateeb & Imam" },
-  khatib_pending: { id: 'Khatib diumumkan Jumat pagi', en: 'Khateeb announced Friday morning' },
+  jumuah_tentative: { id: 'sementara, sesuai jadwal Dzuhur', en: 'tentative, per Dhuhr roster' },
   backup_khatib: { id: 'Khatib cadangan', en: 'Reserve khateeb' },
   prayer_title: { id: 'Jadwal Shalat', en: 'Prayer Times' },
   prayer_sub: { id: 'Kalender Umm Al-Qura · waktu AST', en: 'Umm Al-Qura calendar · AST' },
