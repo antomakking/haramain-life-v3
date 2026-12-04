@@ -1,30 +1,5 @@
 import { Link } from 'react-router';
-import {
-  ArrowRight,
-  Hotel,
-  BarChart3,
-  Bell,
-  BookOpen,
-  BookOpenText,
-  Calculator,
-  Clock,
-  GraduationCap,
-  CloudSun,
-  Compass,
-  Siren,
-  HandHeart,
-  Images,
-  Newspaper,
-  Tent,
-  Wifi,
-  Landmark,
-  Languages,
-  Map,
-  MapPinned,
-  Mic2,
-  Users,
-  type LucideIcon,
-} from 'lucide-react';
+import { ArrowRight, Hotel, BarChart3, Bell, BookOpen, BookOpenText, Calculator, Clock, GraduationCap, CloudSun, Compass, Siren, HandHeart, Images, Newspaper, Tent, Wifi, Landmark, Languages, Map, MapPinned, Mic2, Users, type LucideIcon, Headphones, Play } from 'lucide-react';
 import { useI18n, type TKey } from '../i18n';
 import { useAppState } from '../state/AppState';
 import { useAuth } from '../state/Auth';
@@ -284,6 +259,18 @@ export default function HomePage() {
       <section className="pt-7 pl-5">
         <h2 className="m-0 mb-3 pr-5 text-lg font-extrabold">{t('highlights')}</h2>
         <div className="scroll-row flex gap-3 overflow-x-auto pr-5 pb-1">
+          <Link
+            to="/imam/murottal"
+            className="relative flex w-[268px] shrink-0 flex-col gap-2 overflow-hidden rounded-[20px] bg-[linear-gradient(135deg,#1F4A35_0%,#13261D_70%)] p-4"
+          >
+            <Headphones aria-hidden size={92} strokeWidth={1.2} className="pointer-events-none absolute -right-4 -bottom-5 text-gold/15" />
+            <span className="self-start rounded-lg bg-gold px-[9px] py-[3px] text-[10px] font-extrabold text-ink">{t('hl_murottal_badge')}</span>
+            <span className="text-base leading-snug font-extrabold text-white">{t('hl_murottal_title')}</span>
+            <span className="text-xs text-sub">{t('hl_murottal_desc')}</span>
+            <span className="mt-1 inline-flex items-center gap-1.5 self-start rounded-full bg-white/10 px-3 py-1.5 text-xs font-bold text-gold">
+              <Play aria-hidden size={13} fill="currentColor" /> {t('hl_murottal_cta')}
+            </span>
+          </Link>
           <Link to="/estimasi" className="flex w-[268px] shrink-0 flex-col gap-2 rounded-[20px] bg-ink p-4">
             <span className="self-start rounded-lg bg-gold px-[9px] py-[3px] text-[10px] font-extrabold text-ink">{t('hl_tips_badge')}</span>
             <span className="text-base leading-snug font-extrabold text-white">{t('hl_tips_title')}</span>
