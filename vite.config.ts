@@ -42,6 +42,16 @@ export default defineConfig(() => {
           globIgnores: ['assets/aistudio/**', '**/assets/aistudio/**', 'data/lokasi/**'],
           runtimeCaching: [
             {
+              // Suara frasa Bahasa Arab (dibuat sekali di server, tidak berubah)
+              urlPattern: ({ url }) => url.pathname === '/api/tts',
+              handler: 'CacheFirst',
+              options: {
+                cacheName: 'arab-tts',
+                expiration: { maxEntries: 400, maxAgeSeconds: 60 * 60 * 24 * 365 },
+                cacheableResponse: { statuses: [200] },
+              },
+            },
+            {
               // Data wilayah (negara/provinsi/kota) dimuat saat formulir lokasi dibuka
               urlPattern: ({ url }) => url.pathname.startsWith('/data/lokasi/'),
               handler: 'StaleWhileRevalidate',

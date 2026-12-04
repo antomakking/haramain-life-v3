@@ -159,25 +159,39 @@ function useKnown(): Set<string> {
 /* ---------- Suara (Text-to-Speech peramban) ---------- */
 const canSpeak = typeof window !== 'undefined' && 'speechSynthesis' in window;
 
+/** Nama suara Arab laki-laki yang umum di Windows/Edge, macOS/iOS & Android. */
+const MALE_VOICE = /hamed|naayf|shakir|fahed|zayed|omar|taim|hamdan|moaz|maged|tarik|bassel|rami|majed|male|ard-|arz-/i;
+
 function arabicVoice(): SpeechSynthesisVoice | undefined {
-  const voices = window.speechSynthesis.getVoices();
-  return voices.find((v) => v.lang === 'ar-SA') ?? voices.find((v) => v.lang.toLowerCase().startsWith('ar'));
+  const ar = window.speechSynthesis.getVoices().filter((v) => v.lang.toLowerCase().startsWith('ar'));
+  return ar.find((v) => MALE_VOICE.test(v.name) || MALE_VOICE.test(v.voiceURI)) ?? ar.find((v) => v.lang === 'ar-SA') ?? ar[0];
 }
+
+/** Audio suara laki-laki dari server (Gemini TTS, di-cache). */
+const ttsUrl = (text: string) => `/api/tts?t=${encodeURIComponent(text.trim())}`;
 
 function useSpeech() {
   const [playing, setPlaying] = useState<string | null>(null);
   const [noVoice, setNoVoice] = useState(false);
   const queue = useRef<{ id: string; text: string }[]>([]);
+  const audio = useRef<HTMLAudioElement | null>(null);
+  // Bila server suara gagal (mis. kuota habis), pakai suara perangkat untuk sisa sesi.
+  const serverDown = useRef(false);
 
   const stop = useCallback(() => {
     queue.current = [];
+    if (audio.current) {
+      audio.current.onended = audio.current.onerror = null;
+      audio.current.pause();
+    }
     if (canSpeak) window.speechSynthesis.cancel();
     setPlaying(null);
   }, []);
 
-  const next = useCallback(() => {
-    const item = queue.current.shift();
-    if (!item) {
+  const speakDevice = useCallback((item: { id: string; text: string }, next: () => void) => {
+    if (!canSpeak) {
+      setNoVoice(true);
+      queue.current = [];
       setPlaying(null);
       return;
     }
@@ -187,23 +201,44 @@ function useSpeech() {
     if (v) u.voice = v;
     else if (window.speechSynthesis.getVoices().length > 0) setNoVoice(true);
     u.rate = 0.85;
+    u.pitch = 0.9;
     u.onend = () => next();
     u.onerror = () => {
       queue.current = [];
       setPlaying(null);
     };
-    setPlaying(item.id);
     window.speechSynthesis.speak(u);
   }, []);
 
+  const next = useCallback(() => {
+    const item = queue.current.shift();
+    if (!item) {
+      setPlaying(null);
+      return;
+    }
+    setPlaying(item.id);
+    if (serverDown.current) return speakDevice(item, next);
+    const a = audio.current ?? (audio.current = new Audio());
+    a.onended = () => next();
+    a.onerror = () => {
+      serverDown.current = true;
+      speakDevice(item, next);
+    };
+    a.src = ttsUrl(item.text);
+    a.play().catch(() => {
+      a.onerror = null;
+      serverDown.current = true;
+      speakDevice(item, next);
+    });
+  }, [speakDevice]);
+
   const play = useCallback(
     (items: { id: string; text: string }[]) => {
-      if (!canSpeak) return;
-      window.speechSynthesis.cancel();
+      stop();
       queue.current = [...items];
       next();
     },
-    [next],
+    [next, stop],
   );
 
   useEffect(() => () => stop(), [stop]);
@@ -212,7 +247,6 @@ function useSpeech() {
 type Speech = ReturnType<typeof useSpeech>;
 
 function SpeakButton({ id, text, sp, lang }: { id: string; text: string; sp: Speech; lang: Lang }) {
-  if (!canSpeak) return null;
   const on = sp.playing === id;
   return (
     <button
@@ -461,7 +495,7 @@ function DialogView({ id }: { id: string }) {
         <ModeToggle />
       </PageHeader>
       <Page>
-        {canSpeak && (
+        {(
           <button
             type="button"
             onClick={() => (sp.playing ? sp.stop() : sp.play(all))}
