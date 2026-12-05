@@ -143,7 +143,7 @@ function ComingSoon() {
 
 function StoreShop() {
   const { t, lang } = useI18n();
-  const { cart, cartCount, addToCart } = useAppState();
+  const { cart, addToCart, setCartQty } = useAppState();
   const [products, setProducts] = useState<StoreProduct[] | null>(null);
   const [loadErr, setLoadErr] = useState(false);
   const [orders, setOrders] = useState<StoreOrder[]>([]);
@@ -161,6 +161,22 @@ function StoreShop() {
       .catch(() => {});
   };
   useEffect(load, []);
+
+  // Rapikan keranjang sesuai katalog terbaru: buang produk yang sudah tidak dijual
+  // (termasuk sisa katalog lama), e-book maks. 1, oleh-oleh tidak melebihi stok.
+  useEffect(() => {
+    if (!products) return;
+    Object.entries(cart).forEach(([id, qty]) => {
+      const p = products.find((x) => x.id === id);
+      const max = !p ? 0 : p.category === 'ebook' ? 1 : p.stock ?? 20;
+      if (qty > max) setCartQty(id, max);
+    });
+  }, [products, cart, setCartQty]);
+
+  // Angka keranjang hanya dihitung dari produk yang memang ada & tersedia
+  const cartCount = products
+    ? Object.entries(cart).reduce((n, [id, qty]) => (products.some((p) => p.id === id) ? n + qty : n), 0)
+    : 0;
 
   const shown = useMemo(() => {
     const term = q.trim().toLowerCase();
@@ -366,14 +382,6 @@ function CartSheet({ products, onClose }: { products: StoreProduct[]; onClose: (
   const phoneValid = phoneOk(phone);
   const addrValid = !physical || (address.trim().length >= 10 && city.trim().length >= 3 && province.trim().length >= 3 && /^\d{5}$/.test(postal));
   const canSubmit = lines.length > 0 && phoneValid && name.trim().length >= 2 && addrValid && !busy;
-
-  // Buang item yang produknya sudah tidak aktif
-  useEffect(() => {
-    if (products.length === 0) return;
-    Object.keys(cart).forEach((id) => {
-      if (!products.some((p) => p.id === id)) setCartQty(id, 0);
-    });
-  }, [products, cart, setCartQty]);
 
   useEffect(() => {
     const prev = document.body.style.overflow;
