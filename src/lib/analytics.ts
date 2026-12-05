@@ -129,7 +129,10 @@ export type EventName =
   | 'page_time'
   | 'roaming_choose'
   | 'roaming_order'
-  | 'roaming_proof';
+  | 'roaming_proof'
+  | 'store_order'
+  | 'store_proof'
+  | 'ebook_download';
 
 export function trackEvent(name: EventName, props: Record<string, string | number | boolean> = {}, path?: string) {
   if (!analyticsEnabled()) return;
