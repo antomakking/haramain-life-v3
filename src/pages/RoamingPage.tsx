@@ -72,6 +72,12 @@ const L = {
   sending: { id: 'Membuat pesanan…', en: 'Placing order…' },
   close: { id: 'Tutup', en: 'Close' },
   help: { id: 'Tanya admin via WhatsApp', en: 'Ask an admin on WhatsApp' },
+  soon: { id: 'SEGERA RILIS', en: 'COMING SOON' },
+  soonTitle: { id: 'Pemesanan roaming di aplikasi segera dibuka', en: 'In-app roaming orders are coming soon' },
+  soonDesc: {
+    id: 'Sebentar lagi Anda bisa memilih paket, membayar, dan memantau paket roaming sampai aktif langsung di Haramain Life. Sementara itu, tanyakan paket ke admin lewat WhatsApp.',
+    en: 'Soon you will be able to pick a package, pay and track your roaming package until it is active, right in Haramain Life. Meanwhile, ask an admin on WhatsApp.',
+  },
   loadErr: { id: 'Daftar paket belum bisa dimuat. Periksa koneksi lalu coba lagi.', en: 'Packages could not be loaded. Check your connection and try again.' },
   retry: { id: 'Coba lagi', en: 'Retry' },
 };
@@ -212,7 +218,52 @@ function OrderSheet({ pkg, onClose }: { pkg: RoamingPackage; onClose: () => void
   );
 }
 
+/** Tampilan sementara untuk non-admin selama fitur pemesanan belum dirilis. */
+function ComingSoon() {
+  const { t, lang } = useI18n();
+  return (
+    <>
+      <PageHeader title={t('roaming_title')} subtitle={t('roaming_sub')} />
+      <Page>
+        <section className="flex flex-col gap-3 rounded-[22px] bg-ink p-5 text-white">
+          <div className="flex items-center justify-between">
+            <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gold">
+              <Wifi aria-hidden size={26} className="text-ink" />
+            </span>
+            <span className="rounded-lg border border-gold/60 px-2.5 py-1 text-[11px] font-extrabold tracking-wider text-gold">{pick(L.soon, lang)}</span>
+          </div>
+          <h2 className="m-0 text-xl leading-snug font-extrabold">{pick(L.soonTitle, lang)}</h2>
+          <p className="m-0 text-[13px] leading-relaxed text-sub">{pick(L.soonDesc, lang)}</p>
+          <a
+            href={waLink("Assalamu'alaikum, saya mau tanya paket roaming Haramain Connect (dari aplikasi Haramain Life).")}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mt-1 flex h-12 items-center justify-center gap-2 rounded-2xl bg-gold text-sm font-extrabold text-ink no-underline"
+          >
+            <MessageCircle aria-hidden size={18} /> {pick(L.help, lang)}
+          </a>
+        </section>
+        <div className="grid grid-cols-2 gap-2.5">
+          {highlights.map(({ Icon, title, sub }) => (
+            <Card key={title} className="p-3.5">
+              <Icon aria-hidden size={20} className="text-pine" />
+              <p className="m-0 mt-1.5 text-[13px] font-extrabold">{t(title)}</p>
+              <p className="m-0 mt-0.5 text-[11px] text-muted">{t(sub)}</p>
+            </Card>
+          ))}
+        </div>
+      </Page>
+    </>
+  );
+}
+
 export default function RoamingPage() {
+  const { isAdmin, loading } = useAuth();
+  if (loading) return <PageHeader title="…" />;
+  return isAdmin ? <RoamingShop /> : <ComingSoon />;
+}
+
+function RoamingShop() {
   const { t, lang } = useI18n();
   const [packages, setPackages] = useState<RoamingPackage[] | null>(null);
   const [loadErr, setLoadErr] = useState(false);
