@@ -13,15 +13,41 @@ export interface VideoChannel {
   name: string;
   category: VideoCategory;
   desc: Bi;
-  /** Kanal multibahasa: hanya tampilkan video berbahasa Indonesia. */
-  onlyIndonesian?: boolean;
+  /** Kanal multibahasa: tampilkan pilihan bahasa (bawaan Indonesia). */
+  multilingual?: boolean;
 }
 
-/** Judul video terjemahan berbahasa Indonesia (bukan Melayu/bahasa lain). */
-export function isIndonesianTitle(title: string): boolean {
-  if (/melayu|الملايوية|jumaat/i.test(title)) return false;
-  if (/indonesia|الإندونيسية/i.test(title)) return true;
-  return /\b(khutbah|terjemahan|dengarkan|kajian|ceramah)\b/i.test(title);
+export type VideoLang = 'id' | 'ms' | 'en' | 'ar' | 'fr' | 'ru' | 'tr' | 'bn' | 'ur' | 'zh' | 'other';
+
+/** Pilihan bahasa video khutbah (urutan tampil). */
+export const VIDEO_LANGS: { value: VideoLang; label: string }[] = [
+  { value: 'id', label: 'Indonesia' },
+  { value: 'ms', label: 'Melayu' },
+  { value: 'en', label: 'English' },
+  { value: 'ar', label: 'العربية' },
+  { value: 'fr', label: 'Français' },
+  { value: 'tr', label: 'Türkçe' },
+  { value: 'ru', label: 'Русский' },
+  { value: 'ur', label: 'اردو' },
+  { value: 'bn', label: 'বাংলা' },
+  { value: 'zh', label: '中文' },
+  { value: 'other', label: 'Lainnya' },
+];
+
+/** Tebak bahasa video dari judulnya (kanal khutbah mengunggah terjemahan belasan bahasa). */
+export function videoLang(title: string): VideoLang {
+  const t = title.toLowerCase();
+  if (/melayu|الملايوية|jumaat|mendengar terjemahan/.test(t)) return 'ms';
+  if (/indonesia|الإندونيسية/.test(t) || /\b(khutbah|terjemahan|dengarkan|kajian|ceramah)\b/.test(t)) return 'id';
+  if (/[Ѐ-ӿ]/.test(title)) return 'ru';
+  if (/[ঀ-৿]/.test(title)) return 'bn';
+  if (/[一-鿿]/.test(title)) return 'zh';
+  if (/français|الفرنسية|sermon du|extraits du|mosquée/.test(t)) return 'fr';
+  if (/türk|hutbe|mescid|\bcuma\b/.test(t)) return 'tr';
+  if (/english|الإنجليزية|\blisten to\b|\bsermon\b|\bexcerpts\b|\bfriday\b/.test(t)) return 'en';
+  if (/[ٹڈڑںےہکگپچژ]/.test(title)) return 'ur';
+  if (/[؀-ۿ]/.test(title)) return 'ar';
+  return 'other';
 }
 
 export const VIDEO_CHANNELS: VideoChannel[] = [
@@ -41,14 +67,14 @@ export const VIDEO_CHANNELS: VideoChannel[] = [
     handle: 'PRAGOVSA',
     name: 'Presidensi Urusan Agama Haramain',
     category: 'khutbah',
-    onlyIndonesian: true,
+    multilingual: true,
     desc: { id: 'Kanal induk: dauroh, acara khusus, terjemahan khutbah Jumat', en: 'Main channel: courses, special events, Friday sermon translations' },
   },
   {
     handle: 'Al-haramain-Sermons',
     name: 'Al-haramain Sermons',
     category: 'khutbah',
-    onlyIndonesian: true,
+    multilingual: true,
     desc: { id: 'Arsip khutbah Jumat dengan terjemahan Indonesia', en: 'Friday sermon archive with Indonesian & Malay translation' },
   },
   {

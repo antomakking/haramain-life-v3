@@ -1,5 +1,4 @@
 /** Konten Berita, Fawaid & Video: dari Supabase (admin) dan fungsi server /api. */
-import { VIDEO_CHANNELS, isIndonesianTitle } from '../data/videoChannels';
 import { supabase } from './supabase';
 
 export type ContentKind = 'berita' | 'fawaid' | 'video';
@@ -115,9 +114,7 @@ export async function fetchChannelVideos(handles: string[]): Promise<FeedVideo[]
   const res = await fetch(`/api/videos?h=${encodeURIComponent(handles.join(','))}`);
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
   const json = (await res.json()) as { videos?: FeedVideo[] };
-  // Kanal khutbah multibahasa: hanya video berbahasa Indonesia
-  const idOnly = new Set(VIDEO_CHANNELS.filter((c) => c.onlyIndonesian).map((c) => c.handle.toLowerCase()));
-  return (json.videos ?? []).filter((v) => !idOnly.has(v.handle.toLowerCase()) || isIndonesianTitle(v.title));
+  return json.videos ?? [];
 }
 
 export async function fetchAutoNews(lang: NewsLang, to: string): Promise<FeedNews[]> {
