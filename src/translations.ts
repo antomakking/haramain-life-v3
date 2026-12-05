@@ -347,8 +347,8 @@ export const reactTranslations: Record<Language, AppTranslations> = {
     comfort_level_4: 'Puncak Kepadatan Shalat Fardhu',
     comfort_note_4: 'Waktu shalat fardhu berjamaah. Pelataran Mataf bawah sering disterilkan atau ditutup akses masuknya 30 menit sebelum adzan.',
 
-    trend_badge: 'POLA HISTORIS KERAMAIAN MINGGUAN (RECHARTS)',
-    trend_heading: 'Trend Kepadatan Jamaah 7 Hari dalam Seminggu',
+    trend_badge: 'POLA HISTORIS KERAMAIAN PEKANAN (RECHARTS)',
+    trend_heading: 'Trend Kepadatan Jamaah 7 Hari dalam Sepekan',
     trend_subheading: 'Analisis grafik historis untuk membantu merencanakan hari terbaik kunjungan ibadah, thawaf, dan ziarah Raudhah.',
     trend_view_area: '📈 Trend 7 Hari (Area)',
     trend_view_bar: '📊 Per Waktu Shalat (Bar)',
@@ -387,7 +387,7 @@ export const reactTranslations: Record<Language, AppTranslations> = {
     insight1_title: 'Hari Jumat (Puncak Jumu\'ah)',
     insight1_desc: 'Shalat Jumat mencapai 98% kapasitas di Makkah & 95% di Madinah. Datang pukul 10:00 AST untuk barisan awal.',
     insight2_title: 'Selasa & Rabu (Paling Longgar)',
-    insight2_desc: 'Kepadatan terendah mingguan (55-60%). Waktu terbaik untuk Thawaf dekat Ka\'bah & Ziarah Raudhah Syarifah.',
+    insight2_desc: 'Kepadatan terendah dalam sepekan (55-60%). Waktu terbaik untuk Thawaf dekat Ka\'bah & Ziarah Raudhah Syarifah.',
     insight3_title: 'Kamis Malam (Malam Jumat)',
     insight3_desc: 'Lonjakan jamaah lokal & peziarah antar-kota. Area pelataran Isya & Maghrib memadat hingga 88-92%.',
 

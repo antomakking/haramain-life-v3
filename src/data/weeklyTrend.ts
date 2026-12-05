@@ -86,7 +86,7 @@ export const WEEKLY_TREND_DATA: DayTrendData[] = [
     makkahPrayers: { fajr: 90, dhuhr: 98, asr: 92, maghrib: 96, isha: 94 },
     madinahPrayers: { fajr: 88, dhuhr: 96, asr: 88, maghrib: 94, isha: 92 },
     note: {
-      id: 'PUNCAK KERAMAIAN MINGGUAN! Pelataran Shalat Jumat penuh sejak 10:00 AST.',
+      id: 'PUNCAK KERAMAIAN DALAM SEPEKAN! Pelataran Shalat Jumat penuh sejak 10:00 AST.',
       en: 'WEEKLY CAPACITY PEAK! Friday congregational rows full from 10:00 AST.',
     },
   },

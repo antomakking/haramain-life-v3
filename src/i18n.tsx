@@ -239,7 +239,7 @@ const dict = {
 
   // Tren
   trend_title: { id: 'Tren Keramaian', en: 'Crowd Trends' },
-  trend_sub: { id: 'Pola rata-rata kepadatan mingguan', en: 'Average weekly crowd pattern' },
+  trend_sub: { id: 'Pola rata-rata kepadatan per pekan', en: 'Average weekly crowd pattern' },
   trend_per_day: { id: 'Rata-rata per hari', en: 'Average per day' },
   trend_per_prayer: { id: 'Per waktu shalat', en: 'By prayer time' },
   trend_quietest: { id: 'Hari paling lengang', en: 'Quietest day' },
