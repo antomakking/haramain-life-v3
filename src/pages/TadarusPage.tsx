@@ -1,4 +1,5 @@
 import { useMemo, useState, type FormEvent } from 'react';
+import { ahad } from '../lib/hari';
 import { Link } from 'react-router';
 import { Cloud, CloudOff, Flame, Plus, Table2, Trash2, X } from 'lucide-react';
 import { useI18n, type TKey } from '../i18n';
@@ -15,7 +16,7 @@ const AVG_LABEL: Record<Period, TKey> = { day: 'tadarus_avg_day', week: 'tadarus
 
 function bucketLabel(b: Bucket, period: Period, lang: string, short = false): string {
   const loc = lang === 'en' ? 'en-GB' : 'id-ID';
-  if (period === 'day') return b.start.toLocaleDateString(loc, short ? { day: 'numeric' } : { weekday: 'short', day: 'numeric', month: 'short' });
+  if (period === 'day') return ahad(b.start.toLocaleDateString(loc, short ? { day: 'numeric' } : { weekday: 'short', day: 'numeric', month: 'short' }));
   if (period === 'week') {
     const end = new Date(b.start);
     end.setDate(end.getDate() + 6);
@@ -348,7 +349,7 @@ export default function TadarusPage() {
                   <div className="min-w-0 flex-1">
                     <p className="m-0 truncate text-[13px] font-bold">{logText(l, t)}</p>
                     <p className="m-0 text-[11px] text-muted">
-                      {new Date(`${l.read_on}T12:00`).toLocaleDateString(lang === 'en' ? 'en-GB' : 'id-ID', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })}
+                      {ahad(new Date(`${l.read_on}T12:00`).toLocaleDateString(lang === 'en' ? 'en-GB' : 'id-ID', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }))}
                       {l.ayahs ? ` · ${l.ayahs} ${t('tadarus_ayahs_unit')}` : ''}
                     </p>
                   </div>

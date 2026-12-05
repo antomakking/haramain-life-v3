@@ -2,6 +2,7 @@
  * Panel aktivitas satu akun (Dasbor Admin → Pengguna → Lihat aktivitas):
  * frekuensi masuk, fitur yang dipakai & lamanya, aksi, grafik harian, dan log per sesi.
  */
+import { ahad } from '../../lib/hari';
 import { useEffect, useMemo, useState } from 'react';
 import { ArrowLeft, ChevronDown, ChevronUp, Download } from 'lucide-react';
 import type { AdminUser } from '../../lib/admin';
@@ -12,7 +13,7 @@ import { Card, Chips, SectionTitle } from '../../components/ui';
 
 const nf = new Intl.NumberFormat('id-ID');
 const when = (iso: string) =>
-  new Intl.DateTimeFormat('id-ID', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: AST_TZ }).format(new Date(iso));
+  ahad(new Intl.DateTimeFormat('id-ID', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: AST_TZ }).format(new Date(iso)));
 const clock = (iso: string) => new Intl.DateTimeFormat('id-ID', { hour: '2-digit', minute: '2-digit', timeZone: AST_TZ }).format(new Date(iso));
 const shortDay = (key: string) =>
   new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(new Date(`${key}T00:00:00Z`));

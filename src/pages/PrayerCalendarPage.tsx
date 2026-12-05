@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { ahad } from '../lib/hari';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useI18n } from '../i18n';
 import { useNow } from '../hooks/useNow';
@@ -26,7 +27,7 @@ export default function PrayerCalendarPage() {
     const d = i + 1;
     const r = computeDay(loc, settings, ym.y, ym.m, d);
     const dz = r.find((x) => x.key === 'dhuhr')!.time;
-    const wd = new Intl.DateTimeFormat(locale, { weekday: 'short', timeZone: loc.tz }).format(dz);
+    const wd = ahad(new Intl.DateTimeFormat(locale, { weekday: 'short', timeZone: loc.tz }).format(dz));
     const hp = hijriLabel(dz, lang, loc.tz, settings.hijriShift).split(' ');
     // Nama bulan Hijriah hanya pada baris pertama & awal bulan
     const hijri = d === 1 || hp[0] === '1' ? hp.slice(0, -2).join(' ') : hp[0];

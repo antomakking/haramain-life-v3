@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { ahad } from '../lib/hari';
 import { Cloud, CloudFog, CloudLightning, CloudRain, CloudSun, Droplets, Moon, RefreshCw, Sun, Thermometer, Wind, type LucideIcon } from 'lucide-react';
 import { useI18n } from '../i18n';
 import { useAppState } from '../state/AppState';
@@ -55,7 +56,7 @@ export default function WeatherPage() {
   const dayName = (iso: string, i: number) => {
     if (i === 0) return t('today');
     const d = new Date(`${iso}T12:00:00+03:00`);
-    return new Intl.DateTimeFormat(lang === 'en' ? 'en-GB' : 'id-ID', { weekday: 'short', day: 'numeric', timeZone: AST_TZ }).format(d);
+    return ahad(new Intl.DateTimeFormat(lang === 'en' ? 'en-GB' : 'id-ID', { weekday: 'short', day: 'numeric', timeZone: AST_TZ }).format(d));
   };
 
   const now = data?.now;

@@ -2,6 +2,7 @@
  * Dasbor Admin → Roaming: verifikasi bukti transfer, tandai paket aktif, batalkan,
  * dan atur harga/ketersediaan paket.
  */
+import { ahad } from '../../lib/hari';
 import { useCallback, useEffect, useState } from 'react';
 import { Check, FileText, Loader2, MessageCircle, RefreshCw } from 'lucide-react';
 import { Card, Chips } from '../../components/ui';
@@ -26,7 +27,7 @@ const when = (iso: string | null) =>
   iso
     ? new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Makassar' }).format(new Date(iso))
     : '—';
-const day = (d: string) => new Intl.DateTimeFormat('id-ID', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(`${d}T00:00:00`));
+const day = (d: string) => ahad(new Intl.DateTimeFormat('id-ID', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(`${d}T00:00:00`)));
 
 function OrderCard({ o, onChange }: { o: RoamingOrder; onChange: (o: RoamingOrder) => void }) {
   const [busy, setBusy] = useState<string | null>(null);
