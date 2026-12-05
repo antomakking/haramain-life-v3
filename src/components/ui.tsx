@@ -26,7 +26,7 @@ export function DarkSegmented<T extends string>({
     <div
       role="radiogroup"
       aria-label={label}
-      className={`grid rounded-[14px] bg-ink-2 p-1 ${many ? 'gap-0.5' : 'gap-1.5'}`}
+      className={`grid rounded-[14px] bg-ink-2 p-1 ${many ? 'scroll-row gap-0.5 overflow-x-auto' : 'gap-1.5'}`}
       style={{ gridTemplateColumns: many ? `repeat(${options.length}, auto)` : `repeat(${options.length}, minmax(0, 1fr))` }}
     >
       {options.map((o) => {

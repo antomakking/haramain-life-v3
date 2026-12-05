@@ -126,7 +126,10 @@ export type EventName =
   | 'belajar_step_done'
   | 'play_video'
   | 'quran_mark'
-  | 'page_time';
+  | 'page_time'
+  | 'roaming_choose'
+  | 'roaming_order'
+  | 'roaming_proof';
 
 export function trackEvent(name: EventName, props: Record<string, string | number | boolean> = {}, path?: string) {
   if (!analyticsEnabled()) return;
