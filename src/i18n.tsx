@@ -683,7 +683,7 @@ const dict = {
   adab_title: { id: 'Adab & sunnah masuk masjid suci', en: 'Etiquette for entering the holy mosques' },
 
   // Roaming
-  roaming_title: { id: 'Paket Roaming & eSIM', en: 'Roaming & eSIM' },
+  roaming_title: { id: 'Paket Roaming', en: 'Roaming Packages' },
   roaming_sub: { id: 'Tetap terhubung di Tanah Suci', en: 'Stay connected in the Holy Land' },
   rm_hero: { id: 'Kuota roaming Umrah & Haji, bebas khawatir di Tanah Suci', en: 'Hajj & Umrah roaming data, worry-free in the Holy Land' },
   rm_hero_d: {
