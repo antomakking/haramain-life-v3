@@ -12,6 +12,7 @@ import { Card, Page, SectionTitle } from '../components/ui';
 import { trackEvent } from '../lib/analytics';
 import { BANKS, cancelOrder, fetchOrder, proofUrl, rupiah, uploadProof, waLink, type RoamingOrder } from '../lib/roaming';
 import { StatusChip } from './RoamingPage';
+import { RoamingActivationGuide } from '../components/RoamingActivationGuide';
 
 const L = {
   title: { id: 'Pesanan Roaming', en: 'Roaming order' },
@@ -44,8 +45,8 @@ const L = {
   cancelled: { id: 'Pesanan dibatalkan', en: 'Order cancelled' },
   adminNote: { id: 'Catatan admin', en: 'Admin note' },
   activeMsg: {
-    id: 'Paket sudah aktif. Nyalakan Data Roaming di HP setelah tiba di Arab Saudi.',
-    en: 'Your package is active. Turn on Data Roaming once you arrive in Saudi Arabia.',
+    id: 'Paket sudah aktif. Ikuti panduan aktivasi di bawah setibanya di Arab Saudi.',
+    en: 'Your package is active. Follow the activation guide below when you arrive in Saudi Arabia.',
   },
   waiting: { id: 'Admin sedang memeriksa bukti transfer Anda. Status akan berubah otomatis.', en: 'An admin is checking your receipt. The status updates automatically.' },
   processing: { id: 'Pembayaran diterima. Paket sedang disiapkan untuk tanggal aktif Anda.', en: 'Payment received. Your package is being prepared for your activation date.' },
@@ -235,6 +236,8 @@ function OrderView() {
             <p className="m-0 -mt-1 text-center text-[11px] text-sub">{pick(L.uploadHelp, lang)}</p>
           </section>
         )}
+
+        {order.status === 'aktif' && <RoamingActivationGuide operator={order.operator} lang={lang} />}
 
         {err && <p className="m-0 rounded-xl bg-[#FDE2E0] px-3 py-2 text-xs font-semibold text-[#9B1C14]">{err}</p>}
 
