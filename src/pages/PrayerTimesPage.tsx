@@ -1,4 +1,5 @@
 import { useMemo, useState, type ReactNode } from 'react';
+import { ahad } from '../lib/hari';
 import { Link } from 'react-router';
 import {
   Bell,
@@ -248,13 +249,13 @@ export default function PrayerTimesPage() {
   const mins = Math.max(0, Math.ceil((next.time.getTime() - now.getTime()) / 60000));
 
   const dayRef = rows.find((r) => r.key === 'dhuhr')!.time;
-  const gregorian = new Intl.DateTimeFormat(lang === 'en' ? 'en-GB' : 'id-ID', {
+  const gregorian = ahad(new Intl.DateTimeFormat(lang === 'en' ? 'en-GB' : 'id-ID', {
     weekday: 'long',
     day: '2-digit',
     month: 'long',
     year: 'numeric',
     timeZone: loc.tz,
-  }).format(dayRef);
+  }).format(dayRef));
   const tzAbbr = new Intl.DateTimeFormat('en-US', { timeZone: loc.tz, timeZoneName: 'short' }).formatToParts(now).find((p) => p.type === 'timeZoneName')?.value;
   const tzLabel =
     loc.country === 'ID' ? ({ 'Asia/Jakarta': 'WIB', 'Asia/Pontianak': 'WIB', 'Asia/Makassar': 'WITA', 'Asia/Jayapura': 'WIT' } as Record<string, string>)[loc.tz] : loc.tz === 'Asia/Riyadh' ? 'AST' : tzAbbr;
