@@ -13,6 +13,15 @@ export interface VideoChannel {
   name: string;
   category: VideoCategory;
   desc: Bi;
+  /** Kanal multibahasa: hanya tampilkan video berbahasa Indonesia. */
+  onlyIndonesian?: boolean;
+}
+
+/** Judul video terjemahan berbahasa Indonesia (bukan Melayu/bahasa lain). */
+export function isIndonesianTitle(title: string): boolean {
+  if (/melayu|الملايوية|jumaat/i.test(title)) return false;
+  if (/indonesia|الإندونيسية/i.test(title)) return true;
+  return /\b(khutbah|terjemahan|dengarkan|kajian|ceramah)\b/i.test(title);
 }
 
 export const VIDEO_CHANNELS: VideoChannel[] = [
@@ -32,13 +41,15 @@ export const VIDEO_CHANNELS: VideoChannel[] = [
     handle: 'PRAGOVSA',
     name: 'Presidensi Urusan Agama Haramain',
     category: 'khutbah',
+    onlyIndonesian: true,
     desc: { id: 'Kanal induk: dauroh, acara khusus, terjemahan khutbah Jumat', en: 'Main channel: courses, special events, Friday sermon translations' },
   },
   {
     handle: 'Al-haramain-Sermons',
     name: 'Al-haramain Sermons',
     category: 'khutbah',
-    desc: { id: 'Arsip khutbah Jumat dengan terjemahan Indonesia & Melayu', en: 'Friday sermon archive with Indonesian & Malay translation' },
+    onlyIndonesian: true,
+    desc: { id: 'Arsip khutbah Jumat dengan terjemahan Indonesia', en: 'Friday sermon archive with Indonesian & Malay translation' },
   },
   {
     handle: 'sualruhaily',
