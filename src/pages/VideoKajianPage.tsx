@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ExternalLink, PlayCircle, Star } from 'lucide-react';
 import { pick, useI18n } from '../i18n';
-import { EXTRA_LINKS, VIDEO_CATEGORIES, VIDEO_CHANNELS, type VideoCategory } from '../data/videoChannels';
+import { EXTRA_LINKS, VIDEO_CATEGORIES, VIDEO_CHANNELS, VIDEO_LANGS, videoLang, type VideoCategory, type VideoLang } from '../data/videoChannels';
 import { fetchChannelVideos, fetchContent, timeAgo, ytThumb, type FeedVideo } from '../lib/content';
 import { trackEvent } from '../lib/analytics';
 import { PageHeader } from '../components/PageHeader';
@@ -45,6 +45,7 @@ export default function VideoKajianPage() {
   const [picks, setPicks] = useState<{ id: string; title: string; channel?: string; published?: string }[]>([]);
   const [feeds, setFeeds] = useState<Record<string, FeedVideo[] | 'error' | undefined>>({});
   const [playing, setPlaying] = useState<SheetVideo | null>(null);
+  const [vLang, setVLang] = useState<VideoLang | 'all'>('id');
 
   // Video pilihan admin
   useEffect(() => {
@@ -81,8 +82,17 @@ export default function VideoKajianPage() {
     ...(picks.length ? [{ value: 'pilihan' as Filter, label: t('video_picks') }] : []),
     ...VIDEO_CATEGORIES.map((c) => ({ value: c.value as Filter, label: pick(c.label, lang) })),
   ];
-  const list = filter === 'pilihan' ? undefined : feeds[filter];
+  const raw = filter === 'pilihan' ? undefined : feeds[filter];
   const channels = filter === 'pilihan' ? [] : VIDEO_CHANNELS.filter((c) => c.category === filter);
+  // Kanal khutbah multibahasa: pilihan bahasa, bawaan Indonesia
+  const multiling = channels.some((c) => c.multilingual);
+  const present = Array.isArray(raw) ? new Set(raw.map((v) => videoLang(v.title))) : new Set<VideoLang>();
+  const langOptions = [
+    ...VIDEO_LANGS.filter((l) => l.value === 'id' || present.has(l.value)),
+    { value: 'all' as const, label: lang === 'en' ? 'All languages' : 'Semua bahasa' },
+  ];
+  const list = multiling && Array.isArray(raw) && vLang !== 'all' ? raw.filter((v) => videoLang(v.title) === vLang) : raw;
+  const langEmpty = multiling && Array.isArray(raw) && raw.length > 0 && Array.isArray(list) && list.length === 0;
 
   return (
     <div>
@@ -111,7 +121,20 @@ export default function VideoKajianPage() {
           <>
             <section>
               <SectionTitle>{t('video_latest')}</SectionTitle>
-              {list === undefined ? (
+              {multiling && Array.isArray(raw) && raw.length > 0 && (
+                <div className="mb-3">
+                  <Chips label={lang === 'en' ? 'Language' : 'Bahasa'} options={langOptions} value={vLang} onChange={setVLang} />
+                </div>
+              )}
+              {langEmpty ? (
+                <Card className="p-4">
+                  <p className="m-0 text-[13px] text-muted">
+                    {lang === 'en'
+                      ? 'No recent videos in this language yet. Translations are usually uploaded after Friday prayer.'
+                      : 'Belum ada video terbaru dalam bahasa ini. Terjemahan khutbah biasanya diunggah setelah shalat Jumat.'}
+                  </p>
+                </Card>
+              ) : list === undefined ? (
                 <div className="flex flex-col gap-3.5" role="status" aria-label={t('loading')}>
                   {[0, 1, 2, 3].map((i) => (
                     <div key={i} className="flex gap-3">
