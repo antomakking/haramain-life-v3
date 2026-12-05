@@ -42,6 +42,11 @@ const L = {
   stockLeft: { id: 'Sisa {n}', en: '{n} left' },
   cartTitle: { id: 'Keranjang belanja', en: 'Shopping cart' },
   cartEmpty: { id: 'Keranjang masih kosong.', en: 'Your cart is empty.' },
+  unpaid: { id: 'Pesanan belum dibayar', en: 'Unpaid orders' },
+  payNow: { id: 'Lanjut bayar', en: 'Pay now' },
+  seeOrder: { id: 'Lihat', en: 'View' },
+  newItems: { id: 'Barang baru di keranjang', en: 'New items in cart' },
+  unpaidBanner: { id: '{n} pesanan belum dibayar', en: '{n} unpaid order(s)' },
   subtotal: { id: 'Subtotal', en: 'Subtotal' },
   shipNote: {
     id: 'Ongkir oleh-oleh dihitung admin sesuai alamat Anda, lalu total pembayaran muncul di halaman pesanan.',
@@ -143,7 +148,7 @@ function ComingSoon() {
 
 function StoreShop() {
   const { t, lang } = useI18n();
-  const { cart, cartCount, addToCart } = useAppState();
+  const { cart, addToCart, setCartQty } = useAppState();
   const [products, setProducts] = useState<StoreProduct[] | null>(null);
   const [loadErr, setLoadErr] = useState(false);
   const [orders, setOrders] = useState<StoreOrder[]>([]);
@@ -162,6 +167,22 @@ function StoreShop() {
   };
   useEffect(load, []);
 
+  // Rapikan keranjang sesuai katalog terbaru: buang produk yang sudah tidak dijual
+  // (termasuk sisa katalog lama), e-book maks. 1, oleh-oleh tidak melebihi stok.
+  useEffect(() => {
+    if (!products) return;
+    Object.entries(cart).forEach(([id, qty]) => {
+      const p = products.find((x) => x.id === id);
+      const max = !p ? 0 : p.category === 'ebook' ? 1 : p.stock ?? 20;
+      if (qty > max) setCartQty(id, max);
+    });
+  }, [products, cart, setCartQty]);
+
+  // Angka keranjang hanya dihitung dari produk yang memang ada & tersedia
+  const cartCount = products
+    ? Object.entries(cart).reduce((n, [id, qty]) => (products.some((p) => p.id === id) ? n + qty : n), 0)
+    : 0;
+
   const shown = useMemo(() => {
     const term = q.trim().toLowerCase();
     return (products ?? []).filter(
@@ -171,6 +192,9 @@ function StoreShop() {
 
   const title = cat === 'all' ? t('all_products') : cat === 'ebook' ? t('cat_ebook') : t('cat_gift');
   const recent = orders.filter((o) => o.status !== 'dibatalkan').slice(0, 5);
+  // Pesanan yang sudah dibuat tapi belum dibayar ikut tampil & terhitung di keranjang
+  const unpaid = orders.filter((o) => o.status === 'menunggu_ongkir' || o.status === 'menunggu_bayar');
+  const badge = cartCount + unpaid.length;
 
   return (
     <>
@@ -181,13 +205,13 @@ function StoreShop() {
           <button
             type="button"
             onClick={() => setCartOpen(true)}
-            aria-label={`${t('cart')} (${cartCount})`}
+            aria-label={`${t('cart')} (${badge})`}
             className="relative flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full border border-ink-edge bg-transparent text-white"
           >
             <ShoppingCart aria-hidden size={22} />
-            {cartCount > 0 && (
+            {badge > 0 && (
               <span className="absolute -top-1 -right-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-gold px-1 text-[11px] font-extrabold text-ink">
-                {cartCount}
+                {badge}
               </span>
             )}
           </button>
@@ -313,6 +337,16 @@ function StoreShop() {
           </ul>
         </section>
 
+        {cartCount === 0 && unpaid.length > 0 && (
+          <button
+            type="button"
+            onClick={() => setCartOpen(true)}
+            className="sticky bottom-[calc(96px+env(safe-area-inset-bottom))] z-20 flex h-13 min-h-12 cursor-pointer items-center justify-center gap-2 rounded-2xl border-0 bg-gold text-[15px] font-extrabold text-ink shadow-lg"
+          >
+            <ShoppingCart aria-hidden size={18} /> {pick(L.unpaidBanner, lang).replace('{n}', String(unpaid.length))} · {pick(L.payNow, lang)}
+          </button>
+        )}
+
         {cartCount > 0 && (
           <button
             type="button"
@@ -332,12 +366,12 @@ function StoreShop() {
           {pick(L.help, lang)}
         </a>
       </Page>
-      {cartOpen && <CartSheet products={products ?? []} onClose={() => setCartOpen(false)} />}
+      {cartOpen && <CartSheet products={products ?? []} unpaid={unpaid} onClose={() => setCartOpen(false)} />}
     </>
   );
 }
 
-function CartSheet({ products, onClose }: { products: StoreProduct[]; onClose: () => void }) {
+function CartSheet({ products, unpaid, onClose }: { products: StoreProduct[]; unpaid: StoreOrder[]; onClose: () => void }) {
   const { lang } = useI18n();
   const { profile } = useAuth();
   const { cart, setCartQty, clearCart } = useAppState();
@@ -366,14 +400,6 @@ function CartSheet({ products, onClose }: { products: StoreProduct[]; onClose: (
   const phoneValid = phoneOk(phone);
   const addrValid = !physical || (address.trim().length >= 10 && city.trim().length >= 3 && province.trim().length >= 3 && /^\d{5}$/.test(postal));
   const canSubmit = lines.length > 0 && phoneValid && name.trim().length >= 2 && addrValid && !busy;
-
-  // Buang item yang produknya sudah tidak aktif
-  useEffect(() => {
-    if (products.length === 0) return;
-    Object.keys(cart).forEach((id) => {
-      if (!products.some((p) => p.id === id)) setCartQty(id, 0);
-    });
-  }, [products, cart, setCartQty]);
 
   useEffect(() => {
     const prev = document.body.style.overflow;
@@ -434,8 +460,38 @@ function CartSheet({ products, onClose }: { products: StoreProduct[]; onClose: (
           </button>
         </div>
 
+        {unpaid.length > 0 && (
+          <>
+            <p className="m-0 text-[15px] font-extrabold">{pick(L.unpaid, lang)}</p>
+            <Card className="overflow-hidden">
+              {unpaid.map((o) => (
+                <div key={o.id} className="flex items-center gap-3 border-b border-line-soft p-3 last:border-b-0">
+                  <div className="min-w-0 flex-1">
+                    <p className="m-0 truncate text-[13px] font-bold">
+                      {o.items.map((i) => `${itemName(i, lang)}${i.qty > 1 ? ` ×${i.qty}` : ''}`).join(', ')}
+                    </p>
+                    <p className="m-0 text-[11px] text-muted">
+                      {o.code} · {o.amount !== null ? rupiah(o.amount) : rupiah(o.subtotal)}
+                    </p>
+                    <span className="mt-1 block">
+                      <StoreStatusChip status={o.status} lang={lang} />
+                    </span>
+                  </div>
+                  <Link
+                    to={`/store/pesanan/${o.id}`}
+                    className="flex h-9 shrink-0 items-center rounded-xl bg-ink px-3 text-xs font-bold text-white no-underline"
+                  >
+                    {pick(o.status === 'menunggu_bayar' ? L.payNow : L.seeOrder, lang)}
+                  </Link>
+                </div>
+              ))}
+            </Card>
+            {lines.length > 0 && <p className="m-0 mt-1 text-[15px] font-extrabold">{pick(L.newItems, lang)}</p>}
+          </>
+        )}
+
         {lines.length === 0 ? (
-          <p className="m-0 py-6 text-center text-sm text-muted">{pick(L.cartEmpty, lang)}</p>
+          unpaid.length === 0 && <p className="m-0 py-6 text-center text-sm text-muted">{pick(L.cartEmpty, lang)}</p>
         ) : (
           <>
             <Card className="overflow-hidden">
