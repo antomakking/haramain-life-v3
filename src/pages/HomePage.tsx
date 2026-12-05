@@ -52,7 +52,7 @@ function QuranCard() {
   );
 }
 
-type Badge = 'live' | 'new' | 'login';
+type Badge = 'live' | 'new' | 'login' | 'soon';
 const menus: { to: string; label: TKey; Icon: LucideIcon; badge?: Badge }[] = [
   // Ibadah harian
   { to: '/jadwal-shalat', label: 'menu_prayer', Icon: Clock },
@@ -80,13 +80,14 @@ const badgeStyle: Record<Badge, string> = {
   live: 'bg-live text-white',
   new: 'bg-gold text-ink',
   login: 'bg-ink text-white',
+  soon: 'bg-ink text-gold',
 };
-const badgeKey: Record<Badge, TKey> = { live: 'badge_live', new: 'badge_new', login: 'badge_login' };
+const badgeKey: Record<Badge, TKey> = { live: 'badge_live', new: 'badge_new', login: 'badge_login', soon: 'badge_soon' };
 
 export default function HomePage() {
   const { t, lang, setLang } = useI18n();
   const { city } = useAppState();
-  const { user, displayName } = useAuth();
+  const { user, displayName, isAdmin } = useAuth();
   const now = useNow(1000 * 15);
   const next = nextPrayer(city, now);
   const left = remaining(next.time, now);
@@ -177,7 +178,10 @@ export default function HomePage() {
 
       {/* Grid menu */}
       <nav aria-label="Menu" className="grid grid-cols-4 gap-x-2.5 gap-y-[22px] px-5 pt-[26px]">
-        {menus.map(({ to, label, Icon, badge }) => (
+        {menus.map(({ to, label, Icon, badge: base }) => {
+          // Paket Roaming sementara hanya untuk admin; pengguna lain melihat label SEGERA.
+          const badge: Badge | undefined = to === '/roaming' ? (isAdmin ? 'new' : 'soon') : base;
+          return (
           <Link key={to} to={to === '/live' ? `/live/${city}` : to} className="flex flex-col items-center gap-2">
             <span className="relative flex h-16 w-16 items-center justify-center rounded-[20px] border border-line bg-white">
               <span className="flex h-10 w-10 items-center justify-center rounded-[13px] bg-mint">
@@ -193,7 +197,8 @@ export default function HomePage() {
             </span>
             <span className="text-center text-xs leading-tight font-semibold">{t(label)}</span>
           </Link>
-        ))}
+          );
+        })}
       </nav>
 
       {/* Al-Qur'an */}

@@ -62,6 +62,7 @@ const dict = {
   badge_live: { id: 'LIVE', en: 'LIVE' },
   badge_new: { id: 'BARU', en: 'NEW' },
   badge_login: { id: 'LOGIN', en: 'LOGIN' },
+  badge_soon: { id: 'SEGERA', en: 'SOON' },
 
   // Shalat
   fajr: { id: 'Subuh', en: 'Fajr' },
