@@ -9,6 +9,8 @@ interface AppStateValue {
   cart: Record<string, number>;
   cartCount: number;
   addToCart: (productId: string) => void;
+  setCartQty: (productId: string, qty: number) => void;
+  clearCart: () => void;
   reminders: Reminders;
   toggleReminder: (key: string) => void;
   adhanEnabled: boolean;
@@ -52,6 +54,17 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
     setCart((prev) => ({ ...prev, [id]: (prev[id] ?? 0) + 1 }));
   }, []);
 
+  const setCartQty = useCallback((id: string, qty: number) => {
+    setCart((prev) => {
+      const next = { ...prev };
+      if (qty <= 0) delete next[id];
+      else next[id] = Math.min(qty, 20);
+      return next;
+    });
+  }, []);
+
+  const clearCart = useCallback(() => setCart({}), []);
+
   const toggleReminder = useCallback((key: string) => {
     setReminders((prev) => ({ ...prev, [key]: !prev[key] }));
   }, []);
@@ -64,8 +77,8 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
   const cartCount = Object.values(cart).reduce((s, n) => s + n, 0);
 
   const value = useMemo(
-    () => ({ city, setCity, cart, cartCount, addToCart, reminders, toggleReminder, adhanEnabled, setAdhanEnabled }),
-    [city, setCity, cart, cartCount, addToCart, reminders, toggleReminder, adhanEnabled, setAdhanEnabled],
+    () => ({ city, setCity, cart, cartCount, addToCart, setCartQty, clearCart, reminders, toggleReminder, adhanEnabled, setAdhanEnabled }),
+    [city, setCity, cart, cartCount, addToCart, setCartQty, clearCart, reminders, toggleReminder, adhanEnabled, setAdhanEnabled],
   );
   return <AppStateContext.Provider value={value}>{children}</AppStateContext.Provider>;
 }

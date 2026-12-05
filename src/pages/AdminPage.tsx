@@ -3,7 +3,7 @@
  * Teks sengaja hanya Bahasa Indonesia karena dipakai pengelola.
  */
 import { useCallback, useEffect, useState } from 'react';
-import { Link } from 'react-router';
+import { Link, useSearchParams } from 'react-router';
 import { Activity, CheckCircle2, Download, KeyRound, Mail, MapPin, MessageCircle, Phone, RefreshCw, Search, ShieldAlert } from 'lucide-react';
 import { useAuth } from '../state/Auth';
 import { AST_TZ } from '../lib/prayer';
@@ -13,6 +13,8 @@ import ContentAdmin from './admin/ContentAdmin';
 import SaranAdmin from './admin/SaranAdmin';
 import UserActivity from './admin/UserActivity';
 import RoamingAdmin from './admin/RoamingAdmin';
+import StoreAdmin from './admin/StoreAdmin';
+import { adminCountStorePending } from '../lib/store';
 import { adminCountPending } from '../lib/roaming';
 import { countSaranBaru } from '../lib/saran';
 import { PageHeader } from '../components/PageHeader';
@@ -80,6 +82,9 @@ const EVENT_NAMES: Record<string, string> = {
   roaming_choose: 'Pilih paket roaming',
   roaming_order: 'Pesan paket roaming',
   roaming_proof: 'Unggah bukti transfer roaming',
+  store_order: 'Pesan di Store',
+  store_proof: 'Unggah bukti transfer Store',
+  ebook_download: 'Unduh e-book',
 };
 
 const LABELS: Record<string, string> = {
@@ -659,17 +664,22 @@ function Users() {
   );
 }
 
-type Tab = 'overview' | 'users' | 'logs' | 'roaming' | 'content' | 'saran';
+type Tab = 'overview' | 'users' | 'logs' | 'roaming' | 'store' | 'content' | 'saran';
+const TABS: Tab[] = ['overview', 'users', 'logs', 'roaming', 'store', 'content', 'saran'];
 
 export default function AdminPage() {
   const { user, isAdmin, loading } = useAuth();
-  const [tab, setTab] = useState<Tab>('overview');
+  const [params] = useSearchParams();
+  const initial = params.get('tab') as Tab | null;
+  const [tab, setTab] = useState<Tab>(initial && TABS.includes(initial) ? initial : 'overview');
+  const [storePending, setStorePending] = useState(0);
   const [saranBaru, setSaranBaru] = useState(0);
   const [roamingPending, setRoamingPending] = useState(0);
   useEffect(() => {
     if (!isAdmin) return;
     countSaranBaru().then(setSaranBaru);
     adminCountPending().then(setRoamingPending);
+    adminCountStorePending().then(setStorePending);
   }, [isAdmin, tab]);
 
   return (
@@ -685,6 +695,7 @@ export default function AdminPage() {
               { value: 'users', label: 'Pengguna' },
               { value: 'logs', label: 'Log' },
               { value: 'roaming', label: roamingPending ? `Roaming (${roamingPending})` : 'Roaming' },
+              { value: 'store', label: storePending ? `Store (${storePending})` : 'Store' },
               { value: 'content', label: 'Konten' },
               { value: 'saran', label: saranBaru ? `Saran (${saranBaru})` : 'Saran' },
             ]}
@@ -717,6 +728,8 @@ export default function AdminPage() {
           <SaranAdmin />
         ) : tab === 'roaming' ? (
           <RoamingAdmin />
+        ) : tab === 'store' ? (
+          <StoreAdmin />
         ) : (
           <Logs />
         )}

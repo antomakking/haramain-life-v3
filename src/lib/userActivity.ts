@@ -71,6 +71,7 @@ const FEATURES: [string, string][] = [
   ['/hotel-kuliner', 'Hotel & Kuliner'],
   ['/roaming', 'Paket Roaming'],
   ['/roaming/pesanan', 'Pesanan Roaming'],
+  ['/store/pesanan', 'Pesanan Store'],
   ['/kajian', 'Jadwal Kajian'],
   ['/belajar/haji', 'Belajar Haji'],
   ['/belajar/umrah', 'Belajar Umrah'],
