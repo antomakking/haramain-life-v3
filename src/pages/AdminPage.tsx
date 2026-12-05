@@ -12,6 +12,8 @@ import { whatsappUrl } from '../lib/phone';
 import ContentAdmin from './admin/ContentAdmin';
 import SaranAdmin from './admin/SaranAdmin';
 import UserActivity from './admin/UserActivity';
+import RoamingAdmin from './admin/RoamingAdmin';
+import { adminCountPending } from '../lib/roaming';
 import { countSaranBaru } from '../lib/saran';
 import { PageHeader } from '../components/PageHeader';
 import { Card, Chips, DarkSegmented, Page, SectionTitle } from '../components/ui';
@@ -75,6 +77,9 @@ const EVENT_NAMES: Record<string, string> = {
   play_video: 'Putar video kajian',
   quran_mark: 'Tandai batas bacaan Al-Qur\'an',
   page_time: 'Lama di halaman',
+  roaming_choose: 'Pilih paket roaming',
+  roaming_order: 'Pesan paket roaming',
+  roaming_proof: 'Unggah bukti transfer roaming',
 };
 
 const LABELS: Record<string, string> = {
@@ -654,14 +659,17 @@ function Users() {
   );
 }
 
-type Tab = 'overview' | 'users' | 'logs' | 'content' | 'saran';
+type Tab = 'overview' | 'users' | 'logs' | 'roaming' | 'content' | 'saran';
 
 export default function AdminPage() {
   const { user, isAdmin, loading } = useAuth();
   const [tab, setTab] = useState<Tab>('overview');
   const [saranBaru, setSaranBaru] = useState(0);
+  const [roamingPending, setRoamingPending] = useState(0);
   useEffect(() => {
-    if (isAdmin) countSaranBaru().then(setSaranBaru);
+    if (!isAdmin) return;
+    countSaranBaru().then(setSaranBaru);
+    adminCountPending().then(setRoamingPending);
   }, [isAdmin, tab]);
 
   return (
@@ -676,6 +684,7 @@ export default function AdminPage() {
               { value: 'overview', label: 'Ringkasan' },
               { value: 'users', label: 'Pengguna' },
               { value: 'logs', label: 'Log' },
+              { value: 'roaming', label: roamingPending ? `Roaming (${roamingPending})` : 'Roaming' },
               { value: 'content', label: 'Konten' },
               { value: 'saran', label: saranBaru ? `Saran (${saranBaru})` : 'Saran' },
             ]}
@@ -706,6 +715,8 @@ export default function AdminPage() {
           <ContentAdmin />
         ) : tab === 'saran' ? (
           <SaranAdmin />
+        ) : tab === 'roaming' ? (
+          <RoamingAdmin />
         ) : (
           <Logs />
         )}
