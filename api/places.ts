@@ -68,24 +68,25 @@ function query(city: City, kind: Kind) {
 }
 
 async function overpass(q: string): Promise<OsmEl[]> {
-  let last: unknown;
+  const errors: string[] = [];
   for (const url of ENDPOINTS) {
     try {
-      const res = await fetch(url, {
-        method: 'POST',
-        headers: { 'content-type': 'application/x-www-form-urlencoded', 'user-agent': 'HaramainLife/3.0 (+https://haramainlife.com)' },
-        body: `data=${encodeURIComponent(q)}`,
+      // GET lebih didukung semua server Overpass dibanding POST
+      const res = await fetch(`${url}?data=${encodeURIComponent(q)}`, {
+        headers: { accept: 'application/json', 'user-agent': 'HaramainLife/3.0 (+https://haramainlife.com)' },
         signal: AbortSignal.timeout(25_000),
       });
-      if (!res.ok) throw new Error(`${url}: HTTP ${res.status}`);
-      const json = (await res.json()) as { elements?: OsmEl[]; remark?: string };
-      if (!json.elements) throw new Error(`${url}: ${json.remark ?? 'tanpa data'}`);
+      const text = await res.text();
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      if (!text.trimStart().startsWith('{')) throw new Error(text.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 120));
+      const json = JSON.parse(text) as { elements?: OsmEl[]; remark?: string };
+      if (!json.elements?.length) throw new Error(json.remark ?? 'tanpa data');
       return json.elements;
     } catch (e) {
-      last = e;
+      errors.push(`${new URL(url).host}: ${(e as Error).message}`);
     }
   }
-  throw last instanceof Error ? last : new Error('Overpass tidak bisa dihubungi');
+  throw new Error(errors.join(' | '));
 }
 
 const pickName = (t: Record<string, string>) => t['name:id'] || t['name:en'] || t.name;
