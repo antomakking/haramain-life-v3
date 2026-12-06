@@ -56,7 +56,7 @@ const dict = {
   menu_prayer: { id: 'Jadwal Shalat', en: 'Prayer Times' },
   menu_imam: { id: 'Imam & Muadzin', en: 'Imams & Muadhins' },
   menu_estimator: { id: 'Estimasi Manasik', en: 'Umrah Estimator' },
-  menu_map: { id: 'Peta Haramain', en: 'Haramain Map' },
+  menu_map: { id: 'Peta & Fasilitas', en: 'Map & Facilities' },
   menu_trend: { id: 'Tren Keramaian', en: 'Crowd Trends' },
   menu_journal: { id: 'Jurnal Ibadah', en: 'Worship Journal' },
   badge_live: { id: 'LIVE', en: 'LIVE' },
@@ -226,8 +226,8 @@ const dict = {
   est_copied: { id: 'Rencana tersalin', en: 'Plan copied' },
 
   // Peta
-  map_title: { id: 'Peta Haramain', en: 'Haramain Map' },
-  map_sub: { id: 'Pintu masuk, titik suci & layanan kesehatan', en: 'Gates, sacred spots & health services' },
+  map_title: { id: 'Peta & Fasilitas', en: 'Map & Facilities' },
+  map_sub: { id: 'Pintu masuk, titik suci & fasilitas masjid', en: 'Gates, sacred spots & mosque facilities' },
   map_selected: { id: 'TITIK TERPILIH', en: 'SELECTED POINT' },
   map_directions: { id: 'Petunjuk arah', en: 'Directions' },
   map_all: { id: 'Semua', en: 'All' },
@@ -334,7 +334,6 @@ const dict = {
   menu_dua: { id: 'Dzikir & Doa', en: 'Dhikr & Duas' },
   menu_roaming: { id: 'Paket Roaming', en: 'Roaming Data' },
   menu_hotel: { id: 'Hotel & Kuliner', en: 'Hotels & Food' },
-  menu_facilities: { id: 'Fasilitas Masjid', en: 'Mosque Facilities' },
   menu_kajian: { id: 'Jadwal Kajian', en: 'Lessons' },
   menu_live: { id: 'Live Haramain', en: 'Live Haramain' },
   menu_kajian_all: { id: 'Kajian', en: 'Lessons' },

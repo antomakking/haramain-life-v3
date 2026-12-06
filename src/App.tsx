@@ -28,7 +28,6 @@ const DuaPage = lazy(() => import('./pages/DuaPage'));
 const RoamingPage = lazy(() => import('./pages/RoamingPage'));
 const RoamingOrderPage = lazy(() => import('./pages/RoamingOrderPage'));
 const StoreOrderPage = lazy(() => import('./pages/StoreOrderPage'));
-const FasilitasPage = lazy(() => import('./pages/FasilitasPage'));
 const KajianPage = lazy(() => import('./pages/KajianPage'));
 const BelajarPage = lazy(() => import('./pages/BelajarPage'));
 const ArabicPage = lazy(() => import('./pages/ArabicPage'));
@@ -71,7 +70,7 @@ export default function App() {
           <Route path="imam/murottal" element={<Lazy><MurottalPage /></Lazy>} />
           <Route path="estimasi" element={<Lazy><EstimatorPage /></Lazy>} />
           <Route path="peta" element={<Lazy><GateMapPage /></Lazy>} />
-          <Route path="fasilitas" element={<Lazy><FasilitasPage /></Lazy>} />
+          <Route path="fasilitas" element={<Navigate to="/peta?tab=fasilitas" replace />} />
           <Route path="tren" element={<Lazy><CrowdTrendPage /></Lazy>} />
           <Route path="jurnal" element={<Lazy><JournalPage /></Lazy>} />
           <Route path="audio-adzan" element={<Lazy><AudioPage /></Lazy>} />
