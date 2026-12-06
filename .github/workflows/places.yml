@@ -1,0 +1,42 @@
+name: Perbarui data Hotel & Kuliner (OpenStreetMap)
+
+# Sebulan sekali (dan bisa dijalankan manual) mengambil data OSM terbaru,
+# lalu mengajukannya sebagai PR. Data baru tayang setelah PR di-merge.
+on:
+  schedule:
+    - cron: '17 21 1 * *' # tanggal 2 tiap bulan, 00:17 AST
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Ambil data dari OpenStreetMap
+        run: node scripts/fetch-places.mjs
+      - name: Ajukan PR bila ada perubahan
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          git add public/data/places
+          if git diff --cached --quiet; then
+            echo "Data tidak berubah."
+            exit 0
+          fi
+          BRANCH="data-places-$(date -u +%Y%m%d%H%M)"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898299+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$BRANCH"
+          git commit -m "Data Hotel & Kuliner: pembaruan dari OpenStreetMap"
+          git push origin "$BRANCH"
+          gh pr create --base main --head "$BRANCH" \
+            --title "Data Hotel & Kuliner: pembaruan $(date -u +%Y-%m-%d)" \
+            --body "Pembaruan otomatis data hotel & tempat makan radius 10 km dari OpenStreetMap (© kontributor OpenStreetMap, ODbL). Merge untuk menayangkan."

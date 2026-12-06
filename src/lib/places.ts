@@ -32,14 +32,28 @@ export function cachedPlaces(city: City, kind: PlaceKind): OsmPlace[] | null {
   }
 }
 
-export async function fetchPlaces(city: City, kind: PlaceKind): Promise<OsmPlace[]> {
-  const res = await fetch(`/api/places?city=${city}&kind=${kind}`);
+async function get(url: string): Promise<OsmPlace[]> {
+  const res = await fetch(url);
   const json = (await res.json().catch(() => ({}))) as { places?: OsmPlace[]; error?: string };
   if (!res.ok || !json.places?.length) throw new Error(json.error || `HTTP ${res.status}`);
+  return json.places;
+}
+
+/**
+ * Berkas statis /data/places/<kota>-<jenis>.json (diperbarui bulanan lewat PR)
+ * dibaca lebih dulu; bila belum ada, ambil langsung lewat /api/places.
+ */
+export async function fetchPlaces(city: City, kind: PlaceKind): Promise<OsmPlace[]> {
+  let places: OsmPlace[];
   try {
-    localStorage.setItem(key(city, kind), JSON.stringify({ at: Date.now(), places: json.places }));
+    places = await get(`/data/places/${city}-${kind}.json`);
+  } catch {
+    places = await get(`/api/places?city=${city}&kind=${kind}`);
+  }
+  try {
+    localStorage.setItem(key(city, kind), JSON.stringify({ at: Date.now(), places }));
   } catch {
     /* penyimpanan penuh */
   }
-  return json.places;
+  return places;
 }

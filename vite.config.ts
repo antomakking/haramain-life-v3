@@ -39,7 +39,7 @@ export default defineConfig(() => {
           navigateFallback: '/index.html',
           navigateFallbackDenylist: [/^\/api\//],
           globPatterns: ['**/*.{js,css,html,ico,png,svg,woff,woff2,json,xml,txt}'],
-          globIgnores: ['assets/aistudio/**', '**/assets/aistudio/**', 'data/lokasi/**'],
+          globIgnores: ['assets/aistudio/**', '**/assets/aistudio/**', 'data/lokasi/**', 'data/places/**'],
           runtimeCaching: [
             {
               // Suara frasa Bahasa Arab (dibuat sekali di server, tidak berubah)
@@ -56,6 +56,12 @@ export default defineConfig(() => {
               urlPattern: ({ url }) => url.pathname.startsWith('/data/lokasi/'),
               handler: 'StaleWhileRevalidate',
               options: { cacheName: 'lokasi-data', expiration: { maxEntries: 60 } },
+            },
+            {
+              // Data Hotel & Kuliner (OpenStreetMap), dimuat saat halamannya dibuka
+              urlPattern: ({ url }) => url.pathname.startsWith('/data/places/'),
+              handler: 'StaleWhileRevalidate',
+              options: { cacheName: 'places-data', expiration: { maxEntries: 8 }, cacheableResponse: { statuses: [200] } },
             },
             {
               urlPattern: /^https:\/\/fonts\.googleapis\.com\/.*/i,
