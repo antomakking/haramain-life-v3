@@ -11,6 +11,9 @@
     },
     "api/tts.ts": {
       "maxDuration": 60
+    },
+    "api/places.ts": {
+      "maxDuration": 60
     }
   }
 }
