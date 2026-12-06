@@ -65,6 +65,7 @@ const FEATURES: [string, string][] = [
   ['/audio-adzan', 'Audio Adzan'],
   ['/estimasi', 'Estimasi Manasik'],
   ['/peta', 'Peta Haramain'],
+  ['/fasilitas', 'Fasilitas Masjid'],
   ['/tren', 'Tren Keramaian'],
   ['/jurnal', 'Jurnal Ibadah'],
   ['/doa', 'Dzikir & Doa'],

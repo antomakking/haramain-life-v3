@@ -1,5 +1,5 @@
 import { Link } from 'react-router';
-import { ArrowRight, Hotel, BarChart3, Bell, BookOpen, BookOpenText, Calculator, Clock, GraduationCap, CloudSun, Compass, Siren, HandHeart, Images, Newspaper, Tent, Wifi, Landmark, Languages, Map, MapPinned, Mic2, Users, type LucideIcon, Headphones, Play } from 'lucide-react';
+import { ArrowRight, Hotel, BarChart3, Bell, BookOpen, BookOpenText, Calculator, Clock, GraduationCap, CloudSun, Compass, Siren, HandHeart, Images, Newspaper, Tent, Wifi, Landmark, Languages, Map, MapPinned, Mic2, Users, type LucideIcon, Headphones, Play, Library } from 'lucide-react';
 import { useI18n, type TKey } from '../i18n';
 import { useAppState } from '../state/AppState';
 import { useAuth } from '../state/Auth';
@@ -63,6 +63,7 @@ const menus: { to: string; label: TKey; Icon: LucideIcon; badge?: Badge }[] = [
   { to: '/estimasi', label: 'menu_estimator', Icon: Calculator },
   { to: '/jurnal', label: 'menu_journal', Icon: BookOpen },
   { to: '/peta', label: 'menu_map', Icon: Map },
+  { to: '/fasilitas', label: 'menu_facilities', Icon: Library, badge: 'new' },
   { to: '/tren', label: 'menu_trend', Icon: BarChart3 },
   // Ilmu
   { to: '/kajian', label: 'menu_kajian_all', Icon: GraduationCap },

@@ -334,6 +334,7 @@ const dict = {
   menu_dua: { id: 'Dzikir & Doa', en: 'Dhikr & Duas' },
   menu_roaming: { id: 'Paket Roaming', en: 'Roaming Data' },
   menu_hotel: { id: 'Hotel & Kuliner', en: 'Hotels & Food' },
+  menu_facilities: { id: 'Fasilitas Masjid', en: 'Mosque Facilities' },
   menu_kajian: { id: 'Jadwal Kajian', en: 'Lessons' },
   menu_live: { id: 'Live Haramain', en: 'Live Haramain' },
   menu_kajian_all: { id: 'Kajian', en: 'Lessons' },
