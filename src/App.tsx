@@ -70,6 +70,7 @@ export default function App() {
           <Route path="imam/murottal" element={<Lazy><MurottalPage /></Lazy>} />
           <Route path="estimasi" element={<Lazy><EstimatorPage /></Lazy>} />
           <Route path="peta" element={<Lazy><GateMapPage /></Lazy>} />
+          <Route path="fasilitas" element={<Navigate to="/peta?tab=fasilitas" replace />} />
           <Route path="tren" element={<Lazy><CrowdTrendPage /></Lazy>} />
           <Route path="jurnal" element={<Lazy><JournalPage /></Lazy>} />
           <Route path="audio-adzan" element={<Lazy><AudioPage /></Lazy>} />

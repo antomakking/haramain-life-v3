@@ -64,7 +64,7 @@ const FEATURES: [string, string][] = [
   ['/imam/murottal', 'Video Murottal'],
   ['/audio-adzan', 'Audio Adzan'],
   ['/estimasi', 'Estimasi Manasik'],
-  ['/peta', 'Peta Haramain'],
+  ['/peta', 'Peta & Fasilitas'],
   ['/tren', 'Tren Keramaian'],
   ['/jurnal', 'Jurnal Ibadah'],
   ['/doa', 'Dzikir & Doa'],

@@ -62,7 +62,7 @@ const menus: { to: string; label: TKey; Icon: LucideIcon; badge?: Badge }[] = [
   // Manasik
   { to: '/estimasi', label: 'menu_estimator', Icon: Calculator },
   { to: '/jurnal', label: 'menu_journal', Icon: BookOpen },
-  { to: '/peta', label: 'menu_map', Icon: Map },
+  { to: '/peta', label: 'menu_map', Icon: Map, badge: 'new' },
   { to: '/tren', label: 'menu_trend', Icon: BarChart3 },
   // Ilmu
   { to: '/kajian', label: 'menu_kajian_all', Icon: GraduationCap },
