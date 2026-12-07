@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import type { ZCity } from '../lib/zcity';
 import { useI18n } from '../i18n';
 import { useAppState } from '../state/AppState';
 import type { City } from '../lib/prayer';
@@ -51,6 +52,23 @@ export function DarkSegmented<T extends string>({
 }
 
 /** Pilihan kota Makkah/Madinah. Default memakai kota global aplikasi. */
+/** Pilihan kota untuk bagian Ziyarah (Makkah · Madinah · Thaif). */
+export function ZCityToggle({ value, onChange }: { value: ZCity; onChange: (c: ZCity) => void }) {
+  const { t } = useI18n();
+  return (
+    <DarkSegmented<ZCity>
+      label={t('choose_city')}
+      value={value}
+      onChange={onChange}
+      options={[
+        { value: 'makkah', label: t('makkah') },
+        { value: 'madinah', label: t('madinah') },
+        { value: 'taif', label: t('taif') },
+      ]}
+    />
+  );
+}
+
 export function CityToggle({ value, onChange }: { value?: City; onChange?: (c: City) => void }) {
   const { t } = useI18n();
   const app = useAppState();

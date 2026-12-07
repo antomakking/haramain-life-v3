@@ -2,10 +2,10 @@ import { useState } from 'react';
 import { useNavigate, useParams } from 'react-router';
 import { Building2, CalendarClock, ChevronDown, ExternalLink, GraduationCap, Info, MapPin, Sparkles } from 'lucide-react';
 import { useI18n } from '../i18n';
-import type { City } from '../lib/prayer';
+import { ZCITY_NAME, parseZCity, type ZCity } from '../lib/zcity';
 import { CAMPUSES, KOTA_INFO_UPDATED, OFFICIALS, OFFICIAL_GROUPS, mapsLink, type Campus, type Official, type OfficialGroup } from '../data/kotaInfo';
 import { PageHeader } from '../components/PageHeader';
-import { Card, CityToggle, Page, SectionTitle } from '../components/ui';
+import { Card, Page, SectionTitle, ZCityToggle } from '../components/ui';
 
 export type KotaInfoMode = 'pejabat' | 'kampus';
 
@@ -151,20 +151,21 @@ export default function KotaInfoPage({ mode }: { mode: KotaInfoMode }) {
   const { city: param } = useParams();
   const navigate = useNavigate();
   const { lang } = useI18n();
-  const city: City = param === 'madinah' ? 'madinah' : 'makkah';
-  const cityName = city === 'makkah' ? 'Makkah' : 'Madinah';
-  const setCity = (c: City) => navigate(`/ziyarah/${mode}/${c}`, { replace: true });
+  const city = parseZCity(param);
+  const cityName = ZCITY_NAME[city];
+  const setCity = (c: ZCity) => navigate(`/ziyarah/${mode}/${c}`, { replace: true });
 
-  const officials = OFFICIALS.filter((o) => o.city === city || o.city === 'both');
+  // 'both' = pengelola Haramain (Makkah & Madinah); alsoIn = pejabat wilayah yang juga membawahi kota lain
+  const officials = OFFICIALS.filter((o) => o.city === city || (o.city === 'both' && city !== 'taif') || o.alsoIn?.includes(city));
   const campuses = CAMPUSES.filter((c) => c.city === city);
 
   return (
     <div>
       <PageHeader
         title={mode === 'pejabat' ? `Pejabat Kota ${cityName}` : `Kampus di ${cityName}`}
-        subtitle={mode === 'pejabat' ? 'Pimpinan wilayah, pejabat teknis & pengelola Haramain' : 'Universitas dan lembaga ilmu beserta profil & lokasinya'}
+        subtitle={mode === 'pejabat' ? (city === 'taif' ? 'Pimpinan wilayah & pejabat teknis kota' : 'Pimpinan wilayah, pejabat teknis & pengelola Haramain') : 'Universitas dan lembaga ilmu beserta profil & lokasinya'}
       >
-        <CityToggle value={city} onChange={setCity} />
+        <ZCityToggle value={city} onChange={setCity} />
       </PageHeader>
       <Page>
         {lang === 'en' && <p className="m-0 rounded-xl bg-sand px-3 py-2 text-xs text-muted">Profiles are currently available in Indonesian.</p>}

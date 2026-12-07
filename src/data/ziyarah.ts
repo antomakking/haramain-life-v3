@@ -1,5 +1,5 @@
 /**
- * Tempat ziyarah penting di Makkah & Madinah.
+ * Tempat ziyarah penting di Makkah, Madinah & Thaif.
  *
  * Prinsip penyusunan:
  * - "Keutamaan" hanya diisi dengan dalil Al-Qur'an atau hadits yang dinilai shahih/hasan
@@ -10,7 +10,7 @@
  *   Fath al-Bari untuk Bukhari).
  * - Koordinat adalah titik perkiraan untuk navigasi.
  */
-import type { City } from '../lib/prayer';
+import type { ZCity } from '../lib/zcity';
 
 type Bi = { id: string; en: string };
 
@@ -22,7 +22,7 @@ export interface Dalil {
 
 export interface Ziyarah {
   id: string;
-  city: City;
+  city: ZCity;
   name: Bi;
   arabic: string;
   coords: [number, number];
@@ -699,7 +699,176 @@ const MAKKAH: Ziyarah[] = [
   },
 ];
 
-export const ZIYARAH: Ziyarah[] = [...MAKKAH, ...MADINAH];
+// ───────────────────────────── THAIF ─────────────────────────────
+const TAIF: Ziyarah[] = [
+  {
+    id: 'masjid-ibnu-abbas',
+    city: 'taif',
+    name: { id: 'Masjid Abdullah bin Abbas', en: 'Abdullah ibn Abbas Mosque' },
+    arabic: 'مسجد عبد الله بن عباس',
+    coords: [21.27042, 40.40831],
+    summary: { id: 'Masjid utama kota lama Thaif, dinamai dengan sahabat Abdullah bin Abbas yang wafat dan dimakamkan di Thaif.', en: 'The main mosque of old Ta’if, named after the Companion Abdullah ibn Abbas, who died and was buried in Ta’if.' },
+    history: [
+      {
+        id: 'Abdullah bin Abbas adalah sepupu Rasulullah ﷺ dan ulama tafsir para sahabat. Nabi ﷺ mendoakannya, “Ya Allah, ajarkanlah kepadanya Al-Kitab” (HR. Bukhari no. 75) dan “Ya Allah, pahamkanlah ia dalam agama” (HR. Bukhari no. 143). Di akhir hayatnya beliau tinggal di Thaif dan wafat di sana tahun 68 H (sejarawan).',
+        en: 'Abdullah ibn Abbas was the Prophet’s ﷺ cousin and the foremost Qur’an exegete among the Companions. The Prophet ﷺ prayed, “O Allah, teach him the Book” (Bukhari 75) and “O Allah, give him understanding of the religion” (Bukhari 143). He spent his last years in Ta’if and died there in 68 AH (historians).',
+      },
+      {
+        id: 'Masjid dibangun di dekat makam beliau dan diperbarui berkali-kali, antara lain pada masa Abbasiyah dan Utsmaniyah. Area pemakaman kini dipisahkan dari masjid dengan dinding. Masjid ini termasuk dalam tahap ketiga Proyek Putra Mahkota untuk pengembangan masjid bersejarah (Okaz).',
+        en: 'The mosque was built near his grave and renewed many times, including in the Abbasid and Ottoman eras. The cemetery is now separated from the mosque by a wall. It is part of phase three of the Crown Prince’s project to develop historical mosques (Okaz).',
+      },
+    ],
+    virtues: [],
+    noVirtueNote: {
+      id: 'Tidak ada dalil keutamaan khusus untuk shalat di masjid ini. Nilainya ada pada sejarah dan teladan Ibnu Abbas dalam menuntut ilmu.',
+      en: 'There is no specific evidence for extra merit in praying here. Its value lies in history and in Ibn Abbas’s example of seeking knowledge.',
+    },
+    lessons: [
+      { id: 'Doa Nabi ﷺ untuk Ibnu Abbas menunjukkan bahwa paham agama adalah karunia besar yang patut diminta kepada Allah.', en: 'The Prophet’s ﷺ prayer for Ibn Abbas shows that understanding of the religion is a great gift to ask Allah for.' },
+      { id: 'Ibnu Abbas tetap tekun menuntut ilmu dari para sahabat senior meski beliau sendiri kerabat Nabi ﷺ.', en: 'Ibn Abbas kept learning from senior Companions despite being the Prophet’s ﷺ own relative.' },
+    ],
+    adab: [
+      { id: 'Ziarah kubur disunnahkan dengan mengucapkan salam dan mendoakan ahli kubur, seperti doa “Assalamu’alaikum ahlad diyar minal mu’minin wal muslimin…” (HR. Muslim no. 974–975).', en: 'Visiting graves is Sunnah: greet and pray for the dead, e.g. “Peace be upon you, people of the abodes, believers and Muslims…” (Muslim 974–975).' },
+      { id: 'Jangan berdoa atau meminta kepada penghuni kubur, mengusap dinding/pagar makam, atau shalat menghadap kubur: “Janganlah kalian duduk di atas kubur dan jangan shalat menghadapnya” (HR. Muslim no. 972).', en: 'Do not pray to or ask from the dead, wipe the grave walls, or pray facing graves: “Do not sit on graves nor pray towards them” (Muslim 972).' },
+    ],
+  },
+  {
+    id: 'masjid-addas',
+    city: 'taif',
+    name: { id: 'Masjid Addas (Al-Matsnah)', en: 'Addas Mosque (al-Mathnah)' },
+    arabic: 'مسجد عداس',
+    coords: [21.25769, 40.39081],
+    summary: { id: 'Masjid kecil di kebun Al-Matsnah, dikaitkan dengan kisah Addas yang menemui Rasulullah ﷺ sepulang dakwah dari Thaif.', en: 'A small mosque in the al-Mathnah orchards, linked to the story of Addas meeting the Prophet ﷺ after his mission to Ta’if.' },
+    history: [
+      {
+        id: 'Pada tahun ke-10 kenabian, Rasulullah ﷺ berdakwah ke Thaif dan ditolak para pemuka Tsaqif. Beliau sendiri menyebut hari itu sebagai hari terberat yang beliau alami dari kaumnya, lebih berat daripada Perang Uhud (HR. Bukhari no. 3231, Muslim no. 1795).',
+        en: 'In the 10th year of prophethood, the Prophet ﷺ called the people of Ta’if to Islam and was rejected by the Thaqif chiefs. He himself described that day as the hardest he faced from his people, harder than Uhud (Bukhari 3231, Muslim 1795).',
+      },
+      {
+        id: 'Menurut kitab sirah (Ibnu Ishaq, Sirah Ibnu Hisyam), beliau lalu berteduh di kebun milik ‘Utbah dan Syaibah bin Rabi’ah. Budak mereka yang beragama Nasrani dari Ninawa, Addas, mengantarkan setangkai anggur, mendengar beliau membaca “Bismillah”, lalu masuk Islam. Riwayat ini masyhur dalam sirah namun sanadnya tidak sampai derajat shahih.',
+        en: 'According to the sirah (Ibn Ishaq, Ibn Hisham), he then rested in an orchard owned by ‘Utbah and Shaybah ibn Rabi’ah. Their Christian slave from Nineveh, Addas, brought him grapes, heard him say “Bismillah”, and embraced Islam. The account is well known in the sirah but its chain does not reach the level of sahih.',
+      },
+      {
+        id: 'Bangunan masjid yang ada sekarang dibangun jauh setelah masa Nabi ﷺ. Lokasinya di kawasan pertanian Al-Matsnah, dekat Masjid Al-Qanthorah (Al-Madhun) dari masa Utsmaniyah.',
+        en: 'The present building dates from long after the Prophet’s ﷺ time. It lies in the al-Mathnah farmland, near the Ottoman-era al-Qantarah (al-Madhun) Mosque.',
+      },
+    ],
+    virtues: [],
+    noVirtueNote: {
+      id: 'Tidak ada dalil keutamaan khusus untuk shalat di masjid ini. Lokasi persis peristiwa Addas pun hanya berdasarkan riwayat sirah dan tradisi setempat.',
+      en: 'There is no specific evidence for extra merit in praying here. Even the exact spot of the Addas story rests only on sirah reports and local tradition.',
+    },
+    lessons: [
+      { id: 'Kesabaran Nabi ﷺ: saat malaikat penjaga gunung menawarkan untuk menimpakan dua gunung kepada penduduk Makkah, beliau menjawab, “Aku berharap Allah mengeluarkan dari keturunan mereka orang yang menyembah Allah semata” (HR. Bukhari no. 3231, Muslim no. 1795).', en: 'The Prophet’s ﷺ patience: when the angel of the mountains offered to crush the people of Makkah between two mountains, he said, “I hope Allah will bring from their descendants people who worship Allah alone” (Bukhari 3231, Muslim 1795).' },
+      { id: 'Penolakan bukan akhir dakwah. Beberapa tahun kemudian Tsaqif masuk Islam dan menjadi pembela Islam.', en: 'Rejection is not the end of da’wah. Years later Thaqif accepted Islam and defended it.' },
+    ],
+    adab: [
+      { id: 'Tidak ada shalat atau doa khusus yang disyariatkan di sini; bila masuk masjid, cukup shalat tahiyatul masjid seperti di masjid lain.', en: 'No specific prayer or dua is prescribed here; on entering, pray tahiyyat al-masjid as in any mosque.' },
+      { id: 'Masjid Al-Kuu’ di dekatnya oleh sebagian peziarah disebut “Masjid Ali”, padahal tidak ada dasar bahwa Ali bin Abi Thalib menyertai Nabi ﷺ ke Thaif; masjid itu dibangun berabad-abad kemudian (Arab News, 2018).', en: 'The nearby al-Kou’ Mosque is called “Ali’s Mosque” by some visitors, but there is no basis that Ali accompanied the Prophet ﷺ to Ta’if; it was built centuries later (Arab News, 2018).' },
+      { id: 'Akses melalui jalan sempit di kebun dan masjid sempat tercatat tutup sementara di Google Maps; cek kondisi terbaru sebelum berangkat.', en: 'Access is via a narrow farm lane and the mosque has been listed as temporarily closed on Google Maps; check the latest status before going.' },
+    ],
+  },
+  {
+    id: 'miqat-qarnul-manazil',
+    city: 'taif',
+    name: { id: 'Miqat Qarnul Manazil (As-Sail Al-Kabir)', en: 'Miqat Qarn al-Manazil (As-Sayl al-Kabir)' },
+    arabic: 'ميقات قرن المنازل – السيل الكبير',
+    coords: [21.63269, 40.42756],
+    summary: { id: 'Miqat yang ditetapkan Rasulullah ﷺ untuk penduduk Najd, di jalur Riyadh–Thaif–Makkah.', en: 'The miqat the Prophet ﷺ set for the people of Najd, on the Riyadh–Ta’if–Makkah route.' },
+    history: [
+      {
+        id: 'Qarnul Manazil (disebut juga Qarnuts Tsa’alib) adalah lembah di utara kota Thaif. Masjid miqatnya kini dikenal sebagai As-Sail Al-Kabir, sekitar 75–80 km dari Masjidil Haram (Saudipedia).',
+        en: 'Qarn al-Manazil (also called Qarn ath-Tha’alib) is a valley north of Ta’if. Its miqat mosque is now known as As-Sayl al-Kabir, about 75–80 km from al-Masjid al-Haram (Saudipedia).',
+      },
+      {
+        id: 'Miqat ini juga dipakai jamaah dari kawasan Teluk dan sebagian jamaah luar negeri yang datang melalui Thaif atau Riyadh.',
+        en: 'It is also used by pilgrims from the Gulf and some international pilgrims arriving via Ta’if or Riyadh.',
+      },
+    ],
+    virtues: [
+      {
+        arabic: 'وَقَّتَ رَسُولُ اللَّهِ ﷺ لِأَهْلِ الْمَدِينَةِ ذَا الْحُلَيْفَةِ، وَلِأَهْلِ الشَّامِ الْجُحْفَةَ، وَلِأَهْلِ نَجْدٍ قَرْنَ الْمَنَازِلِ، وَلِأَهْلِ الْيَمَنِ يَلَمْلَمَ، هُنَّ لَهُنَّ وَلِمَنْ أَتَى عَلَيْهِنَّ مِنْ غَيْرِ أَهْلِهِنَّ مِمَّنْ أَرَادَ الْحَجَّ وَالْعُمْرَةَ',
+        text: { id: 'Ibnu Abbas berkata: “Rasulullah ﷺ menetapkan miqat bagi penduduk Madinah Dzulhulaifah, bagi penduduk Syam Al-Juhfah, bagi penduduk Najd Qarnul Manazil, dan bagi penduduk Yaman Yalamlam. Miqat-miqat itu untuk penduduknya dan untuk orang lain yang melewatinya yang hendak berhaji atau berumrah.”', en: 'Ibn Abbas said: “The Messenger of Allah ﷺ fixed Dhul-Hulayfah for Madinah, al-Juhfah for Sham, Qarn al-Manazil for Najd and Yalamlam for Yemen. They are for their people and for others passing them who intend Hajj or Umrah.”' },
+        ref: 'HR. Bukhari no. 1524, Muslim no. 1181',
+      },
+    ],
+    lessons: [
+      { id: 'Batas ibadah ditentukan oleh syariat; ketaatan pada batas itu adalah bagian dari ibadah.', en: 'The limits of worship are set by the Shari’ah; keeping them is part of worship.' },
+    ],
+    adab: [
+      { id: 'Siapa pun yang berniat haji atau umrah dan melewati miqat ini wajib berihram sebelum melewatinya. Ini berlaku juga bagi jamaah yang dari Thaif menuju Makkah.', en: 'Anyone intending Hajj or Umrah who passes this miqat must enter ihram before passing it, including those travelling from Ta’if to Makkah.' },
+      { id: 'Tidak ada shalat khusus ihram; dianjurkan berihram setelah shalat fardhu bila bertepatan waktunya.', en: 'There is no specific ihram prayer; it is recommended to enter ihram after an obligatory prayer if it coincides.' },
+    ],
+  },
+  {
+    id: 'miqat-wadi-muhrim',
+    city: 'taif',
+    name: { id: 'Miqat Wadi Muhrim (Al-Hada)', en: 'Miqat Wadi Muhrim (al-Hada)' },
+    arabic: 'ميقات وادي محرم',
+    coords: [21.34624, 40.32718],
+    summary: { id: 'Bagian atas lembah Qarnul Manazil, tempat jamaah dari Thaif berihram sebelum turun ke Makkah melalui jalan Al-Hada.', en: 'The upper part of the Qarn al-Manazil valley, where pilgrims from Ta’if enter ihram before descending to Makkah via the al-Hada road.' },
+    history: [
+      {
+        id: 'Setelah jalan pegunungan Al-Hada (Al-Kurr) dibangun, para ulama menetapkan Wadi Muhrim sebagai “miqat atas” Qarnul Manazil, karena nama Qarnul Manazil mencakup seluruh lembah. Berihram di sini atau di As-Sail Al-Kabir sama-sama sah (Saudipedia, Otoritas Warisan Budaya Saudi).',
+        en: 'After the al-Hada (al-Kurr) mountain road was built, scholars designated Wadi Muhrim as the “upper miqat” of Qarn al-Manazil, as the name covers the whole valley. Entering ihram here or at As-Sayl al-Kabir are both valid (Saudipedia, Saudi Heritage Commission).',
+      },
+      {
+        id: 'Masjidnya berada di ketinggian sekitar 2.000 m, ±15 km di barat laut pusat Thaif dan ±76 km dari Masjidil Haram melalui jalan Al-Hada (Saudipedia).',
+        en: 'The mosque sits at about 2,000 m, ±15 km northwest of central Ta’if and ±76 km from al-Masjid al-Haram via the al-Hada road (Saudipedia).',
+      },
+    ],
+    virtues: [
+      {
+        text: { id: 'Wadi Muhrim termasuk lembah Qarnul Manazil yang ditetapkan Rasulullah ﷺ sebagai miqat penduduk Najd (lihat hadits Ibnu Abbas).', en: 'Wadi Muhrim is part of the Qarn al-Manazil valley that the Prophet ﷺ set as the miqat for Najd (see the hadith of Ibn Abbas).' },
+        ref: 'HR. Bukhari no. 1524, Muslim no. 1181',
+      },
+    ],
+    lessons: [
+      { id: 'Syariat memudahkan: satu miqat bisa dicapai dari dua jalur yang berbeda.', en: 'The Shari’ah makes things easy: one miqat can be reached from two different routes.' },
+    ],
+    adab: [
+      { id: 'Jamaah yang berangkat dari hotel di Thaif untuk umrah melalui jalan Al-Hada wajib berihram paling lambat di sini.', en: 'Pilgrims leaving Ta’if hotels for Umrah via the al-Hada road must enter ihram here at the latest.' },
+      { id: 'Jalan Al-Hada berkelok tajam dan sering berkabut; berangkatlah dengan waktu yang cukup.', en: 'The al-Hada road is winding and often foggy; leave with plenty of time.' },
+    ],
+  },
+  {
+    id: 'souq-ukazh',
+    city: 'taif',
+    name: { id: 'Souq Ukazh', en: 'Souq ‘Ukaz' },
+    arabic: 'سوق عكاظ',
+    coords: [21.4738, 40.6461],
+    summary: { id: 'Lokasi pasar tahunan terbesar bangsa Arab masa jahiliah, kini dihidupkan kembali sebagai festival budaya.', en: 'Site of the largest annual Arab market of the pre-Islamic era, now revived as a cultural festival.' },
+    history: [
+      {
+        id: 'Ukazh, Majannah, dan Dzul Majaz adalah pasar-pasar musiman bangsa Arab di masa jahiliah. Setelah Islam datang, para sahabat merasa berdosa berdagang di musim haji, lalu turun ayat, “Tidak ada dosa bagimu mencari karunia (rezeki) dari Rabbmu” (QS. Al-Baqarah: 198) (HR. Bukhari no. 1770).',
+        en: '‘Ukaz, Majannah and Dhul-Majaz were seasonal Arab markets before Islam. When Islam came, the Companions felt it sinful to trade in the Hajj season, so the verse was revealed: “There is no sin on you in seeking bounty from your Lord” (2:198) (Bukhari 1770).',
+      },
+      {
+        id: 'Pasar ini menjadi ajang perdagangan dan perlombaan syair para penyair Arab. Rasulullah ﷺ mendatangi kabilah-kabilah di pasar musim seperti Ukazh dan Majannah untuk menyampaikan dakwah (HR. Ahmad dari Jabir bin Abdillah, dinilai shahih oleh Al-Albani).',
+        en: 'It hosted trade and poetry contests of Arab poets. The Prophet ﷺ visited the tribes at seasonal markets such as ‘Ukaz and Majannah to convey his message (Ahmad, from Jabir; graded sahih by al-Albani).',
+      },
+      {
+        id: 'Lokasinya sempat diperdebatkan hingga diidentifikasi kembali oleh sejarawan Muhammad bin Abdullah Al-Bulaihid, di pertemuan lembah Syirb dan Al-Ukhaidhir, ±35 km timur laut Thaif. Kini dibangun desa budaya dan festival tahunan Souq Ukazh.',
+        en: 'Its location was disputed until historian Muhammad ibn Abdullah al-Bulayhid identified it at the meeting of the Shirb and al-Ukhaydir valleys, ±35 km northeast of Ta’if. A cultural village and the annual Souq ‘Ukaz festival now stand there.',
+      },
+    ],
+    virtues: [],
+    noVirtueNote: {
+      id: 'Tempat ini bernilai sejarah, bukan tempat ibadah. Tidak ada keutamaan khusus mengunjunginya.',
+      en: 'This is a historical site, not a place of worship. There is no special merit in visiting it.',
+    },
+    lessons: [
+      { id: 'Berdagang di musim haji dibolehkan selama tidak melalaikan ibadah.', en: 'Trading in the Hajj season is allowed as long as it does not distract from worship.' },
+      { id: 'Nabi ﷺ memanfaatkan keramaian untuk menyampaikan kebenaran dengan sabar meski banyak ditolak.', en: 'The Prophet ﷺ used gatherings to convey the truth patiently despite frequent rejection.' },
+    ],
+    adab: [
+      { id: 'Desa budaya dan festival biasanya ramai saat musim panas; jadwal dan tiket berubah tiap tahun, cek pengumuman resmi sebelum berkunjung.', en: 'The cultural village and festival are busiest in summer; schedules and tickets change yearly, so check official announcements first.' },
+      { id: 'Sebagian pertunjukan festival bisa mengandung musik; pilih kegiatan yang sesuai dengan adab seorang muslim.', en: 'Some festival shows may include music; choose activities that suit a Muslim’s manners.' },
+    ],
+  },
+];
+
+export const ZIYARAH: Ziyarah[] = [...MAKKAH, ...MADINAH, ...TAIF];
 
 /** Adab umum ziyarah (berlaku di semua tempat). */
 export const ZIYARAH_GENERAL: Dalil[] = [

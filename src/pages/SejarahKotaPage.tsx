@@ -3,7 +3,7 @@ import { Link, Navigate, useNavigate, useParams } from 'react-router';
 import { ArrowLeft, BookMarked, BookOpen, ChevronLeft, ChevronRight, Clock, Lightbulb } from 'lucide-react';
 import { useI18n } from '../i18n';
 import { CITY_HISTORY, HISTORY_SOURCES, type Block, type CityHistory } from '../data/sejarahKota';
-import type { City } from '../lib/prayer';
+import type { ZCity } from '../lib/zcity';
 import { Card, Page } from '../components/ui';
 
 /** Kepala bergambar ala sampul buku: gradasi hijau tua + kaligrafi nama kota. */
@@ -63,7 +63,7 @@ export default function SejarahKotaPage() {
   const { city: cityParam, bab: babId } = useParams();
   const navigate = useNavigate();
   const { t, lang } = useI18n();
-  const city: City | null = cityParam === 'makkah' || cityParam === 'madinah' ? cityParam : null;
+  const city: ZCity | null = cityParam === 'makkah' || cityParam === 'madinah' || cityParam === 'taif' ? cityParam : null;
   if (!city) return <Navigate to="/ziyarah" replace />;
   const h = CITY_HISTORY[city];
   const idx = babId ? h.babs.findIndex((b) => b.id === babId) : -1;
