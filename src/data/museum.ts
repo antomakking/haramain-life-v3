@@ -1,14 +1,14 @@
 /**
- * Museum & pameran di Makkah dan Madinah.
+ * Museum & pameran di Makkah, Madinah, dan Thaif.
  * Koordinat dicek di Google Maps (Desember 2026). Harga tiket & jam buka dari situs resmi,
  * Visit Saudi, kantor berita SPA, dan penjual tiket resmi (Platinumlist/Seyaha) per 2026 —
  * dapat berubah sewaktu-waktu, terutama saat Ramadan dan musim haji.
  */
-import type { City } from '../lib/prayer';
+import type { ZCity } from '../lib/zcity';
 
 export interface Museum {
   id: string;
-  city: City;
+  city: ZCity;
   name: string;
   arabic: string;
   type: string;
@@ -274,5 +274,49 @@ export const MUSEUMS: Museum[] = [
     ticket: { free: false, text: 'Belum dibuka kembali' },
     hours: 'Tutup sementara',
     sources: ['Wikipedia (2026)', 'Visit Madinah'],
+  },
+  // ---------------- THAIF ----------------
+  {
+    id: 'istana-syubra',
+    city: 'taif',
+    name: 'Istana Syubra (Museum Thaif)',
+    arabic: 'قصر شبرا التاريخي',
+    type: 'Istana bersejarah & museum regional',
+    status: 'Sering dilaporkan tutup (2026)',
+    summary: 'Istana empat lantai bergaya Utsmani dari awal abad ke-20 yang pernah menjadi kediaman Raja Abdulaziz dan Raja Faisal di Thaif, lalu dijadikan museum regional.',
+    profile: [
+      'Dibangun pada 1905–1907 oleh Syarif Ali bin Abdullah bin ‘Aun Pasya; salah satu dari tiga istana yang ia bangun di Thaif.',
+      'Raja Abdulaziz dan Raja Faisal tinggal di istana ini setiap kali berada di Thaif; istana ini juga pernah menjadi kantor Putra Mahkota Sultan.',
+      'Terdiri atas empat lantai dan ruang bawah tanah dengan empat fasad serupa, jendela dan balkon kayu berukir (rawasyin), serta marmer Carrara dari Italia. Sejak 1995 ruang-ruangnya menjadi aula museum di bawah Kementerian Kebudayaan.',
+      'Koleksinya mencakup artefak arkeologi, kerajinan rakyat, foto sejarah, dan mushaf kuno; museum juga dibuka khusus pada musim libur seperti Iduladha.',
+    ],
+    highlights: ['Arsitektur Utsmani–Hijazi dengan rawasyin kayu', 'Mushaf kuno dan artefak sejarah Thaif', 'Bisa dikunjungi bersama kawasan kota lama dan Masjid Ibnu Abbas (±2 km)'],
+    area: 'Jalan Syubra, Al-‘Aziziyah, Thaif',
+    coords: [21.2862222, 40.4150467],
+    ticket: { free: false, text: 'Belum ada info tiket resmi' },
+    hours: 'Tidak tetap — sejumlah pengunjung pada 2026 mendapati museum tutup dan hanya bisa melihat dari luar.',
+    notes: ['Cek pengumuman Kementerian Kebudayaan/Otoritas Museum sebelum berangkat; bangunannya tetap bisa dinikmati dari luar.'],
+    sources: ['Saudipedia: The Historical Shubra Palace', 'Arab News (2022, 2023)', 'Amlak (Iduladha)', 'Ulasan Google Maps (Nov–Des 2026)'],
+  },
+  {
+    id: 'souq-ukazh',
+    city: 'taif',
+    name: 'Souq Ukazh (Desa Budaya & Festival)',
+    arabic: 'سوق عكاظ',
+    type: 'Situs sejarah & desa budaya',
+    summary: 'Lokasi pasar tahunan terbesar bangsa Arab masa jahiliah, kini dibangun desa budaya yang menjadi tuan rumah Festival Souq Ukazh setiap musim panas.',
+    profile: [
+      'Pasar ini berlangsung tiap tahun pada bulan Dzulqa’dah sebagai ajang dagang, perjanjian antarkabilah, dan perlombaan syair; disebut dalam hadits Ibnu Abbas sebagai salah satu pasar masa jahiliah (HR. Bukhari no. 1770).',
+      'Lokasinya diidentifikasi kembali oleh sejarawan Muhammad bin Abdullah bin Bulaihid di pertemuan lembah Syirb dan Al-Ukhaidhir, ±35 km timur laut kota Thaif.',
+      'Kini dikelola sebagai festival budaya dengan bazar kerajinan, pertunjukan sejarah, pameran, dan lomba syair; di sekitarnya juga ada Istana Al-Musyrifah dan pahatan batu kuno.',
+    ],
+    highlights: ['Jalan bersejarah dan tenda pasar ala masa lalu', 'Pameran kerajinan & produk Thaif (madu, mawar)', 'Bisa digabung dengan kunjungan ke ladang mawar Thaif'],
+    area: 'Timur laut Thaif, ±35 km dari pusat kota (Jalan Thaif–Riyadh)',
+    coords: [21.4738, 40.6461],
+    ticket: { free: false, text: 'Bervariasi tiap musim festival' },
+    hours: 'Musiman — festival umumnya digelar saat musim panas; di luar musim, area bisa terbatas.',
+    notes: ['Jadwal & tiket diumumkan setiap tahun melalui kanal resmi Souq Ukazh/Visit Saudi.', 'Sebagian pertunjukan dapat mengandung musik.'],
+    website: 'https://mt.gov.sa/en/Programs-Activities/Programs/Pages/Souk-Okaz.aspx',
+    sources: ['Saudipedia: Souk Okaz', 'Islamic Architectural Heritage (2020)', 'Wikipedia', 'Destination KSA'],
   },
 ];

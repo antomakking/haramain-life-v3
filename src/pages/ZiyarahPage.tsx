@@ -25,14 +25,16 @@ import {
   type Ziyarah,
 } from "../data/ziyarah";
 import type { MapPoi } from "../data/portal";
-import type { City } from "../lib/prayer";
+import { parseZCity, type ZCity } from "../lib/zcity";
 import { LeafletMap } from "../components/LeafletMap";
 import { PageHeader } from "../components/PageHeader";
-import { Card, CityToggle, Page, SectionTitle } from "../components/ui";
+import { Card, Page, SectionTitle, ZCityToggle } from "../components/ui";
 
-const CENTER: Record<City, { center: [number, number]; zoom: number }> = {
+const CENTER: Record<ZCity, { center: [number, number]; zoom: number }> = {
   makkah: { center: [21.405, 39.88], zoom: 11 },
   madinah: { center: [24.465, 39.6], zoom: 12 },
+  // Thaif: dari Masjid Ibnu Abbas (kota) sampai Miqat As-Sail & Souq Ukazh
+  taif: { center: [21.42, 40.5], zoom: 9 },
 };
 
 const mapsUrl = (z: Ziyarah) =>
@@ -121,7 +123,7 @@ function ZiyarahDetail({ z }: { z: Ziyarah }) {
     <div>
       <PageHeader
         title={pick(z.name, lang)}
-        subtitle={t(z.city === "makkah" ? "makkah" : "madinah")}
+        subtitle={t(z.city)}
       >
         <p
           dir="rtl"
@@ -239,9 +241,7 @@ export default function ZiyarahPage() {
   const { t, lang } = useI18n();
   const app = useAppState();
   const initial = new URLSearchParams(location.search).get("kota");
-  const [city, setCity] = useState<City>(
-    initial === "makkah" || initial === "madinah" ? initial : app.city,
-  );
+  const [city, setCity] = useState<ZCity>(parseZCity(initial, app.city));
   const list = useMemo(() => ZIYARAH.filter((z) => z.city === city), [city]);
   const pois = useMemo(() => list.map(toPoi), [list]);
   const [selected, setSelected] = useState<string | null>(null);
@@ -252,7 +252,7 @@ export default function ZiyarahPage() {
   return (
     <div>
       <PageHeader title={t("ziy_title")} subtitle={t("ziy_sub")}>
-        <CityToggle
+        <ZCityToggle
           value={city}
           onChange={(c) => {
             setCity(c);
@@ -269,14 +269,10 @@ export default function ZiyarahPage() {
             </span>
             <span className="min-w-0 flex-1">
               <span className="block text-[15px] leading-snug font-extrabold">
-                {t(
-                  city === "makkah"
-                    ? "city_history_btn_makkah"
-                    : "city_history_btn_madinah",
-                )}
+                {t(`city_history_btn_${city}` as const)}
               </span>
               <span className="mt-1 block text-xs leading-snug text-sub">
-                {t("city_history_btn_sub")}
+                {t(city === "taif" ? "city_history_btn_sub_taif" : "city_history_btn_sub")}
               </span>
             </span>
             <ChevronLeft
@@ -334,7 +330,7 @@ export default function ZiyarahPage() {
               </span>
             }
           >
-            {t(city === "makkah" ? "makkah" : "madinah")}
+            {t(city)}
           </SectionTitle>
           <div className="flex flex-col gap-2.5">
             {list.map((z, i) => (

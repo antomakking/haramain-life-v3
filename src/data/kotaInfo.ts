@@ -1,9 +1,9 @@
 /**
- * Pejabat & kampus di Makkah dan Madinah.
+ * Pejabat & kampus di Makkah, Madinah, dan Thaif.
  * Data jabatan diverifikasi per Desember 2026 dari keputusan kerajaan (Umm Al-Qura/SPA)
  * dan pemberitaan resmi Saudi. Jabatan dapat berubah sewaktu-waktu.
  */
-import type { City } from '../lib/prayer';
+import type { ZCity } from '../lib/zcity';
 
 export const KOTA_INFO_UPDATED = 'Desember 2026 (Jumadil Akhir 1448 H)';
 
@@ -11,7 +11,9 @@ export type OfficialGroup = 'pimpinan' | 'teknis' | 'haramain';
 
 export interface Official {
   id: string;
-  city: City | 'both';
+  city: ZCity | 'both';
+  /** Juga ditampilkan di kota lain, mis. Amir Wilayah Makkah yang membawahi Thaif. */
+  alsoIn?: ZCity[];
   group: OfficialGroup;
   name: string;
   arabic: string;
@@ -37,6 +39,7 @@ export const OFFICIALS: Official[] = [
   {
     id: 'khalid-alfaisal',
     city: 'makkah',
+    alsoIn: ['taif'],
     group: 'pimpinan',
     honor: 'Pangeran',
     name: 'Khalid Al-Faisal bin Abdulaziz Al Saud',
@@ -285,11 +288,51 @@ export const OFFICIALS: Official[] = [
     duties: ['Operasional & pemeliharaan Masjidil Haram dan Masjid Nabawi', 'Pengelolaan arus jamaah dan layanan pengunjung', 'Distribusi air Zamzam di dalam masjid'],
     sources: ['Sabq, Okaz 2026'],
   },
-];
 
+  // ===================== THAIF =====================
+  {
+    id: 'fawaz-sultan',
+    city: 'taif',
+    group: 'pimpinan',
+    honor: 'Pangeran',
+    name: 'Fawaz bin Sultan bin Abdulaziz Al Saud',
+    arabic: 'الأمير فواز بن سلطان بن عبدالعزيز',
+    position: 'Gubernur (Muhafiz) Thaif',
+    positionAr: 'محافظ الطائف',
+    since: 'Februari 2026 (24 Sya’ban 1447 H)',
+    profile: [
+      'Diangkat melalui Perintah Kerajaan No. (A/244) tanggal 24/8/1447 H sebagai Gubernur Thaif dengan peringkat Al-Mumtazah (jenjang tertinggi pejabat negara), menggantikan Pangeran Saud bin Nahar yang dipindah menjadi Wakil Amir Wilayah Madinah.',
+      'Putra Pangeran Sultan bin Abdulaziz, mantan Putra Mahkota dan Menteri Pertahanan Arab Saudi.',
+      'Sepanjang 2026 memimpin persiapan layanan jamaah haji di Bandara Internasional Thaif serta miqat As-Sail Al-Kabir dan Wadi Muhrim, dan meninjau kawasan bersejarah Thaif.',
+    ],
+    duties: [
+      'Memimpin pemerintahan Muhafazah Thaif di bawah Amir Wilayah Makkah',
+      'Mengoordinasikan layanan jamaah yang melewati bandara dan dua miqat Thaif',
+      'Mengawasi proyek pembangunan dan pelayanan publik di Thaif',
+    ],
+    sources: ['Umm Al-Qura (uqn.gov.sa): perintah kerajaan', 'Ajel, Al-Watan, An-Nahar (12 Feb 2026)', 'Okaz, Arab News 2026'],
+  },
+  {
+    id: 'abdullah-alzaydi',
+    city: 'taif',
+    group: 'teknis',
+    honor: 'Insinyur',
+    name: 'Abdullah bin Khamis Al-Zaydi',
+    arabic: 'المهندس عبدالله بن خميس الزايدي',
+    position: 'Amin (Wali Kota) Muhafazah Thaif',
+    positionAr: 'أمين محافظة الطائف',
+    profile: [
+      'Memimpin Amanah (pemerintah kota) Thaif dan kantor-kantor baladiyah di bawahnya.',
+      'Pada musim haji 1447 H memimpin program “Thaif Menyambut Tamu Ar-Rahman” di bandara serta miqat Qarnul Manazil dan Wadi Muhrim, dan inisiatif “Rasid+” untuk mencegah daging hadyu/kurban dari Masya’ir masuk ke restoran Thaif.',
+      'Pada akhir 2026 meluncurkan sistem penilaian kinerja kepala baladiyah oleh warga dan aplikasi pemilihan ketua profesi & kerajinan.',
+    ],
+    duties: ['Kebersihan, kesehatan lingkungan & pengawasan restoran/hotel', 'Jalan, penerangan & taman kota', 'Layanan kota di bandara dan dua miqat saat musim haji'],
+    sources: ['Sabq (Mei, Jun, Jul, Nov 2026)', 'Al-Madina (Okt 2026)'],
+  },
+];
 export interface Campus {
   id: string;
-  city: City;
+  city: ZCity;
   name: string;
   arabic: string;
   type: string;
@@ -475,6 +518,28 @@ export const CAMPUSES: Campus[] = [
     coords: [24.487938, 39.601937],
     area: 'Jalan Abu Laila Al-Kindi, Hayy Ar-Rayah, Madinah',
     sources: ['Areq: Dar Al-Hadits Al-Madaniyyah', 'Sabq (pendaftaran 1447 H)'],
+  },
+
+  // ===================== THAIF =====================
+  {
+    id: 'taif-university',
+    city: 'taif',
+    name: 'Universitas Thaif',
+    arabic: 'جامعة الطائف',
+    type: 'Universitas negeri',
+    founded: '1424 H / 2003–2004 (universitas mandiri)',
+    summary: 'Universitas negeri di Thaif yang berkembang dari fakultas-fakultas cabang King Abdulaziz University dan Umm Al-Qura, kini salah satu universitas besar di Wilayah Makkah.',
+    profile: [
+      'Sebelum berdiri sendiri, fakultas-fakultasnya di Thaif merupakan bagian dari King Abdulaziz University dan Universitas Umm Al-Qura; resmi menjadi universitas mandiri pada 1424 H.',
+      'Kampus utamanya berada di Al-Hawiyah, di utara Thaif di jalan menuju bandara; kampus baru yang luas dibangun di As-Sudaid sebagai bagian dari proyek “Thaif Baru”.',
+      'Memiliki sekitar 38 ribu mahasiswa (data Times Higher Education 2026) dengan fakultas kedokteran, farmasi, teknik, komputer, sains, syariah, bahasa Arab, pendidikan, dan lainnya, serta cabang di beberapa muhafazah sekitar.',
+      'Dipimpin Prof. Dr. Yousef bin Abdo Asiri sejak Juli 2020, sebelumnya Wakil Rektor King Saud University.',
+    ],
+    highlights: ['Peringkat 601–800 dunia dalam THE World University Rankings 2026', 'Program pengayaan Mawhiba untuk siswa berbakat (kedokteran, AI, sains data)'],
+    coords: [21.4322047, 40.4960541],
+    area: 'Kampus utama Al-Hawiyah, utara Thaif (±85 km dari Makkah)',
+    website: 'https://www.tu.edu.sa',
+    sources: ['tu.edu.sa', 'Times Higher Education (2026)', 'Furas/MOMAH (2026)', 'Manhom (profil rektor)', 'Arab News'],
   },
 ];
 

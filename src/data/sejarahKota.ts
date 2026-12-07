@@ -1,16 +1,16 @@
 /**
- * Sejarah Kota Makkah & Madinah.
+ * Sejarah Kota Makkah, Madinah & Thaif.
  *
  * Sumber: Al-Qur'an; hadits shahih (Shahih Bukhari & Muslim, dan hadits Sunan yang
  * dishahihkan para ulama hadits); kitab sirah dan sejarah yang menjadi rujukan
  * (Sirah Ibnu Hisyam, Ar-Rahiq Al-Makhtum karya Shafiyurrahman Al-Mubarakfuri,
- * Akhbar Makkah karya Al-Azraqi, Wafa' Al-Wafa karya As-Samhudi).
+ * Akhbar Makkah karya Al-Azraqi, Wafa' Al-Wafa karya As-Samhudi, Siyar A'lam An-Nubala' karya Adz-Dzahabi).
  * Peristiwa yang hanya dikenal dari kitab sirah/sejarah ditandai "(sirah)" atau
  * "(sejarawan)"; angka tahun Masehi bersifat perkiraan.
  * Nomor hadits mengikuti penomoran umum (Fath Al-Bari untuk Bukhari,
  * Fu'ad 'Abdul Baqi untuk Muslim).
  */
-import type { City } from '../lib/prayer';
+import type { ZCity } from '../lib/zcity';
 
 export type Block =
   | { t: 'p'; text: string }
@@ -27,7 +27,7 @@ export interface Bab {
 }
 
 export interface CityHistory {
-  city: City;
+  city: ZCity;
   title: string;
   arabic: string;
   intro: string;
@@ -510,7 +510,193 @@ const MADINAH: CityHistory = {
   ],
 };
 
-export const CITY_HISTORY: Record<City, CityHistory> = { makkah: MAKKAH, madinah: MADINAH };
+const TAIF: CityHistory = {
+  city: 'taif',
+  title: 'Sejarah Kota Thaif',
+  arabic: 'الطائف',
+  intro:
+    'Thaif adalah kota pegunungan di timur Makkah, negeri kabilah Tsaqif. Kota ini menyaksikan salah satu hari terberat dalam dakwah Rasulullah ﷺ, lalu menjadi negeri Islam yang teguh, tempat peristirahatan terakhir Abdullah bin Abbas, dan kini kota mawar sekaligus gerbang miqat jamaah dari timur.',
+  babs: [
+    {
+      id: 'tsaqif',
+      title: 'Negeri Tsaqif Sebelum Islam',
+      subtitle: 'Kota berbenteng di dataran tinggi Hijaz',
+      period: 'Masa jahiliah',
+      blocks: [
+        {
+          t: 'p',
+          text: 'Thaif terletak di Pegunungan Sarawat pada ketinggian sekitar 1.700–2.000 m, ±90 km di timur Makkah. Udaranya sejuk dan tanahnya subur, penuh kebun anggur, delima, dan buah-buahan, berbeda jauh dengan lembah Makkah yang tandus. Penduduknya adalah kabilah Tsaqif yang hidup di balik benteng kota (sejarawan).',
+        },
+        {
+          t: 'p',
+          text: 'Thaif adalah salah satu dari “dua negeri” besar Hijaz. Ketika Al-Qur’an turun kepada Nabi ﷺ, kaum musyrikin berkata:',
+        },
+        {
+          t: 'dalil',
+          arabic: 'وَقَالُوا لَوْلَا نُزِّلَ هَٰذَا الْقُرْآنُ عَلَىٰ رَجُلٍ مِّنَ الْقَرْيَتَيْنِ عَظِيمٍ',
+          text: '“Dan mereka berkata: Mengapa Al-Qur’an ini tidak diturunkan kepada seorang besar dari salah satu dua negeri ini?” Para ahli tafsir menjelaskan bahwa dua negeri itu adalah Makkah dan Thaif.',
+          ref: 'QS. Az-Zukhruf: 31; Tafsir Ibnu Katsir',
+        },
+        {
+          t: 'p',
+          text: 'Di Thaif terdapat berhala Al-Lata yang diagungkan Tsaqif dan bangsa Arab lainnya. Allah menyebutnya dalam firman-Nya:',
+        },
+        {
+          t: 'dalil',
+          arabic: 'أَفَرَأَيْتُمُ اللَّاتَ وَالْعُزَّىٰ ۝ وَمَنَاةَ الثَّالِثَةَ الْأُخْرَىٰ',
+          text: '“Maka apakah patut kamu (orang-orang musyrik) menganggap Al-Lata dan Al-‘Uzza, dan Manah yang ketiga, yang paling terakhir (sebagai anak perempuan Allah)?”',
+          ref: 'QS. An-Najm: 19–20',
+        },
+        {
+          t: 'p',
+          text: 'Tidak jauh dari Thaif terdapat Souq Ukazh, pasar tahunan terbesar bangsa Arab, tempat berdagang dan berlomba syair (HR. Bukhari no. 1770 menyebut Ukazh sebagai pasar masa jahiliah).',
+        },
+      ],
+      lessons: ['Kesuburan dan kekayaan tidak menjamin hidayah; Thaif yang makmur justru lama menolak tauhid.', 'Al-Qur’an menghancurkan pengagungan berhala, sekuat apa pun tradisi yang menopangnya.'],
+    },
+    {
+      id: 'dakwah-thaif',
+      title: 'Hari Terberat: Dakwah ke Thaif',
+      subtitle: 'Ditolak, dilempari, namun tetap mendoakan kebaikan',
+      period: 'Tahun ke-10 kenabian (± 619 M)',
+      blocks: [
+        {
+          t: 'p',
+          text: 'Setelah wafatnya Abu Thalib dan Khadijah, tekanan Quraisy terhadap Nabi ﷺ semakin berat. Beliau pun berangkat ke Thaif bersama Zaid bin Haritsah, berharap Tsaqif mau menerima dan menolong dakwah (sirah).',
+        },
+        {
+          t: 'p',
+          text: 'Beliau menemui para pemuka Tsaqif, namun mereka menolak dengan kasar dan menyuruh orang-orang bodoh serta budak mereka mencaci dan melempari beliau dengan batu hingga kaki beliau berdarah (sirah: Ibnu Ishaq, Ar-Rahiq Al-Makhtum).',
+        },
+        { t: 'h', text: 'Malaikat penjaga gunung' },
+        {
+          t: 'p',
+          text: 'Aisyah pernah bertanya, “Apakah engkau pernah mengalami hari yang lebih berat daripada Perang Uhud?” Beliau menjawab bahwa yang paling berat adalah ketika menawarkan diri kepada Ibnu ‘Abdi Yalil bin ‘Abdi Kulal lalu ditolak. Beliau berjalan dalam keadaan sangat sedih dan baru tersadar ketika sampai di Qarnuts Tsa’alib. Di sana Jibril datang bersama malaikat penjaga gunung yang menawarkan untuk menimpakan dua gunung (Al-Akhsyabain) kepada mereka.',
+        },
+        {
+          t: 'dalil',
+          arabic: 'بَلْ أَرْجُو أَنْ يُخْرِجَ اللَّهُ مِنْ أَصْلَابِهِمْ مَنْ يَعْبُدُ اللَّهَ وَحْدَهُ لَا يُشْرِكُ بِهِ شَيْئًا',
+          text: 'Rasulullah ﷺ menjawab: “Bahkan aku berharap Allah akan mengeluarkan dari keturunan mereka orang yang menyembah Allah semata dan tidak menyekutukan-Nya dengan sesuatu pun.”',
+          ref: 'HR. Bukhari no. 3231, Muslim no. 1795',
+        },
+        { t: 'h', text: 'Addas dan setangkai anggur' },
+        {
+          t: 'p',
+          text: 'Kitab sirah menyebutkan bahwa beliau kemudian berteduh di kebun milik ‘Utbah dan Syaibah bin Rabi’ah. Budak mereka, Addas, seorang Nasrani dari Ninawa, menyuguhkan anggur. Ketika mendengar beliau mengucapkan “Bismillah” dan mengetahui beliau mengenal Nabi Yunus dari Ninawa, Addas mencium kepala, tangan, dan kaki beliau lalu masuk Islam (Sirah Ibnu Hisyam, dari Ibnu Ishaq; sanadnya tidak shahih, namun masyhur di kalangan ahli sirah).',
+        },
+        {
+          t: 'p',
+          text: 'Nabi ﷺ lalu kembali ke Makkah dan masuk dengan jaminan perlindungan (jiwar) Al-Muth’im bin ‘Adi (sirah). Dalam Shahih Bukhari, Nabi ﷺ pernah menyebut jasa Al-Muth’im: seandainya ia masih hidup dan meminta tawanan Badar, beliau akan membebaskan mereka untuknya (HR. Bukhari no. 3139).',
+        },
+      ],
+      lessons: [
+        'Kesabaran dan kasih sayang Nabi ﷺ: beliau memilih mendoakan hidayah daripada membalas.',
+        'Harapan Nabi ﷺ terwujud: kelak Tsaqif masuk Islam dan dari keturunan Quraisy lahir para pembela tauhid.',
+        'Dakwah dilakukan dengan usaha maksimal, sementara hasilnya diserahkan kepada Allah.',
+      ],
+    },
+    {
+      id: 'pengepungan',
+      title: 'Hunain dan Pengepungan Thaif',
+      subtitle: 'Benteng Tsaqif setelah Fathu Makkah',
+      period: 'Syawal 8 H',
+      blocks: [
+        {
+          t: 'p',
+          text: 'Setelah Fathu Makkah, kabilah Hawazin dan Tsaqif berhimpun melawan kaum muslimin di Hunain. Setelah kekalahan mereka, sisa pasukan Tsaqif berlindung di balik benteng Thaif, dan Rasulullah ﷺ mengepung kota itu (sirah).',
+        },
+        {
+          t: 'dalil',
+          text: 'Abdullah bin Umar menuturkan: ketika Rasulullah ﷺ mengepung Thaif dan belum berhasil, beliau bersabda, “Kita akan pulang, insya Allah.” Para sahabat merasa berat. Beliau bersabda, “Kalau begitu, berangkatlah berperang pagi-pagi.” Mereka pun berperang dan banyak yang terluka. Lalu beliau bersabda, “Kita pulang besok, insya Allah,” dan mereka pun senang, maka Nabi ﷺ tersenyum.',
+          ref: 'HR. Bukhari no. 4325, Muslim no. 1778',
+        },
+        {
+          t: 'p',
+          text: 'Lamanya pengepungan disebutkan berbeda-beda: riwayat Anas bin Malik dalam Shahih Muslim (no. 1059) menyebut empat puluh malam, sedangkan sebagian ahli sirah menyebut belasan hingga dua puluhan hari. Rasulullah ﷺ kemudian kembali ke Ji’ranah untuk membagi ghanimah Hunain dan berumrah dari sana (sirah).',
+        },
+      ],
+      lessons: [
+        'Pemimpin yang bijak menimbang maslahat: Nabi ﷺ menghentikan pengepungan yang memakan banyak korban.',
+        'Kemenangan tidak selalu berupa penaklukan dengan senjata; Thaif kelak masuk Islam dengan sukarela.',
+      ],
+    },
+    {
+      id: 'islamnya-tsaqif',
+      title: 'Utusan Tsaqif dan Masuk Islamnya Thaif',
+      subtitle: 'Dari Urwah bin Mas’ud hingga Utsman bin Abil ‘Ash',
+      period: '9 H',
+      blocks: [
+        {
+          t: 'p',
+          text: 'Pemuka Tsaqif, Urwah bin Mas’ud Ats-Tsaqafi, menyusul Nabi ﷺ dan masuk Islam, lalu kembali mengajak kaumnya hingga ia terbunuh oleh panah salah seorang dari mereka (sirah).',
+        },
+        {
+          t: 'p',
+          text: 'Pada tahun 9 H, Tsaqif mengutus delegasi ke Madinah dan menyatakan masuk Islam. Nabi ﷺ menolak permintaan mereka agar Al-Lata dibiarkan, lalu mengutus Al-Mughirah bin Syu’bah dan Abu Sufyan bin Harb untuk menghancurkannya (sirah).',
+        },
+        {
+          t: 'p',
+          text: 'Rasulullah ﷺ mengangkat Utsman bin Abil ‘Ash, anggota delegasi termuda yang paling bersemangat belajar Al-Qur’an, sebagai pemimpin Thaif (sirah). Kepadanya Nabi ﷺ berpesan:',
+        },
+        {
+          t: 'dalil',
+          arabic: 'إِذَا أَمَمْتَ قَوْمًا فَأَخِفَّ بِهِمُ الصَّلَاةَ',
+          text: 'Utsman bin Abil ‘Ash berkata: “Pesan terakhir Rasulullah ﷺ kepadaku: Apabila engkau mengimami suatu kaum, ringankanlah shalat bersama mereka.”',
+          ref: 'HR. Muslim no. 468',
+        },
+        {
+          t: 'p',
+          text: 'Utsman bin Abil ‘Ash juga mengadukan gangguan was-was dalam shalat, lalu Nabi ﷺ mengajarkan agar ia berlindung kepada Allah dan meludah ringan ke kiri tiga kali (HR. Muslim no. 2203). Ketika banyak kabilah murtad sepeninggal Nabi ﷺ, Tsaqif tetap teguh dalam Islam berkat nasihat Utsman bin Abil ‘Ash (sejarawan).',
+        },
+      ],
+      lessons: [
+        'Doa dan harapan Nabi ﷺ di hari Thaif terwujud: kaum yang dulu menolak menjadi pembela Islam.',
+        'Kepemimpinan diberikan kepada yang paling berilmu dan bersungguh-sungguh, bukan semata yang paling tua.',
+        'Tauhid tidak bisa ditawar: berhala tetap dihancurkan meski kaum baru masuk Islam.',
+      ],
+    },
+    {
+      id: 'ibnu-abbas',
+      title: 'Ibnu Abbas di Thaif',
+      subtitle: 'Peristirahatan terakhir “Turjumanul Qur’an”',
+      period: '± 60-an – 68 H',
+      blocks: [
+        {
+          t: 'p',
+          text: 'Abdullah bin Abbas, sepupu Rasulullah ﷺ, dikenal sebagai “penerjemah Al-Qur’an” para sahabat. Nabi ﷺ mendekapnya dan berdoa, “Ya Allah, ajarkanlah kepadanya Al-Kitab” (HR. Bukhari no. 75), dan ketika Ibnu Abbas menyiapkan air wudhu untuk beliau, Nabi ﷺ berdoa, “Ya Allah, pahamkanlah ia dalam agama” (HR. Bukhari no. 143).',
+        },
+        {
+          t: 'p',
+          text: 'Pada masa fitnah antara Abdullah bin Az-Zubair dan Bani Umayyah, Ibnu Abbas menjauh ke Thaif. Beliau wafat di sana pada tahun 68 H dalam usia sekitar 70 tahun, dan dishalatkan oleh Muhammad bin Al-Hanafiyyah (sejarawan, antara lain Adz-Dzahabi dalam Siyar A’lam An-Nubala’). Masjid di dekat makamnya kini menjadi masjid utama kota lama Thaif.',
+        },
+      ],
+      lessons: ['Menjauhi fitnah adalah sikap para ulama sahabat.', 'Ilmu yang diwariskan Ibnu Abbas tetap hidup melalui murid-muridnya seperti Mujahid, ‘Ikrimah, dan Sa’id bin Jubair.'],
+    },
+    {
+      id: 'thaif-kini',
+      title: 'Thaif Masa Kini',
+      subtitle: 'Kota mawar, ibu kota musim panas, dan gerbang miqat',
+      period: 'Abad ke-14 H – sekarang',
+      blocks: [
+        {
+          t: 'p',
+          text: 'Pada masa Syarif dan Utsmaniyah dibangun istana-istana seperti Istana Syubra (1905–1907) yang kemudian dipakai Raja Abdulaziz dan Raja Faisal sebagai kediaman saat berada di Thaif, lalu dijadikan museum pada 1995 (Arab News, Saudipedia). Thaif bergabung dengan pemerintahan Raja Abdulaziz pada 1343 H/1924 (sejarawan).',
+        },
+        {
+          t: 'p',
+          text: 'Karena udaranya sejuk, Thaif dijuluki ibu kota musim panas Kerajaan Arab Saudi dan “kota mawar” (Madinatul Wurud); minyak mawar Thaif terkenal hingga mancanegara. Kini Thaif adalah sebuah muhafazah di bawah Wilayah Makkah Al-Mukarramah, dengan Universitas Thaif, Bandara Internasional Thaif, serta dua masjid miqat: As-Sail Al-Kabir dan Wadi Muhrim.',
+        },
+        {
+          t: 'p',
+          text: 'Bagi jamaah haji dan umrah, Thaif biasa dikunjungi sebagai wisata sejarah. Yang perlu diingat: siapa pun yang dari Thaif menuju Makkah dengan niat umrah wajib berihram dari miqat Qarnul Manazil, baik di As-Sail Al-Kabir maupun Wadi Muhrim (HR. Bukhari no. 1524, Muslim no. 1181).',
+        },
+      ],
+      lessons: ['Mengunjungi tempat bersejarah hendaknya menambah pelajaran dan iman, tanpa amalan yang tidak dituntunkan.', 'Ketentuan miqat tetap berlaku bagi setiap orang yang hendak berumrah dari Thaif.'],
+    },
+  ],
+};
+
+export const CITY_HISTORY: Record<ZCity, CityHistory> = { makkah: MAKKAH, madinah: MADINAH, taif: TAIF };
 
 export const HISTORY_SOURCES =
-  'Al-Qur’an; Shahih Al-Bukhari; Shahih Muslim; Sunan At-Tirmidzi & Ibnu Majah (hadits yang dishahihkan ulama); Sirah Ibnu Hisyam; Ar-Rahiq Al-Makhtum (Shafiyurrahman Al-Mubarakfuri); Akhbar Makkah (Al-Azraqi); Wafa’ Al-Wafa (As-Samhudi).';
+  'Al-Qur’an; Shahih Al-Bukhari; Shahih Muslim; Sunan At-Tirmidzi & Ibnu Majah (hadits yang dishahihkan ulama); Sirah Ibnu Hisyam; Ar-Rahiq Al-Makhtum (Shafiyurrahman Al-Mubarakfuri); Akhbar Makkah (Al-Azraqi); Wafa’ Al-Wafa (As-Samhudi); Tafsir Ibnu Katsir; Siyar A’lam An-Nubala’ (Adz-Dzahabi).';

@@ -2,18 +2,23 @@ import { useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router';
 import { Building2, CalendarClock, ChevronDown, Clock, ExternalLink, Info, MapPin, Navigation, Sparkles, Ticket, TriangleAlert } from 'lucide-react';
 import { useI18n } from '../i18n';
-import type { City } from '../lib/prayer';
+import { ZCITY_NAME, parseZCity, type ZCity } from '../lib/zcity';
 import type { MapPoi } from '../data/portal';
 import { MUSEUMS, MUSEUM_UPDATED, type Museum } from '../data/museum';
 import { HARAM_POINT, distanceM, mapsLink } from '../data/hotelKuliner';
 import { LeafletMap } from '../components/LeafletMap';
 import { PageHeader } from '../components/PageHeader';
-import { Card, CityToggle, Page, SectionTitle } from '../components/ui';
+import { Card, Page, SectionTitle, ZCityToggle } from '../components/ui';
 
-const VIEW: Record<City, { center: [number, number]; zoom: number }> = {
+const VIEW: Record<ZCity, { center: [number, number]; zoom: number }> = {
   makkah: { center: [21.437, 39.812], zoom: 11 },
   madinah: { center: [24.49, 39.615], zoom: 11 },
+  taif: { center: [21.38, 40.53], zoom: 10 },
 };
+
+/** Titik acuan jarak: Ka'bah, Masjid Nabawi, dan Masjid Abdullah bin Abbas (pusat kota lama Thaif). */
+const REF_POINT: Record<ZCity, [number, number]> = { ...HARAM_POINT, taif: [21.27042, 40.40831] };
+const REF_NAME: Record<ZCity, string> = { makkah: 'Ka’bah', madinah: 'Masjid Nabawi', taif: 'Masjid Ibnu Abbas' };
 
 const fmtDist = (m: number) => (m < 1000 ? `${Math.round(m / 10) * 10} m` : `${(m / 1000).toFixed(m < 10000 ? 1 : 0).replace('.', ',')} km`);
 
@@ -34,7 +39,7 @@ function Bullets({ items, star }: { items: string[]; star?: boolean }) {
   );
 }
 
-function MuseumCard({ m, no, dist, selected, onFocus, cityName }: { m: Museum; no: number; dist: number; selected: boolean; onFocus: () => void; cityName: string }) {
+function MuseumCard({ m, no, dist, selected, onFocus, refName }: { m: Museum; no: number; dist: number; selected: boolean; onFocus: () => void; refName: string }) {
   const [open, setOpen] = useState(false);
   return (
     <Card className={`flex scroll-mt-4 flex-col gap-3 p-4 ${selected ? 'ring-2 ring-gold' : ''}`}>
@@ -84,7 +89,7 @@ function MuseumCard({ m, no, dist, selected, onFocus, cityName }: { m: Museum; n
           <dd className="m-0">
             {m.area}
             <span className="block text-xs text-muted">
-              {fmtDist(dist)} dari {cityName === 'Makkah' ? 'Ka’bah' : 'Masjid Nabawi'} (garis lurus)
+              {fmtDist(dist)} dari {refName} (garis lurus)
             </span>
           </dd>
         </div>
@@ -157,14 +162,14 @@ export default function MuseumPage() {
   const { city: param } = useParams();
   const navigate = useNavigate();
   const { lang } = useI18n();
-  const city: City = param === 'madinah' ? 'madinah' : 'makkah';
-  const cityName = city === 'makkah' ? 'Makkah' : 'Madinah';
+  const city = parseZCity(param);
+  const cityName = ZCITY_NAME[city];
   const [selected, setSelected] = useState<string | null>(null);
 
   const list = useMemo(
     () =>
       MUSEUMS.filter((m) => m.city === city)
-        .map((m) => ({ m, dist: distanceM(HARAM_POINT[city], m.coords) }))
+        .map((m) => ({ m, dist: distanceM(REF_POINT[city], m.coords) }))
         .sort((a, b) => Number(!!a.m.status) - Number(!!b.m.status) || a.dist - b.dist),
     [city],
   );
@@ -190,7 +195,7 @@ export default function MuseumPage() {
   return (
     <div>
       <PageHeader title={`Museum di ${cityName}`} subtitle="Profil, lokasi, jam buka & tiket masuk">
-        <CityToggle
+        <ZCityToggle
           value={city}
           onChange={(c) => {
             setSelected(null);
@@ -227,7 +232,7 @@ export default function MuseumPage() {
             </span>
           </SectionTitle>
           {list.map(({ m, dist }, i) => (
-            <MuseumCard key={m.id} m={m} no={i + 1} dist={dist} selected={selected === m.id} onFocus={() => setSelected(m.id)} cityName={cityName} />
+            <MuseumCard key={m.id} m={m} no={i + 1} dist={dist} selected={selected === m.id} onFocus={() => setSelected(m.id)} refName={REF_NAME[city]} />
           ))}
         </section>
         <p className="m-0 flex items-start gap-2 rounded-xl bg-mint/60 px-3 py-2.5 text-xs leading-relaxed text-ink">
