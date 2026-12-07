@@ -84,5 +84,5 @@ export function LeafletMap({
     if (p && map.current) map.current.panTo(p.coords, { animate: true });
   }, [selectedId, pois]);
 
-  return <div ref={el} role="region" aria-label={label} className="h-[300px] w-full overflow-hidden rounded-[22px] border border-line" />;
+  return <div ref={el} role="region" aria-label={label} className="relative isolate z-0 h-[300px] w-full overflow-hidden rounded-[22px] border border-line" />;
 }

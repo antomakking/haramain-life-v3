@@ -70,6 +70,7 @@ const FEATURES: [string, string][] = [
   ['/jurnal', 'Jurnal Ibadah'],
   ['/doa', 'Dzikir & Doa'],
   ['/hotel-kuliner', 'Hotel & Kuliner'],
+  ['/kuliner', 'Hotel & Kuliner'],
   ['/roaming', 'Paket Roaming'],
   ['/roaming/pesanan', 'Pesanan Roaming'],
   ['/store/pesanan', 'Pesanan Store'],

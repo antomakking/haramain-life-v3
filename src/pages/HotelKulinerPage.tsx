@@ -14,7 +14,9 @@ import { FOOD_GROUPS, HOTEL_GROUPS, foodGroup, hotelGroup, type FoodGroup, type 
 import { cachedPlaces, fetchPlaces, type OsmPlace } from '../lib/places';
 import { LeafletMap } from '../components/LeafletMap';
 import { PageHeader } from '../components/PageHeader';
-import { Chips, CityToggle, DarkSegmented, Page, SectionTitle } from '../components/ui';
+import { Chips, CityToggle, Page, SectionTitle } from '../components/ui';
+import { SectionTabs } from '../components/SectionTabs';
+import { Navigate } from 'react-router';
 
 const PAGE = 30;
 
@@ -148,12 +150,10 @@ function PlaceCard({ p, no, selected, onFocus, kind, cityName }: { p: Item; no: 
   );
 }
 
-export default function HotelKulinerPage() {
+export default function HotelKulinerPage({ kind = 'hotel' }: { kind?: PlaceKind }) {
   const { lang } = useI18n();
   const app = useAppState();
-  const initialKind = new URLSearchParams(location.search).get('tab') === 'kuliner' ? 'kuliner' : 'hotel';
   const [city, setCity] = useState<City>(app.city);
-  const [kind, setKind] = useState<PlaceKind>(initialKind);
   const [selected, setSelected] = useState<string | null>(null);
   const [data, setData] = useState<Record<string, OsmPlace[] | 'error' | undefined>>({});
   const [group, setGroup] = useState<string>('all');
@@ -161,6 +161,14 @@ export default function HotelKulinerPage() {
   const [shown, setShown] = useState(PAGE);
   const cityName = city === 'makkah' ? 'Makkah' : 'Madinah';
   const k = `${city}:${kind}`;
+
+  // Pindah tab Hotel/Kuliner: kembalikan filter & halaman ke awal
+  useEffect(() => {
+    setSelected(null);
+    setGroup('all');
+    setShown(PAGE);
+    setQ('');
+  }, [kind]);
 
   useEffect(() => {
     if (data[k] !== undefined && data[k] !== 'error') return;
@@ -268,27 +276,25 @@ export default function HotelKulinerPage() {
     setShown(PAGE);
   };
 
+  // Tautan lama /hotel-kuliner?tab=kuliner
+  if (kind === 'hotel' && new URLSearchParams(location.search).get('tab') === 'kuliner') return <Navigate to="/kuliner" replace />;
+
   return (
     <div>
       <PageHeader title="Hotel & Kuliner" subtitle="Penginapan dan tempat makan radius 10 km dari Haramain">
+        <SectionTabs
+          label="Hotel & Kuliner"
+          tabs={[
+            { to: '/hotel-kuliner', label: 'Hotel' },
+            { to: '/kuliner', label: 'Kuliner' },
+          ]}
+        />
         <CityToggle
           value={city}
           onChange={(c) => {
             setCity(c);
             reset();
           }}
-        />
-        <DarkSegmented<PlaceKind>
-          label="Jenis tempat"
-          value={kind}
-          onChange={(v) => {
-            setKind(v);
-            reset();
-          }}
-          options={[
-            { value: 'hotel', label: 'Hotel' },
-            { value: 'kuliner', label: 'Kuliner' },
-          ]}
         />
       </PageHeader>
       <Page>
