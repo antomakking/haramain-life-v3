@@ -48,6 +48,7 @@ const PAGE_NAMES: Record<string, string> = {
   '/doa': 'Dzikir & Doa',
   '/roaming': 'Paket Roaming',
   '/hotel-kuliner': 'Hotel & Kuliner',
+  '/kuliner': 'Hotel & Kuliner',
   '/kajian': 'Jadwal Kajian',
   '/belajar/haji': 'Belajar Haji',
   '/belajar/umrah': 'Belajar Umrah',
