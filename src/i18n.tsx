@@ -522,6 +522,7 @@ const dict = {
   ziy_badge_virtue: { id: 'ADA DALIL KEUTAMAAN', en: 'EVIDENCED VIRTUE' },
   ziy_badge_history: { id: 'NILAI SEJARAH', en: 'HISTORICAL' },
   ziy_general: { id: 'Adab umum berziyarah', en: 'General etiquette' },
+  ziy_tips: { id: 'Tips & kesalahan umum city tour', en: 'City tour tips & common mistakes' },
   ziy_source_note: {
     id: 'Disusun dari Al-Qur’an dan hadits yang dinilai shahih/hasan oleh para ulama hadits (Shahih Bukhari, Shahih Muslim, Sunan), serta kitab sirah. Hadits lemah tidak dijadikan dasar keutamaan. Untuk pertanyaan fikih, rujuklah ulama/pembimbing ibadah Anda.',
     en: 'Compiled from the Quran and hadiths graded authentic/sound by hadith scholars (Bukhari, Muslim, the Sunan) and works of sirah. Weak hadiths are not used to establish virtues. For fiqh questions, consult your scholars or guides.',
