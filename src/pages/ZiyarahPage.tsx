@@ -5,6 +5,7 @@ import {
   BookMarked,
   Building2,
   ScrollText,
+  ChevronDown,
   ChevronLeft,
   GraduationCap,
   History,
@@ -21,6 +22,7 @@ import { useAppState } from "../state/AppState";
 import {
   ZIYARAH,
   ZIYARAH_GENERAL,
+  ZIYARAH_TIPS,
   type Dalil,
   type Ziyarah,
 } from "../data/ziyarah";
@@ -387,6 +389,28 @@ export default function ZiyarahPage() {
           <div className="flex flex-col gap-2">
             {ZIYARAH_GENERAL.map((d) => (
               <DalilCard key={d.ref} d={d} />
+            ))}
+          </div>
+        </section>
+
+        <section>
+          <SectionTitle>{t("ziy_tips")}</SectionTitle>
+          <div className="flex flex-col gap-2">
+            {ZIYARAH_TIPS.map((g) => (
+              <details key={g.id} className="group rounded-2xl border border-line bg-white">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 text-[14px] font-extrabold [&::-webkit-details-marker]:hidden">
+                  {pick(g.title, lang)}
+                  <ChevronDown aria-hidden size={18} className="shrink-0 text-muted transition-transform group-open:rotate-180" />
+                </summary>
+                <ul className="m-0 flex list-none flex-col gap-2.5 px-4 pb-4 pt-0">
+                  {g.items.map((it, i) => (
+                    <li key={i} className="flex flex-col gap-1 border-t border-line pt-2.5 first:border-t-0 first:pt-0">
+                      <span className="text-[13px] leading-relaxed">{pick(it.text, lang)}</span>
+                      {it.ref && <span className="text-[11px] font-bold text-gold-deep">{it.ref}</span>}
+                    </li>
+                  ))}
+                </ul>
+              </details>
             ))}
           </div>
         </section>

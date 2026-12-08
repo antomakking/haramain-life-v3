@@ -116,6 +116,78 @@ const MADINAH: Ziyarah[] = [
     insideMosque: true,
   },
   {
+    id: 'mimbar-nabawi',
+    city: 'madinah',
+    name: { id: 'Mimbar & Mihrab Nabi ﷺ', en: 'The Prophet’s ﷺ Minbar & Mihrab' },
+    arabic: 'المنبر والمحراب النبوي',
+    coords: [24.46728, 39.61108],
+    summary: { id: 'Tempat Nabi ﷺ berkhutbah dan mengimami shalat, di sisi barat Raudhah.', en: 'Where the Prophet ﷺ gave sermons and led prayer, on the western side of the Rawdah.' },
+    history: [
+      {
+        id: 'Awalnya Nabi ﷺ berkhutbah sambil bersandar pada batang kurma. Kemudian dibuatkan mimbar tiga anak tangga dari kayu tamariska hutan Al-Ghabah oleh seorang tukang kayu milik seorang wanita Anshar (HR. Bukhari no. 917).',
+        en: 'At first the Prophet ﷺ preached leaning on a palm trunk. Later a three-step minbar was made from tamarisk wood of al-Ghabah by the carpenter of an Ansari woman (Bukhari 917).',
+      },
+      {
+        id: 'Ketika beliau pindah ke mimbar, batang kurma itu merintih seperti anak kecil hingga Nabi ﷺ turun dan memeluknya, lalu ia tenang (HR. Bukhari no. 3583). Kisah ini termasuk tanda kenabian yang paling masyhur.',
+        en: 'When he moved to the minbar, the palm trunk moaned like a child until the Prophet ﷺ came down and embraced it, and it calmed (Bukhari 3583). It is among the best-known signs of prophethood.',
+      },
+      {
+        id: 'Mimbar dan mihrab yang terlihat sekarang adalah buatan masa-masa sesudahnya. Mimbar marmer yang ada dihadiahkan Sultan Utsmani Murad III pada 998 H, dan mihrab di Raudhah menandai posisi Nabi ﷺ mengimami shalat (sejarawan).',
+        en: 'The minbar and mihrab seen today are from later periods. The marble minbar was given by the Ottoman Sultan Murad III in 998 AH, and the mihrab in the Rawdah marks where the Prophet ﷺ led prayer (historians).',
+      },
+    ],
+    virtues: [
+      {
+        arabic: 'مَا بَيْنَ بَيْتِي وَمِنْبَرِي رَوْضَةٌ مِنْ رِيَاضِ الْجَنَّةِ، وَمِنْبَرِي عَلَى حَوْضِي',
+        text: { id: '“Antara rumahku dan mimbarku adalah taman dari taman-taman surga, dan mimbarku berada di atas telagaku.”', en: '“Between my house and my minbar is a garden of the gardens of Paradise, and my minbar is over my Pool.”' },
+        ref: 'HR. Bukhari no. 1196, Muslim no. 1391',
+      },
+    ],
+    lessons: [
+      { id: 'Batang kurma pun merindukan Nabi ﷺ; manusia lebih pantas mencintai beliau dengan mengikuti sunnahnya.', en: 'Even a palm trunk longed for the Prophet ﷺ; people have more reason to love him by following his Sunnah.' },
+      { id: 'Mimbar dibuat agar khutbah terdengar dan terlihat: sarana dakwah boleh dikembangkan sesuai kebutuhan.', en: 'The minbar was made so the sermon could be seen and heard: means of da’wah may be developed as needed.' },
+    ],
+    adab: [
+      { id: 'Area mimbar dan mihrab termasuk Raudhah yang diatur dengan izin Nusuk. Shalat dan berdoalah dengan tenang; tidak ada tuntunan mengusap mimbar atau mihrab.', en: 'The minbar and mihrab lie within the Rawdah, accessed with a Nusuk permit. Pray calmly; there is no basis for wiping the minbar or mihrab.' },
+    ],
+    insideMosque: true,
+  },
+  {
+    id: 'suffah',
+    city: 'madinah',
+    name: { id: 'As-Suffah', en: 'as-Suffah' },
+    arabic: 'الصُّفَّة',
+    coords: [24.46762, 39.61138],
+    summary: { id: 'Serambi beratap di sisi utara masjid Nabi ﷺ, tempat tinggal sahabat miskin yang mendalami ilmu (Ahlus Suffah).', en: 'The roofed platform on the north side of the Prophet’s ﷺ mosque, home to poor Companions devoted to learning (Ahl as-Suffah).' },
+    history: [
+      {
+        id: 'Setelah kiblat berpindah ke Ka’bah, bagian utara masjid diberi atap dan dijadikan tempat bernaung para muhajirin yang tidak punya rumah atau keluarga. Nabi ﷺ menyebut mereka “tamu-tamu Islam” dan mengirimkan kepada mereka sedekah yang beliau terima (HR. Bukhari no. 6452).',
+        en: 'After the qiblah changed to the Ka’bah, the north part of the mosque was roofed and became a shelter for emigrants without homes or families. The Prophet ﷺ called them “the guests of Islam” and sent them the charity he received (Bukhari 6452).',
+      },
+      {
+        id: 'Abu Hurairah termasuk penghuninya. Ia menjelaskan bahwa ia banyak meriwayatkan hadits karena selalu menyertai Nabi ﷺ dengan perut seadanya, sementara sahabat lain sibuk berdagang dan bertani (HR. Bukhari no. 118).',
+        en: 'Abu Hurayrah was among them. He explained that he narrated so much because he stayed with the Prophet ﷺ content with little food, while others were busy trading and farming (Bukhari 118).',
+      },
+      {
+        id: 'Sekarang yang ditandai sebagai Suffah adalah panggung yang ditinggikan di belakang (utara) kamar makam Nabi ﷺ, di dalam bagian masjid lama.',
+        en: 'Today a raised platform behind (north of) the Prophet’s ﷺ chamber, inside the old mosque, is marked as the Suffah.',
+      },
+    ],
+    virtues: [],
+    noVirtueNote: {
+      id: 'Tidak ada keutamaan khusus shalat di panggung Suffah dibanding bagian Masjid Nabawi lainnya; seluruh masjid mendapat keutamaan seribu kali lipat.',
+      en: 'Praying on the Suffah platform has no extra merit over the rest of the Prophet’s Mosque; the whole mosque carries the thousandfold reward.',
+    },
+    lessons: [
+      { id: 'Masjid Nabi ﷺ bukan hanya tempat shalat, tetapi juga sekolah dan tempat menolong kaum lemah.', en: 'The Prophet’s ﷺ mosque was not only for prayer but also a school and a refuge for the weak.' },
+      { id: 'Kesungguhan menuntut ilmu dengan hidup sederhana melahirkan perawi hadits terbanyak.', en: 'Devotion to learning with a simple life produced the most prolific hadith narrator.' },
+    ],
+    adab: [
+      { id: 'Bila duduk di sana untuk membaca Al-Qur’an atau mengikuti halaqah, jaga ketenangan dan beri ruang bagi jamaah lain; area ini dekat jalur ziarah makam yang padat.', en: 'If you sit there to read the Qur’an or join a circle, keep quiet and leave room for others; it is next to the busy grave-visit route.' },
+    ],
+    insideMosque: true,
+  },
+  {
     id: 'makam-nabi',
     city: 'madinah',
     name: { id: 'Makam Nabi ﷺ, Abu Bakar & Umar', en: 'Grave of the Prophet ﷺ, Abu Bakr & Umar' },
@@ -271,6 +343,10 @@ const MADINAH: Ziyarah[] = [
         id: 'Sekitar 16–17 bulan setelah hijrah, Allah memerintahkan perpindahan kiblat ke Ka’bah. Dalam hadits shahih disebutkan seorang sahabat yang telah shalat bersama Nabi ﷺ melewati sebuah masjid yang jamaahnya sedang ruku’ menghadap Baitul Maqdis, lalu mengabarkan perpindahan itu, dan mereka pun berputar menghadap Ka’bah dalam shalatnya (HR. Bukhari no. 40). Para sejarawan Madinah menyebut masjid Bani Salimah ini sebagai Masjid Qiblatain.',
         en: 'About 16–17 months after the Hijrah, Allah ordered the qiblah changed to the Ka’bah. An authentic hadith tells of a Companion who had prayed with the Prophet ﷺ passing a mosque whose congregation were bowing towards Jerusalem; he informed them and they turned towards the Ka’bah mid-prayer (Bukhari 40). Madinah historians identify this mosque of Banu Salimah as Masjid al-Qiblatayn.',
       },
+      {
+        id: 'Dahulu masjid ini memiliki dua mihrab, satu ke arah Baitul Maqdis dan satu ke Ka’bah, sebagai pengingat peristiwa itu. Pada renovasi modern, mihrab ke arah Baitul Maqdis ditutup sehingga kini hanya ada mihrab ke Ka’bah.',
+        en: 'The mosque once had two mihrabs, one towards Jerusalem and one towards the Ka’bah, as a reminder of the event. In modern renovation the Jerusalem-facing mihrab was closed, leaving only the one towards the Ka’bah.',
+      },
     ],
     virtues: [
       {
@@ -346,6 +422,43 @@ const MADINAH: Ziyarah[] = [
       { id: 'Jamaah dari Madinah wajib berihram sebelum melewati miqat ini. Tidak ada shalat khusus ihram; dianjurkan berihram setelah shalat fardhu bila bertepatan.', en: 'Pilgrims from Madinah must enter ihram before passing this miqat. There is no specific ihram prayer; it is recommended to enter ihram after an obligatory prayer if it coincides.' },
     ],
   },
+  {
+    id: 'kebun-kurma',
+    city: 'madinah',
+    name: { id: 'Kebun Kurma Al-‘Aliyah (Quba)', en: 'Date Orchards of al-‘Aliyah (Quba)' },
+    arabic: 'مزارع النخيل – العالية',
+    coords: [24.435, 39.615],
+    summary: { id: 'Kebun-kebun kurma di dataran tinggi selatan Madinah, asal kurma Ajwa yang disebut dalam hadits.', en: 'Palm orchards on the southern uplands of Madinah, home of the Ajwa dates mentioned in hadith.' },
+    history: [
+      {
+        id: 'Sejak masa Nabi ﷺ, Madinah adalah kota kebun kurma. Al-‘Aliyah atau Al-‘Awali adalah dataran yang lebih tinggi di selatan dan timur kota, di sekitar Quba, tempat banyak kebun para sahabat.',
+        en: 'Since the Prophet’s ﷺ time Madinah has been a city of palm groves. Al-‘Aliyah (al-‘Awali) is the higher ground to the south and east, around Quba, where many Companions had orchards.',
+      },
+      {
+        id: 'Kini banyak kebun dan toko kurma di sepanjang jalan Quba dan kawasan selatan Madinah yang menerima kunjungan jamaah untuk melihat pohon kurma dan membeli langsung.',
+        en: 'Today many farms and date shops along the Quba road and southern Madinah welcome pilgrims to see the palms and buy directly.',
+      },
+    ],
+    virtues: [
+      {
+        arabic: 'مَنْ تَصَبَّحَ كُلَّ يَوْمٍ سَبْعَ تَمَرَاتٍ عَجْوَةً لَمْ يَضُرَّهُ فِي ذَلِكَ الْيَوْمِ سُمٌّ وَلَا سِحْرٌ',
+        text: { id: '“Barang siapa di pagi hari makan tujuh butir kurma Ajwa, ia tidak akan dicelakai racun maupun sihir pada hari itu.”', en: '“Whoever eats seven Ajwa dates in the morning will not be harmed by poison or magic that day.”' },
+        ref: 'HR. Bukhari no. 5445, Muslim no. 2047',
+      },
+      {
+        text: { id: '“Sesungguhnya pada Ajwa dari Al-‘Aliyah terdapat kesembuhan.”', en: '“In the Ajwa of al-‘Aliyah there is healing.”' },
+        ref: 'HR. Muslim no. 2048',
+      },
+    ],
+    lessons: [
+      { id: 'Rezeki halal dari bertani dan berkebun dimuliakan; banyak sahabat Anshar hidup dari kebun kurma.', en: 'Lawful earnings from farming are honourable; many Ansar lived from their palm groves.' },
+    ],
+    adab: [
+      { id: 'Sebagian ulama mengaitkan keutamaan di atas dengan Ajwa Madinah, khususnya dari Al-‘Aliyah. Tanyakan asal kurma kepada penjual dan jangan mudah percaya label “Ajwa” tanpa kejelasan.', en: 'Some scholars tie the merit to Madinah’s Ajwa, especially from al-‘Aliyah. Ask sellers about origin and do not trust an “Ajwa” label blindly.' },
+      { id: 'Yakini manfaat kurma sebatas yang disebut hadits, tanpa menjadikannya jimat.', en: 'Believe in dates’ benefits only as far as the hadith states, without treating them as charms.' },
+      { id: 'Saat membeli, bandingkan harga, tawar dengan sopan, dan simpan bukti pembelian untuk barang mahal.', en: 'When buying, compare prices, bargain politely and keep receipts for expensive items.' },
+    ],
+  },
 ];
 
 // ───────────────────────────── MAKKAH ─────────────────────────────
@@ -365,6 +478,22 @@ const MAKKAH: Ziyarah[] = [
       {
         id: 'Di sudutnya terdapat Hajar Aswad dan Rukun Yamani, yang disentuh Nabi ﷺ saat thawaf.',
         en: 'Its corners include the Black Stone and the Yemeni Corner, which the Prophet ﷺ touched during tawaf.',
+      },
+      {
+        id: 'Pintu Ka’bah berada di sisi timur, kira-kira dua meter di atas lantai thawaf. Nabi ﷺ menjelaskan bahwa Quraisy meninggikannya agar hanya orang yang mereka kehendaki yang bisa masuk, dan beliau berkeinginan membuat dua pintu yang rata dengan tanah (HR. Bukhari no. 1584).',
+        en: 'The Ka’bah’s door is on its east side, about two metres above the tawaf floor. The Prophet ﷺ explained that Quraysh raised it so only those they chose could enter, and he wished to make two doors at ground level (Bukhari 1584).',
+      },
+      {
+        id: 'Pada Fathu Makkah, Nabi ﷺ mengembalikan kunci Ka’bah kepada Utsman bin Thalhah dari Bani Syaibah, dan hingga kini keluarga itu yang memegangnya (sirah; riwayat sabda “ambillah untuk selamanya” dikeluarkan Ath-Thabarani dan diperselisihkan sanadnya).',
+        en: 'At the Conquest of Makkah the Prophet ﷺ returned the key of the Ka’bah to Uthman ibn Talhah of Banu Shaybah, and the family keeps it to this day (sirah; the wording “take it forever” is reported by at-Tabarani with a disputed chain).',
+      },
+      {
+        id: 'Kiswah adalah kain hitam bersulam ayat Al-Qur’an dengan benang emas dan perak yang menutupi Ka’bah sebagai bentuk pemuliaan; ia bukan bagian dari bangunan Ka’bah. Kini dibuat di Kompleks Kiswah Raja Abdulaziz di Umm Al-Jud dan diganti setiap tahun pada awal Muharram.',
+        en: 'The kiswah is the black cloth embroidered with Qur’anic verses in gold and silver thread that covers the Ka’bah to honour it; it is not part of the building. It is made at the King Abdulaziz Kiswah Complex in Umm al-Jud and replaced each year at the start of Muharram.',
+      },
+      {
+        id: 'Di atap sisi utara terdapat Mizab Ar-Rahmah, talang berlapis emas yang mengalirkan air hujan dari atap ke dalam Hijr Ismail.',
+        en: 'On the northern roof edge is Mizab ar-Rahmah, the gold-plated spout that drains rainwater from the roof into the Hijr.',
       },
     ],
     virtues: [
@@ -391,6 +520,140 @@ const MAKKAH: Ziyarah[] = [
     adab: [
       { id: 'Menyentuh/mencium Hajar Aswad sunnah bila mudah; bila padat, cukup berisyarat dengan tangan kanan sambil bertakbir. Jangan menyakiti orang lain.', en: 'Touching/kissing the Black Stone is Sunnah if easy; when crowded, simply point with the right hand and say takbir. Never harm others.' },
       { id: 'Tidak ada tuntunan mengusap kiswah, dinding, atau pintu Ka’bah untuk mencari berkah, kecuali multazam yang diamalkan sebagian sahabat.', en: 'There is no basis for wiping the kiswah, walls or door for blessing, apart from the multazam practised by some Companions.' },
+      { id: 'Tidak ada hadits shahih tentang doa khusus di bawah Mizab, begitu pula lafaz tertentu saat Ka’bah pertama kali terlihat; berdoalah dengan doa apa saja yang baik.', en: 'There is no authentic hadith for a special dua under the Mizab or on first seeing the Ka’bah; make any good dua you wish.' },
+      { id: 'Thawaf hanya disyariatkan mengelilingi Ka’bah; tidak ada thawaf di sekitar makam, bangunan, atau tempat lain.', en: 'Tawaf is prescribed only around the Ka’bah; there is no tawaf around graves, buildings or other places.' },
+    ],
+    insideMosque: true,
+  },
+  {
+    id: 'hajar-aswad',
+    city: 'makkah',
+    name: { id: 'Hajar Aswad', en: 'The Black Stone (al-Hajar al-Aswad)' },
+    arabic: 'الحجر الأسود',
+    coords: [21.42245, 39.82634],
+    summary: { id: 'Batu di sudut tenggara Ka’bah, titik mulai dan akhir setiap putaran thawaf.', en: 'The stone in the south-eastern corner of the Ka’bah, where every circuit of tawaf begins and ends.' },
+    history: [
+      {
+        id: 'Hajar Aswad terpasang di sudut Ka’bah setinggi kira-kira satu setengah meter dan kini dibingkai perak. Thawaf dimulai sejajar dengannya dan dihitung satu putaran setiap kali kembali ke garis itu.',
+        en: 'The Black Stone sits about one and a half metres high in a corner of the Ka’bah, now set in a silver frame. Tawaf starts in line with it, and each return to that line completes a circuit.',
+      },
+      {
+        id: 'Pada tahun 317 H kelompok Qaramithah menyerbu Makkah dan membawa Hajar Aswad ke wilayah timur Jazirah Arab (Hajar/Bahrain). Batu itu baru dikembalikan ke tempatnya sekitar dua puluh tahun kemudian, pada 339 H (sejarawan, antara lain Ibnu Katsir dalam Al-Bidayah wan Nihayah).',
+        en: 'In 317 AH the Qarmatians raided Makkah and carried the Black Stone off to eastern Arabia (Hajar/Bahrain). It was returned some twenty years later, in 339 AH (historians, incl. Ibn Kathir in al-Bidayah wan-Nihayah).',
+      },
+    ],
+    virtues: [
+      {
+        arabic: 'نَزَلَ الْحَجَرُ الْأَسْوَدُ مِنَ الْجَنَّةِ وَهُوَ أَشَدُّ بَيَاضًا مِنَ اللَّبَنِ فَسَوَّدَتْهُ خَطَايَا بَنِي آدَمَ',
+        text: { id: '“Hajar Aswad turun dari surga dalam keadaan lebih putih dari susu, lalu dosa-dosa anak Adam menghitamkannya.”', en: '“The Black Stone came down from Paradise whiter than milk, and the sins of the children of Adam turned it black.”' },
+        ref: 'HR. Tirmidzi no. 877; dishahihkan Al-Albani',
+      },
+      {
+        text: { id: 'Pada hari kiamat Allah akan membangkitkan Hajar Aswad dengan dua mata untuk melihat dan lisan untuk berbicara, menjadi saksi bagi siapa saja yang menyentuhnya dengan benar.', en: 'On the Day of Resurrection Allah will raise the Black Stone with eyes that see and a tongue that speaks, testifying for whoever touched it sincerely.' },
+        ref: 'HR. Tirmidzi no. 961; dihasankan Tirmidzi, dishahihkan Al-Albani',
+      },
+    ],
+    lessons: [
+      { id: 'Ucapan Umar, “Aku tahu engkau hanyalah batu…”, mengajarkan bahwa kita memuliakan Hajar Aswad karena mengikuti Nabi ﷺ, bukan karena batunya memiliki kekuatan (HR. Bukhari no. 1597, Muslim no. 1270).', en: 'Umar’s words, “I know you are only a stone…”, teach that we honour the Black Stone to follow the Prophet ﷺ, not because the stone has power (Bukhari 1597, Muslim 1270).' },
+      { id: 'Dosa meninggalkan bekas, sebagaimana Allah menghitamkan batu yang dahulu putih; maka perbanyak taubat selama di Tanah Suci.', en: 'Sins leave marks, as the once-white stone was blackened; so repent often while in the Holy Land.' },
+    ],
+    adab: [
+      { id: 'Saat ramai, cukup menghadap ke arahnya, berisyarat dengan tangan kanan, dan bertakbir. Nabi ﷺ pernah thawaf di atas unta dan berisyarat ke rukun setiap kali melewatinya sambil bertakbir (HR. Bukhari no. 1613).', en: 'When crowded, simply face it, point with the right hand and say takbir. The Prophet ﷺ did tawaf on a camel, pointing to the corner and saying takbir each time he passed (Bukhari 1613).' },
+      { id: 'Mencium atau menyentuhnya sunnah, sedangkan menyakiti sesama muslim haram. Jangan mendorong, berdesakan, atau memaksakan diri, terlebih bagi perempuan dan lansia.', en: 'Kissing or touching it is Sunnah, while harming a fellow Muslim is forbidden. Do not push or force your way, especially women and the elderly.' },
+      { id: 'Isyarat tidak perlu diikuti dengan mencium tangan, dan tidak ada tuntunan mengusap-usap bingkai peraknya.', en: 'There is no need to kiss your hand after pointing, and no basis for rubbing the silver frame.' },
+    ],
+    insideMosque: true,
+  },
+  {
+    id: 'hijr-ismail',
+    city: 'makkah',
+    name: { id: 'Hijr Ismail (Al-Hathim)', en: 'Hijr Isma’il (al-Hatim)' },
+    arabic: 'حجر إسماعيل – الحطيم',
+    coords: [21.42275, 39.82627],
+    summary: { id: 'Area setengah lingkaran berdinding rendah di sisi utara Ka’bah yang sebagiannya termasuk bangunan Ka’bah.', en: 'The semicircular low-walled area on the north side of the Ka’bah, part of which belongs to the Ka’bah itself.' },
+    history: [
+      {
+        id: 'Ketika membangun ulang Ka’bah sebelum kenabian, Quraisy kekurangan dana dari harta yang halal, sehingga mereka tidak memasukkan sebagian sisi utara ke dalam bangunan. Bagian itu ditandai dengan dinding rendah melengkung yang kini disebut Al-Hathim.',
+        en: 'When Quraysh rebuilt the Ka’bah before prophethood, they lacked lawful funds and left part of the north side out of the building. That part is marked by a low curved wall now called al-Hatim.',
+      },
+      {
+        id: 'Aisyah bertanya apakah dinding (area) itu termasuk Ka’bah, dan Nabi ﷺ menjawab, “Ya.” Beliau juga bersabda bahwa seandainya kaumnya tidak baru saja meninggalkan masa jahiliah, beliau akan memasukkannya kembali ke dalam bangunan (HR. Bukhari no. 1584, Muslim no. 1333).',
+        en: 'Aisha asked whether that area was part of the House, and the Prophet ﷺ said, “Yes.” He added that, were his people not fresh from ignorance, he would have rebuilt it into the Ka’bah (Bukhari 1584, Muslim 1333).',
+      },
+    ],
+    virtues: [
+      {
+        text: { id: 'Nabi ﷺ berkata kepada Aisyah yang ingin masuk ke dalam Ka’bah: “Shalatlah di Hijr jika engkau ingin masuk ke dalam Baitullah, karena ia adalah bagian dari Baitullah.”', en: 'The Prophet ﷺ told Aisha, who wished to enter the Ka’bah: “Pray in the Hijr if you want to enter the House, for it is part of the House.”' },
+        ref: 'HR. Abu Dawud no. 2028, Tirmidzi no. 876; dishahihkan Tirmidzi',
+      },
+    ],
+    lessons: [
+      { id: 'Kehati-hatian Quraisy hanya memakai harta halal untuk Baitullah menunjukkan bahwa amal untuk Allah harus dari yang baik.', en: 'Quraysh’s care to use only lawful wealth for the House shows that what is offered to Allah must be pure.' },
+      { id: 'Nabi ﷺ menunda perbaikan bangunan demi menjaga hati kaum yang baru masuk Islam; maslahat dan hikmah diperhatikan dalam dakwah.', en: 'The Prophet ﷺ postponed rebuilding to spare the feelings of new Muslims; wisdom guides how good is done.' },
+    ],
+    adab: [
+      { id: 'Thawaf harus mengelilingi Hijr Ismail dari luar. Putaran yang memotong melewati bagian dalam Hijr tidak dihitung, karena belum mengelilingi seluruh Ka’bah.', en: 'Tawaf must go around the outside of the Hijr. A circuit that cuts through it does not count, since it does not go around the whole Ka’bah.' },
+      { id: 'Hijr bukan makam Nabi Ismail atau Hajar; tidak ada dalil shahih tentang hal itu. Namanya terkait dengan sejarah bangunan Ka’bah.', en: 'The Hijr is not the grave of Isma’il or Hajar; there is no authentic evidence for that. Its name relates to the Ka’bah’s building history.' },
+      { id: 'Masuk dan shalat di Hijr dibolehkan bila petugas membukanya dan tidak berdesakan; tidak perlu memaksakan diri.', en: 'Entering and praying in the Hijr is fine when guards open it and it is not crushing; do not force your way.' },
+    ],
+    insideMosque: true,
+  },
+  {
+    id: 'multazam',
+    city: 'makkah',
+    name: { id: 'Multazam', en: 'al-Multazam' },
+    arabic: 'الملتزم',
+    coords: [21.42243, 39.82641],
+    summary: { id: 'Bagian dinding Ka’bah antara Hajar Aswad dan pintu Ka’bah, tempat sebagian salaf menempelkan diri sambil berdoa.', en: 'The stretch of the Ka’bah wall between the Black Stone and the door, where some early Muslims clung while supplicating.' },
+    history: [
+      {
+        id: 'Panjang Multazam hanya sekitar dua meter. Namanya berarti “tempat melekat”, karena sebagian sahabat dan tabi’in menempelkan dada, wajah, dan lengan ke dinding ini ketika berdoa.',
+        en: 'The Multazam is only about two metres long. Its name means “the place clung to”, because some Companions and their students pressed their chest, face and arms to this wall while supplicating.',
+      },
+      {
+        id: 'Amalan ini diriwayatkan dari Ibnu Abbas dan sahabat lainnya. Adapun riwayat bahwa Nabi ﷺ sendiri melakukannya (antara lain HR. Abu Dawud) diperselisihkan derajatnya; sebagian ulama melemahkannya, sebagian menguatkannya karena banyak jalurnya.',
+        en: 'The practice is reported from Ibn Abbas and other Companions. Reports that the Prophet ﷺ himself did it (e.g. Abu Dawud) are disputed; some scholars weaken them, others strengthen them by their multiple chains.',
+      },
+    ],
+    virtues: [],
+    noVirtueNote: {
+      id: 'Tidak ada hadits shahih yang tegas menetapkan doa atau keutamaan khusus di Multazam. Berdoa di sana dibolehkan karena diamalkan sebagian salaf, tanpa meyakini kekhususan yang tidak berdalil.',
+      en: 'No clearly authentic hadith sets a special dua or merit at the Multazam. Supplicating there is permissible as some early Muslims did, without claiming unproven special status.',
+    },
+    lessons: [{ id: 'Merendahkan diri di hadapan Allah dengan sungguh-sungguh dalam doa adalah inti dari amalan ini, bukan dinding yang disentuh.', en: 'The heart of this practice is humbling oneself before Allah in sincere supplication, not the wall that is touched.' }],
+    adab: [
+      { id: 'Area ini termasuk titik terpadat di sekitar Ka’bah. Bila tidak bisa mendekat tanpa berdesakan, berdoalah dari tempat lain; doa didengar Allah di mana pun.', en: 'This is one of the most crowded spots around the Ka’bah. If you cannot get close without crushing others, pray from elsewhere; Allah hears everywhere.' },
+      { id: 'Jangan menarik-narik kiswah atau mengambil serpihan wewangiannya.', en: 'Do not pull at the kiswah or take scraps of its perfume.' },
+    ],
+    insideMosque: true,
+  },
+  {
+    id: 'rukun-yamani',
+    city: 'makkah',
+    name: { id: 'Rukun Yamani', en: 'The Yemeni Corner (ar-Rukn al-Yamani)' },
+    arabic: 'الركن اليماني',
+    coords: [21.42232, 39.82617],
+    summary: { id: 'Sudut Ka’bah yang menghadap Yaman; satu-satunya sudut selain Hajar Aswad yang disentuh Nabi ﷺ saat thawaf.', en: 'The corner of the Ka’bah facing Yemen; the only corner besides the Black Stone that the Prophet ﷺ touched in tawaf.' },
+    history: [
+      {
+        id: 'Rukun Yamani dan sudut Hajar Aswad masih berdiri di atas fondasi Nabi Ibrahim, sedangkan dua sudut di sisi utara bergeser karena Hijr tidak dimasukkan ke dalam bangunan. Ibnu Umar memahami inilah sebab Nabi ﷺ tidak menyentuh dua sudut yang berdekatan dengan Hijr (HR. Bukhari no. 1583).',
+        en: 'The Yemeni Corner and the Black Stone corner still stand on Ibrahim’s foundations, while the two northern corners shifted because the Hijr was left out. Ibn Umar understood this as the reason the Prophet ﷺ did not touch the two corners next to the Hijr (Bukhari 1583).',
+      },
+    ],
+    virtues: [
+      {
+        text: { id: 'Ibnu Umar berkata: “Aku tidak pernah melihat Nabi ﷺ menyentuh bagian Ka’bah selain dua rukun yamani (Hajar Aswad dan Rukun Yamani).”', en: 'Ibn Umar said: “I never saw the Prophet ﷺ touch any part of the House except the two Yemeni corners.”' },
+        ref: 'HR. Bukhari no. 1609, Muslim no. 1267',
+      },
+      {
+        arabic: 'رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الْآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ',
+        text: { id: 'Abdullah bin As-Sa’ib mendengar Nabi ﷺ membaca doa ini di antara Rukun Yamani dan Hajar Aswad: “Ya Rabb kami, berilah kami kebaikan di dunia dan di akhirat, dan lindungilah kami dari azab neraka.”', en: 'Abdullah ibn as-Sa’ib heard the Prophet ﷺ say between the Yemeni Corner and the Black Stone: “Our Lord, give us good in this world and in the Hereafter, and protect us from the punishment of the Fire.”' },
+        ref: 'HR. Abu Dawud no. 1892; dihasankan Al-Albani (QS. Al-Baqarah: 201)',
+      },
+    ],
+    lessons: [{ id: 'Ibadah mengikuti contoh: dua sudut disentuh, dua lainnya tidak, karena demikianlah yang dicontohkan Nabi ﷺ.', en: 'Worship follows the example: two corners are touched and two are not, because that is what the Prophet ﷺ did.' }],
+    adab: [
+      { id: 'Usaplah dengan tangan kanan bila mudah, tanpa menciumnya dan tanpa bertakbir khusus. Bila padat, lewati saja tanpa berisyarat, berbeda dengan Hajar Aswad.', en: 'Touch it with the right hand if easy, without kissing it or a special takbir. If crowded, simply pass on without pointing, unlike the Black Stone.' },
     ],
     insideMosque: true,
   },
@@ -405,6 +668,10 @@ const MAKKAH: Ziyarah[] = [
       {
         id: 'Batu ini berada di dekat Ka’bah dalam kubah kaca keemasan. Para ulama tafsir menyebutnya batu tempat Nabi Ibrahim berdiri ketika meninggikan bangunan Ka’bah.',
         en: 'It stands near the Ka’bah in a golden glass enclosure. Exegetes describe it as the stone Ibrahim stood on while raising the Ka’bah.',
+      },
+      {
+        id: 'Pada masa Nabi ﷺ dan Abu Bakar, batu ini menempel di dinding Ka’bah. Umar bin Al-Khaththab kemudian menggesernya sedikit ke tempat sekarang agar tidak mengganggu orang yang thawaf, dan para sahabat tidak mengingkarinya (riwayat Al-Baihaqi dari Aisyah; dikuatkan Ibnu Hajar dalam Fathul Bari).',
+        en: 'In the time of the Prophet ﷺ and Abu Bakr the stone stood against the Ka’bah wall. Umar later moved it slightly to its present place so it would not hinder tawaf, and the Companions did not object (al-Bayhaqi from Aisha; supported by Ibn Hajar in Fath al-Bari).',
       },
     ],
     virtues: [
@@ -556,7 +823,10 @@ const MAKKAH: Ziyarah[] = [
       { id: 'Tawakal sempurna setelah mengambil sebab: Nabi ﷺ menyusun rencana hijrah dengan cermat, lalu bersandar kepada Allah.', en: 'Perfect reliance after taking means: the Prophet ﷺ planned carefully, then relied on Allah.' },
       { id: 'Keutamaan Abu Bakar sebagai sahabat yang menemani Nabi ﷺ di saat paling genting.', en: 'Abu Bakr’s virtue as the companion beside the Prophet ﷺ in the most critical moment.' },
     ],
-    adab: [{ id: 'Pendakian berat (±750 m); tidak disyariatkan shalat atau doa khusus di gua.', en: 'A demanding climb (±750 m); no special prayer or dua is prescribed in the cave.' }],
+    adab: [
+      { id: 'Pendakian berat (±750 m); tidak disyariatkan shalat atau doa khusus di gua.', en: 'A demanding climb (±750 m); no special prayer or dua is prescribed in the cave.' },
+      { id: 'Kisah sarang laba-laba dan burung merpati di mulut gua diperselisihkan dan dilemahkan banyak ahli hadits. Pegangan yang pasti adalah QS. At-Taubah: 40 dan hadits shahih bahwa Allah melindungi keduanya sehingga tidak terlihat.', en: 'The story of the spider’s web and the doves at the cave mouth is disputed and weakened by many hadith scholars. What is certain is 9:40 and the authentic hadith that Allah protected them so they were not seen.' },
+    ],
   },
   {
     id: 'arafah',
@@ -649,6 +919,40 @@ const MAKKAH: Ziyarah[] = [
     adab: [{ id: 'Melontar dengan tenang, tidak berdesakan berbahaya, dan tidak melempar dengan sandal/benda besar.', en: 'Stone calmly, avoid dangerous crowding, and never throw sandals or large objects.' }],
   },
   {
+    id: 'jamarat',
+    city: 'makkah',
+    name: { id: 'Jamarat', en: 'The Jamarat' },
+    arabic: 'الجمرات',
+    coords: [21.4211, 39.8723],
+    summary: { id: 'Tiga tempat melontar di Mina: Jumrah Ula, Wustha, dan Aqabah, kini berada di jembatan bertingkat.', en: 'The three stoning sites in Mina — the Small, Middle and Aqabah pillars — now on a multi-level bridge.' },
+    history: [
+      {
+        id: 'Pada haji wada’ (10 H) Rasulullah ﷺ melontar Jumrah Aqabah pada hari Nahr, lalu ketiga jumrah pada hari-hari tasyriq, dan bersabda, “Ambillah dariku manasik kalian” (HR. Muslim no. 1297).',
+        en: 'At the Farewell Hajj (10 AH) the Prophet ﷺ stoned Jamrat al-Aqabah on the Day of Sacrifice, then all three on the days of Tashriq, saying, “Take your rites from me” (Muslim 1297).',
+      },
+      {
+        id: 'Untuk keselamatan jutaan jamaah, tempat melontar kini dibangun sebagai jembatan bertingkat dengan tiang dinding memanjang. Bentuk bangunannya berubah, tetapi titik melontarnya tetap di lokasi manasik.',
+        en: 'For the safety of millions, the sites are now a multi-level bridge with long wall-shaped pillars. The structure has changed, but the stoning points remain at the ritual locations.',
+      },
+    ],
+    virtues: [
+      {
+        text: { id: 'Ibnu Umar melontar Jumrah Ula dengan tujuh kerikil sambil bertakbir pada setiap lontaran, lalu maju, menghadap kiblat, dan berdoa lama; demikian pula di Jumrah Wustha. Di Jumrah Aqabah ia melontar lalu pergi tanpa berhenti, dan berkata: “Begitulah aku melihat Nabi ﷺ melakukannya.”', en: 'Ibn Umar stoned the first Jamrah with seven pebbles, saying takbir with each, then stepped forward, faced the qiblah and supplicated at length; likewise at the middle one. At Aqabah he stoned and left without stopping, saying: “This is how I saw the Prophet ﷺ do it.”' },
+        ref: 'HR. Bukhari no. 1751',
+      },
+    ],
+    lessons: [
+      { id: 'Melontar adalah ketaatan dan dzikir kepada Allah, bukan pelampiasan amarah. Yang dilontar adalah tempat ibadah, bukan setan yang berdiri di sana.', en: 'Stoning is obedience and remembrance of Allah, not venting anger. What is stoned is a ritual site, not a devil standing there.' },
+      { id: 'Kesungguhan Nabi Ibrahim menaati perintah Allah menjadi teladan; syariat ini menghidupkan ketundukan itu.', en: 'Ibrahim’s wholehearted obedience is the model; this rite keeps that submission alive.' },
+    ],
+    adab: [
+      { id: 'Gunakan kerikil kecil seukuran biji kacang (hashal khadzf) seperti yang dipakai Nabi ﷺ (HR. Muslim no. 1299). Jangan melempar sandal, batu besar, atau benda lain.', en: 'Use small pebbles the size of a chickpea, as the Prophet ﷺ did (Muslim 1299). Do not throw sandals, big stones or other objects.' },
+      { id: 'Nabi ﷺ memperingatkan, “Jauhilah sikap berlebihan dalam agama” ketika memilihkan kerikil untuk melontar (HR. Nasa’i no. 3057, Ibnu Majah no. 3029).', en: 'The Prophet ﷺ warned, “Beware of excess in religion,” when choosing the pebbles (Nasa’i 3057, Ibn Majah 3029).' },
+      { id: 'Kerikil boleh diambil dari Mina atau tempat lain di tanah haram; tidak wajib dari Muzdalifah.', en: 'Pebbles may be picked up in Mina or elsewhere in the Haram; they need not come from Muzdalifah.' },
+      { id: 'Ikuti jadwal dan jalur yang ditetapkan petugas haji; banyak musibah di masa lalu terjadi karena desak-desakan di jalur ini.', en: 'Follow the schedules and routes set by Hajj officials; past tragedies here were caused by crowd crushes.' },
+    ],
+  },
+  {
     id: 'mala',
     city: 'makkah',
     name: { id: 'Pemakaman Ma’la', en: 'Al-Ma’la Cemetery' },
@@ -677,6 +981,74 @@ const MAKKAH: Ziyarah[] = [
     adab: [{ id: 'Ucapkan salam dan doa ziarah kubur; tidak meminta kepada penghuni kubur.', en: 'Give salam and the grave-visiting dua; do not ask anything of the deceased.' }],
   },
   {
+    id: 'masjid-jin',
+    city: 'makkah',
+    name: { id: 'Masjid Jin (Masjid Al-Haras)', en: 'Masjid al-Jinn (Masjid al-Haras)' },
+    arabic: 'مسجد الجن',
+    coords: [21.43344, 39.82894],
+    summary: { id: 'Masjid di kawasan Al-Hajun dekat Ma’la, dikaitkan dengan peristiwa sekelompok jin mendengarkan Al-Qur’an lalu beriman.', en: 'A mosque in al-Hajun near al-Ma’la, linked to the event of a group of jinn listening to the Qur’an and believing.' },
+    history: [
+      {
+        id: 'Al-Qur’an menceritakan sekelompok jin yang mendengar bacaan Nabi ﷺ, lalu kembali kepada kaumnya sebagai pemberi peringatan (QS. Al-Ahqaf: 29–32), dan surah Al-Jinn dibuka dengan kisah mereka (QS. Al-Jinn: 1–2).',
+        en: 'The Qur’an tells of jinn who heard the Prophet ﷺ recite and returned to their people as warners (46:29–32), and Surah al-Jinn opens with their story (72:1–2).',
+      },
+      {
+        id: 'Ibnu Mas’ud meriwayatkan bahwa utusan jin datang kepada Nabi ﷺ, lalu beliau pergi bersamanya dan membacakan Al-Qur’an kepada mereka (HR. Muslim no. 450). Dalam riwayat Bukhari, yang memberitahukan kehadiran mereka kepada beliau adalah sebatang pohon (HR. Bukhari no. 3859).',
+        en: 'Ibn Mas’ud reported that a caller of the jinn came to the Prophet ﷺ, who went with him and recited the Qur’an to them (Muslim 450). In Bukhari, a tree informed him of their presence (Bukhari 3859).',
+      },
+      {
+        id: 'Masjid ini juga disebut Masjid Al-Haras (penjaga), dan bangunannya didirikan jauh setelah masa Nabi ﷺ. Tidak ada dalil shahih bahwa bangunan ini berada tepat di titik pertemuan tersebut; ia penanda sejarah menurut tradisi penduduk Makkah.',
+        en: 'It is also called Masjid al-Haras (of the guards), and its building dates from long after the Prophet ﷺ. There is no authentic evidence that it marks the exact spot; it is a historical marker according to local tradition.',
+      },
+    ],
+    virtues: [],
+    noVirtueNote: {
+      id: 'Tidak ada keutamaan khusus shalat di masjid ini; statusnya seperti masjid lain di Makkah.',
+      en: 'There is no special merit in praying here; it is like any other mosque in Makkah.',
+    },
+    lessons: [
+      { id: 'Al-Qur’an adalah petunjuk bagi manusia dan jin; jin yang mendengarnya dengan jujur langsung tunduk.', en: 'The Qur’an guides both humans and jinn; the jinn who listened sincerely submitted at once.' },
+      { id: 'Dakwah Nabi ﷺ mencakup seluruh makhluk yang dibebani syariat.', en: 'The Prophet’s ﷺ mission covers every creature charged with the Shari’ah.' },
+    ],
+    adab: [
+      { id: 'Shalat tahiyatul masjid seperti di masjid lain; jangan mengaitkan tempat ini dengan ritual “pengusir jin” atau amalan yang tidak berdalil.', en: 'Pray tahiyyat al-masjid as anywhere; do not link the place to “jinn-repelling” rituals or unproven practices.' },
+    ],
+  },
+  {
+    id: 'masjid-baiat-aqabah',
+    city: 'makkah',
+    name: { id: 'Masjid Baiat Aqabah (Masjid Al-Bai’ah)', en: 'Masjid al-Bay’ah (Aqabah)' },
+    arabic: 'مسجد البيعة',
+    coords: [21.424687, 39.8674858],
+    summary: { id: 'Penanda tempat Baiat Aqabah pertama dan kedua, janji setia penduduk Yatsrib yang membuka jalan hijrah.', en: 'Marks the site of the first and second Pledges of Aqabah, by which the people of Yathrib opened the way for the Hijrah.' },
+    history: [
+      {
+        id: 'Di musim haji tahun ke-11 kenabian, sebanyak dua belas laki-laki dari Aus dan Khazraj berbaiat kepada Nabi ﷺ di Aqabah, Mina. Setahun kemudian datang sekitar 73 laki-laki dan 2 perempuan yang berbaiat untuk melindungi beliau seperti melindungi keluarga sendiri (sirah).',
+        en: 'In the Hajj season of the 11th year of prophethood, twelve men of Aws and Khazraj pledged to the Prophet ﷺ at Aqabah in Mina. A year later about 73 men and 2 women pledged to protect him as they protected their own families (sirah).',
+      },
+      {
+        id: 'Ubadah bin Ash-Shamit, salah satu peserta, menuturkan isi baiat: tidak menyekutukan Allah, tidak mencuri, tidak berzina, tidak membunuh anak, tidak berdusta, dan tidak bermaksiat dalam perkara yang ma’ruf (HR. Bukhari no. 18, Muslim no. 1709).',
+        en: 'Ubadah ibn as-Samit, one of those present, related its terms: not to associate partners with Allah, not to steal, commit adultery, kill children, fabricate lies, or disobey in what is right (Bukhari 18, Muslim 1709).',
+      },
+      {
+        id: 'Masjid ini terletak dekat Jumrah Aqabah dan dibangun pada masa Khalifah Abbasiyah Abu Ja’far Al-Manshur sekitar 144 H (sejarawan).',
+        en: 'The mosque lies near Jamrat al-Aqabah and was built under the Abbasid caliph Abu Ja’far al-Mansur around 144 AH (historians).',
+      },
+    ],
+    virtues: [],
+    noVirtueNote: {
+      id: 'Tidak ada dalil keutamaan khusus shalat di masjid ini; nilainya ada pada sejarah baiat.',
+      en: 'There is no evidence of special merit in praying here; its value lies in the history of the pledge.',
+    },
+    lessons: [
+      { id: 'Dakwah yang sabar bertahun-tahun di musim haji akhirnya berbuah: sekelompok kecil penduduk Yatsrib menjadi pintu tegaknya masyarakat Islam di Madinah.', en: 'Years of patient da’wah in the Hajj seasons bore fruit: a small group from Yathrib opened the door to the Muslim community in Madinah.' },
+      { id: 'Baiat dimulai dengan tauhid dan akhlak sebelum urusan lainnya.', en: 'The pledge began with tawhid and morals before anything else.' },
+    ],
+    adab: [
+      { id: 'Masjid bisa dilihat dari jalan menuju Jamarat; bila dibuka, shalat seperti di masjid lain tanpa amalan khusus.', en: 'It can be seen from the road to the Jamarat; if open, pray as in any mosque without special rituals.' },
+    ],
+  },
+  {
     id: 'tanim',
     city: 'makkah',
     name: { id: 'Masjid Aisyah (Tan’im)', en: 'Aisha Mosque (at-Tan’im)' },
@@ -696,6 +1068,76 @@ const MAKKAH: Ziyarah[] = [
     },
     lessons: [{ id: 'Kasih sayang Nabi ﷺ menunaikan keinginan istrinya dalam ibadah.', en: 'The Prophet’s ﷺ kindness in fulfilling his wife’s wish in worship.' }],
     adab: [{ id: 'Berihram dari sini bagi yang berada di Makkah dan ingin umrah; tidak ada shalat khusus ihram.', en: 'Enter ihram here if you are in Makkah and wish to perform Umrah; there is no specific ihram prayer.' }],
+  },
+  {
+    id: 'hudaibiyah',
+    city: 'makkah',
+    name: { id: 'Hudaibiyah (Asy-Syumaisi)', en: 'al-Hudaybiyah (ash-Shumaysi)' },
+    arabic: 'الحديبية – الشميسي',
+    coords: [21.44206, 39.62569],
+    summary: { id: 'Tempat Perjanjian Hudaibiyah dan Baiat Ridwan tahun 6 H, di jalan lama Makkah–Jeddah; kini juga dipakai sebagai tempat ihram bagi yang berada di Makkah.', en: 'Site of the Treaty of Hudaybiyah and the Pledge of Ridwan in 6 AH, on the old Makkah–Jeddah road; also used to enter ihram by those in Makkah.' },
+    history: [
+      {
+        id: 'Pada 6 H Rasulullah ﷺ berangkat umrah bersama sekitar 1.400 sahabat, namun Quraisy menghalangi mereka di Hudaibiyah. Ketika tersiar kabar Utsman bin Affan dibunuh, para sahabat berbaiat di bawah sebuah pohon untuk setia kepada beliau (Baiat Ridwan). Nabi ﷺ bersabda kepada mereka, “Kalian hari ini adalah sebaik-baik penduduk bumi” (HR. Bukhari no. 4154).',
+        en: 'In 6 AH the Prophet ﷺ set out for Umrah with about 1,400 Companions, but Quraysh stopped them at Hudaybiyah. When word spread that Uthman had been killed, the Companions pledged loyalty under a tree (Bay’at ar-Ridwan). The Prophet ﷺ told them, “Today you are the best people on earth” (Bukhari 4154).',
+      },
+      {
+        id: 'Allah memuji mereka: “Sungguh Allah telah ridha kepada orang-orang mukmin ketika mereka berjanji setia kepadamu di bawah pohon” (QS. Al-Fath: 18). Nabi ﷺ juga bersabda bahwa tidak seorang pun peserta baiat di bawah pohon itu akan masuk neraka, insya Allah (HR. Muslim no. 2496).',
+        en: 'Allah praised them: “Allah was pleased with the believers when they pledged to you under the tree” (48:18). The Prophet ﷺ also said none of those who pledged under the tree would enter the Fire, if Allah wills (Muslim 2496).',
+      },
+      {
+        id: 'Perjanjian damai disepakati: umrah ditunda ke tahun berikutnya dan gencatan senjata sepuluh tahun. Sebagian sahabat merasa syaratnya berat, lalu turun ayat, “Sungguh Kami telah memberimu kemenangan yang nyata” (QS. Al-Fath: 1). Dalam dua tahun, jumlah yang masuk Islam bertambah pesat hingga Fathu Makkah.',
+        en: 'A peace treaty was agreed: Umrah postponed to the next year and a ten-year truce. Some Companions found the terms hard, then came the verse, “We have given you a clear victory” (48:1). Within two years many more embraced Islam, leading to the Conquest of Makkah.',
+      },
+      {
+        id: 'Lokasinya kini dikenal sebagai Asy-Syumaisi, sekitar 20-an km di barat Masjidil Haram. Di sana ada sisa masjid lama dan masjid baru, dan batas tanah haram melintas di dekatnya.',
+        en: 'The site is now known as ash-Shumaysi, some 20-odd km west of al-Masjid al-Haram. It has the ruins of an old mosque and a newer one, and the Haram boundary passes nearby.',
+      },
+    ],
+    virtues: [],
+    noVirtueNote: {
+      id: 'Tidak ada keutamaan khusus untuk tempatnya; pujian Allah ditujukan kepada para sahabat peserta baiat. Setahun kemudian para sahabat sendiri tidak lagi bersepakat di mana pohon itu berada, dan Ibnu Umar menyebutnya sebagai rahmat Allah (HR. Bukhari no. 2958). Umar bin Al-Khaththab memerintahkan pohon yang dikira pohon baiat ditebang ketika orang mulai mendatanginya untuk shalat (riwayat Ibnu Abi Syaibah; sanadnya dinilai shahih oleh Ibnu Hajar).',
+      en: 'The place itself has no special merit; Allah’s praise is for the Companions who pledged. A year later the Companions themselves could not agree where the tree was, and Ibn Umar called this a mercy from Allah (Bukhari 2958). Umar ordered the supposed tree cut down when people began going there to pray (Ibn Abi Shaybah; chain graded sahih by Ibn Hajar).',
+    },
+    lessons: [
+      { id: 'Yang tampak sebagai kekalahan bisa menjadi kemenangan besar bila diterima dengan taat kepada Allah dan Rasul-Nya.', en: 'What looks like defeat can be a great victory when met with obedience to Allah and His Messenger.' },
+      { id: 'Sikap Umar menunjukkan kewaspadaan para sahabat agar tempat bersejarah tidak dikultuskan.', en: 'Umar’s action shows the Companions’ vigilance against venerating historical places.' },
+    ],
+    adab: [
+      { id: 'Bagi yang sudah di Makkah dan ingin umrah lagi, Hudaibiyah termasuk tempat keluar ke tanah halal untuk berihram, sebagaimana Tan’im dan Ji’ranah. Ikuti arahan pembimbing tentang lokasi yang dipakai.', en: 'For those already in Makkah wishing to do Umrah, Hudaybiyah is one of the places outside the Haram to enter ihram, like at-Tan’im and al-Ji’ranah. Follow your guide on which one is used.' },
+      { id: 'Jangan mencari-cari pohon atau batu tertentu untuk diusap atau dijadikan tempat shalat khusus.', en: 'Do not look for a particular tree or stone to touch or to pray at specially.' },
+    ],
+  },
+  {
+    id: 'jiranah',
+    city: 'makkah',
+    name: { id: 'Masjid Ji’ranah', en: 'al-Ji’ranah Mosque' },
+    arabic: 'مسجد الجعرانة',
+    coords: [21.56831, 39.95119],
+    summary: { id: 'Tempat Nabi ﷺ membagi ghanimah Hunain lalu berihram umrah pada 8 H, sekitar 25 km di timur laut Masjidil Haram.', en: 'Where the Prophet ﷺ distributed the spoils of Hunayn and then entered ihram for Umrah in 8 AH, about 25 km north-east of al-Masjid al-Haram.' },
+    history: [
+      {
+        id: 'Setelah Perang Hunain dan pengepungan Thaif, Rasulullah ﷺ singgah di Ji’ranah untuk membagi harta rampasan, kemudian berihram dari sana dan masuk Makkah untuk umrah pada malam hari. Anas menyebut umrah ini sebagai salah satu dari empat umrah beliau (HR. Bukhari no. 1778, Muslim no. 1253).',
+        en: 'After Hunayn and the siege of Ta’if, the Prophet ﷺ stopped at al-Ji’ranah to distribute the spoils, then entered ihram there and went to Makkah for Umrah by night. Anas counted it among his four Umrahs (Bukhari 1778, Muslim 1253).',
+      },
+      {
+        id: 'Di Ji’ranah pula seorang laki-laki berjubah yang memakai wewangian bertanya cara berumrah, lalu Nabi ﷺ memerintahkannya melepas jubah dan mencuci wewangian itu (HR. Bukhari no. 1536).',
+        en: 'At al-Ji’ranah too, a man wearing a cloak and perfume asked how to perform Umrah, and the Prophet ﷺ told him to remove the cloak and wash off the perfume (Bukhari 1536).',
+      },
+    ],
+    virtues: [],
+    noVirtueNote: {
+      id: 'Ji’ranah adalah tempat ihram bagi yang sudah berada di Makkah, bukan miqat utama jamaah dari luar dan tidak memiliki keutamaan shalat khusus. Bangunan masjidnya modern.',
+      en: 'Al-Ji’ranah is a place to enter ihram for those already in Makkah, not the main miqat for arriving pilgrims, and has no special prayer merit. The mosque building is modern.',
+    },
+    lessons: [
+      { id: 'Pembagian ghanimah di Ji’ranah mengajarkan bagaimana Nabi ﷺ melunakkan hati orang-orang yang baru masuk Islam.', en: 'The distribution of spoils at al-Ji’ranah shows how the Prophet ﷺ won over the hearts of new Muslims.' },
+      { id: 'Kisah laki-laki berjubah menunjukkan bahwa kesalahan karena tidak tahu cukup diperbaiki dan diajari dengan lembut.', en: 'The story of the man in the cloak shows that mistakes made in ignorance are simply corrected and taught gently.' },
+    ],
+    adab: [
+      { id: 'Berihram dari sini bila program umrah memakai Ji’ranah; mandi dan memakai pakaian ihram, lalu berniat dan bertalbiyah hingga Masjidil Haram.', en: 'Enter ihram here if your Umrah plan uses al-Ji’ranah; bathe, put on ihram, then make intention and say the talbiyah until al-Masjid al-Haram.' },
+      { id: 'Tidak ada shalat khusus ihram; boleh berihram setelah shalat fardhu atau tahiyatul masjid.', en: 'There is no specific ihram prayer; you may enter ihram after an obligatory prayer or tahiyyat al-masjid.' },
+    ],
   },
 ];
 
@@ -726,6 +1168,7 @@ const TAIF: Ziyarah[] = [
     lessons: [
       { id: 'Doa Nabi ﷺ untuk Ibnu Abbas menunjukkan bahwa paham agama adalah karunia besar yang patut diminta kepada Allah.', en: 'The Prophet’s ﷺ prayer for Ibn Abbas shows that understanding of the religion is a great gift to ask Allah for.' },
       { id: 'Ibnu Abbas tetap tekun menuntut ilmu dari para sahabat senior meski beliau sendiri kerabat Nabi ﷺ.', en: 'Ibn Abbas kept learning from senior Companions despite being the Prophet’s ﷺ own relative.' },
+      { id: 'Meski masih remaja ketika Nabi ﷺ wafat, Ibnu Abbas meriwayatkan sekitar 1.660 hadits, berkat kesungguhannya bertanya kepada para sahabat senior.', en: 'Though still a teenager when the Prophet ﷺ died, Ibn Abbas narrated about 1,660 hadiths thanks to his diligence in asking senior Companions.' },
     ],
     adab: [
       { id: 'Ziarah kubur disunnahkan dengan mengucapkan salam dan mendoakan ahli kubur, seperti doa “Assalamu’alaikum ahlad diyar minal mu’minin wal muslimin…” (HR. Muslim no. 974–975).', en: 'Visiting graves is Sunnah: greet and pray for the dead, e.g. “Peace be upon you, people of the abodes, believers and Muslims…” (Muslim 974–975).' },
@@ -751,6 +1194,14 @@ const TAIF: Ziyarah[] = [
       {
         id: 'Bangunan masjid yang ada sekarang dibangun jauh setelah masa Nabi ﷺ. Lokasinya di kawasan pertanian Al-Matsnah, dekat Masjid Al-Qanthorah (Al-Madhun) dari masa Utsmaniyah.',
         en: 'The present building dates from long after the Prophet’s ﷺ time. It lies in the al-Mathnah farmland, near the Ottoman-era al-Qantarah (al-Madhun) Mosque.',
+      },
+      {
+        id: 'Ahli sirah menyebutkan beliau berada di Thaif sekitar sepuluh hari, menemui tiga bersaudara pemuka Tsaqif (‘Abdu Yalil, Mas’ud, dan Habib) yang menolak dengan kasar, dan Zaid bin Haritsah terluka saat melindungi beliau dari lemparan batu (sirah).',
+        en: 'Sirah writers say he stayed in Ta’if about ten days, met three brothers who led Thaqif (‘Abd Yalil, Mas’ud and Habib) who rejected him harshly, and Zayd ibn Harithah was injured shielding him from stones (sirah).',
+      },
+      {
+        id: 'Doa yang masyhur sebagai “doa Thaif” (“Ya Allah, kepada-Mu aku mengadukan lemahnya kekuatanku…”) diriwayatkan Ibnu Ishaq dan Ath-Thabarani, namun sanadnya dilemahkan oleh para ahli hadits seperti Al-Albani. Maknanya baik, tetapi tidak dipastikan sebagai sabda Nabi ﷺ.',
+        en: 'The famous “Ta’if supplication” (“O Allah, to You I complain of my weakness…”) is reported by Ibn Ishaq and at-Tabarani, but hadith scholars such as al-Albani weakened its chain. Its meaning is good, but it is not established as the Prophet’s ﷺ words.',
       },
     ],
     virtues: [],
@@ -829,6 +1280,7 @@ const TAIF: Ziyarah[] = [
     adab: [
       { id: 'Jamaah yang berangkat dari hotel di Thaif untuk umrah melalui jalan Al-Hada wajib berihram paling lambat di sini.', en: 'Pilgrims leaving Ta’if hotels for Umrah via the al-Hada road must enter ihram here at the latest.' },
       { id: 'Jalan Al-Hada berkelok tajam dan sering berkabut; berangkatlah dengan waktu yang cukup.', en: 'The al-Hada road is winding and often foggy; leave with plenty of time.' },
+      { id: 'Kawasan Al-Hada terkenal dengan pemandangan Pegunungan Sarawat, udara sejuk, dan kereta gantung (telefrik) yang menghubungkan dataran bawah dan atas. Banyak kawanan babun liar di tepi jalan: jangan memberi makan atau mendekatinya.', en: 'The al-Hada area is known for its Sarawat mountain views, cool air and a cable car linking the lower and upper plains. Wild baboons gather by the road: do not feed or approach them.' },
     ],
   },
   {
@@ -899,5 +1351,114 @@ export const ZIYARAH_GENERAL: Dalil[] = [
       en: 'Protect yourself and others, follow officials’ guidance, and keep historical sites clean.',
     },
     ref: 'Kaidah: tidak boleh membahayakan diri dan orang lain (HR. Ibnu Majah no. 2341)',
+  },
+  {
+    text: {
+      id: 'Keberkahan dicari dengan cara yang ditetapkan syariat: Al-Qur’an, shalat, dzikir, doa, sedekah, serta tempat dan waktu yang ditetapkan dalil seperti Masjidil Haram, Masjid Nabawi, dan air zamzam. Nilai sejarah suatu tempat tidak otomatis menjadikannya tempat ibadah khusus.',
+      en: 'Blessing is sought through what the Shari’ah sets: the Qur’an, prayer, dhikr, dua, charity, and places and times proven by evidence such as the two Holy Mosques and Zamzam. Historical value does not make a place a special site of worship.',
+    },
+    ref: 'QS. Al-A’raf: 96',
+  },
+];
+
+/** Tips praktis & kesalahan yang sering terjadi saat city tour (ditulis ulang dari berbagai rujukan). */
+export interface TipGroup {
+  id: string;
+  title: Bi;
+  items: { text: Bi; ref?: string }[];
+}
+
+export const ZIYARAH_TIPS: TipGroup[] = [
+  {
+    id: 'niat',
+    title: { id: 'Memahami kedudukan city tour', en: 'What a city tour is (and isn’t)' },
+    items: [
+      {
+        text: {
+          id: 'City tour adalah sarana belajar sejarah, bukan bagian dari rukun, wajib, atau sunnah umrah. Umrah tetap sempurna tanpa city tour, dan city tour tidak menambah pahala umrah, kecuali pahala niat menuntut ilmu.',
+          en: 'A city tour is a way to learn history, not a pillar, obligation or Sunnah of Umrah. Umrah is complete without it, and the tour adds no Umrah reward beyond the reward of seeking knowledge.',
+        },
+      },
+      {
+        text: {
+          id: 'Luruskan niat: datang untuk mengenal perjuangan Nabi ﷺ dan mengambil pelajaran, bukan mencari berkah dari batu, gunung, atau bangunan.',
+          en: 'Set your intention: come to learn the Prophet’s ﷺ struggle and draw lessons, not to seek blessing from stones, mountains or buildings.',
+        },
+        ref: 'HR. Bukhari no. 1, Muslim no. 1907',
+      },
+      {
+        text: {
+          id: 'Al-Qur’an mengajak berjalan di muka bumi untuk memperhatikan akibat umat terdahulu; ukuran keberhasilan kunjungan adalah pelajaran yang menetap di hati, bukan banyaknya tempat atau foto.',
+          en: 'The Qur’an invites travel to reflect on the fate of earlier peoples; a visit succeeds by the lessons it leaves in the heart, not the number of places or photos.',
+        },
+        ref: 'QS. Ali ‘Imran: 137; QS. Yusuf: 111',
+      },
+    ],
+  },
+  {
+    id: 'kesalahan',
+    title: { id: 'Kesalahan yang sering terjadi', en: 'Common mistakes' },
+    items: [
+      {
+        text: {
+          id: 'Sibuk berfoto, membuat video, atau siaran langsung hingga lupa berdzikir dan mendengar penjelasan pembimbing. Waktu di Tanah Suci sangat berharga.',
+          en: 'Being so busy with photos, videos or live streams that you forget dhikr and the guide’s explanation. Time in the Holy Land is precious.',
+        },
+        ref: '“Dua nikmat yang banyak manusia tertipu padanya: kesehatan dan waktu luang.” HR. Bukhari no. 6412',
+      },
+      {
+        text: {
+          id: 'Mengganggu jamaah lain: berbicara keras saat penjelasan, berhenti mendadak di jalur, mendorong demi posisi foto.',
+          en: 'Disturbing others: talking loudly during explanations, stopping suddenly in walkways, pushing for a photo spot.',
+        },
+        ref: '“Muslim adalah orang yang kaum muslimin selamat dari lisan dan tangannya.” HR. Bukhari no. 10',
+      },
+      {
+        text: {
+          id: 'Membuang sampah sembarangan di bus, masjid, hotel, atau lokasi kunjungan.',
+          en: 'Littering in buses, mosques, hotels or visited sites.',
+        },
+        ref: 'Menyingkirkan gangguan dari jalan termasuk cabang iman. HR. Muslim no. 35',
+      },
+      {
+        text: {
+          id: 'Menunda shalat karena jadwal tur. Jadwal kunjungan yang harus menyesuaikan waktu shalat, bukan sebaliknya.',
+          en: 'Delaying prayer because of the tour schedule. The schedule must fit the prayer times, not the other way round.',
+        },
+        ref: 'QS. An-Nisa’: 103; “Amal yang paling dicintai Allah: shalat pada waktunya.” HR. Bukhari no. 527',
+      },
+      {
+        text: {
+          id: 'Mengusap dinding, mengambil tanah atau kerikil sebagai jimat, atau meyakini doa di suatu titik dijamin terkabul padahal tidak ada dalilnya.',
+          en: 'Wiping walls, taking soil or pebbles as charms, or believing prayer at a certain spot is surely answered without evidence.',
+        },
+        ref: 'HR. Bukhari no. 2697, Muslim no. 1718',
+      },
+    ],
+  },
+  {
+    id: 'tips',
+    title: { id: 'Tips praktis', en: 'Practical tips' },
+    items: [
+      { text: { id: 'Sebelum berangkat: cukup istirahat, pakai pakaian nyaman yang menutup aurat, bawa air minum, obat pribadi, dan alas kaki cadangan.', en: 'Before leaving: rest well, wear comfortable modest clothes, bring water, personal medicine and spare footwear.' } },
+      { text: { id: 'Selama perjalanan: catat titik kumpul dan nomor pembimbing, jangan terpisah dari rombongan, dan dahulukan jamaah lansia.', en: 'On the way: note the meeting point and guide’s number, stay with the group and look after elderly pilgrims.' } },
+      { text: { id: 'Di Masjidil Haram dan Masjid Nabawi: datang sebelum waktu shalat, simpan alas kaki di tas kecil, dan tentukan titik temu bila terpisah.', en: 'At the two Holy Mosques: arrive before prayer time, keep footwear in a small bag and agree a meeting point in case you get separated.' } },
+      { text: { id: 'Setelah kunjungan: renungkan pelajarannya dan jadikan bekal memperbaiki amal sepulang ke tanah air.', en: 'After the visit: reflect on the lessons and carry them home to improve your deeds.' } },
+    ],
+  },
+  {
+    id: 'belanja',
+    title: { id: 'Adab berbelanja oleh-oleh', en: 'Shopping etiquette' },
+    items: [
+      {
+        text: {
+          id: 'Penjual dan pembeli yang jujur dan menjelaskan kondisi barang akan diberkahi jual belinya; yang menyembunyikan cacat dan berdusta, berkahnya dihapus.',
+          en: 'When buyer and seller are honest and transparent, their trade is blessed; when they hide defects and lie, its blessing is erased.',
+        },
+        ref: 'HR. Bukhari no. 2079, Muslim no. 1532',
+      },
+      { text: { id: 'Bandingkan harga di beberapa toko, tawar dengan sopan, periksa keaslian kurma dan minyak wangi, dan hindari belanja berlebihan.', en: 'Compare prices, bargain politely, check the authenticity of dates and perfume, and avoid overspending.' } },
+      { text: { id: 'Minyak wangi di sekitar Masjid Nabawi umumnya atar tanpa alkohol; tetap ingat bahwa wewangian dilarang dipakai setelah berniat ihram.', en: 'Perfume near the Prophet’s Mosque is mostly alcohol-free attar; remember that scent is forbidden once you have entered ihram.' } },
+    ],
   },
 ];
