@@ -1,5 +1,6 @@
 import { Link } from 'react-router';
 import { ArrowRight, Hotel, BarChart3, Bell, BookOpen, BookOpenText, Calculator, Clock, GraduationCap, CloudSun, Compass, Siren, HandHeart, Images, Newspaper, Tent, Wifi, Landmark, Languages, Map, MapPinned, ScrollText, Mic2, Users, type LucideIcon, Headphones, Play } from 'lucide-react';
+import { CitySilhouette } from '../components/CitySilhouette';
 import { SIRAH_TOTAL } from '../data/sirahMeta';
 import { useReadProgress } from '../lib/readProgress';
 import { useI18n, type TKey } from '../i18n';
@@ -186,8 +187,9 @@ export default function HomePage() {
         </div>
 
         {/* Kartu sapaan & waktu */}
-        <div className="flex flex-col gap-3.5 rounded-[22px] border border-ink-line bg-ink-2 p-[18px]">
-          <div className="flex items-center justify-between gap-3">
+        <div className="relative flex flex-col gap-3.5 rounded-[22px] border border-ink-line bg-ink-2 p-[18px]">
+          <CitySilhouette city={city} />
+          <div className="relative flex items-center justify-between gap-3">
             <div className="min-w-0">
               <p className="m-0 line-clamp-2 text-lg font-bold text-white">{user && displayName ? t('greeting_user', { name: displayName }) : t('greeting')}</p>
               <p className="m-0 mt-0.5 text-xs text-sub">{user ? t('greeting_user_sub') : t('greeting_sub')}</p>
@@ -199,12 +201,12 @@ export default function HomePage() {
             )}
           </div>
 
-          <div className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl bg-ink-line">
-            <div className="bg-ink-2 py-3 pr-3.5">
+          <div className="relative grid grid-cols-2">
+            <div className="py-3 pr-3.5">
               <p className="m-0 text-xs font-semibold text-sub">{t('local_time', { city: t(city) })}</p>
               <p className="m-0 mt-0.5 text-[30px] font-extrabold tracking-tight text-white tabular-nums">{formatAst(now)}</p>
             </div>
-            <Link to="/jadwal-shalat" className="block bg-ink-2 py-3 pl-4">
+            <Link to="/jadwal-shalat" className="block border-l border-ink-line py-3 pl-4">
               <p className="m-0 text-xs font-semibold text-sub">{t('next_prayer')}</p>
               <p className="m-0 mt-1 text-xl font-extrabold text-gold tabular-nums">
                 {t(next.key)} {next.label}
@@ -216,7 +218,9 @@ export default function HomePage() {
             </Link>
           </div>
 
-          <CityToggle />
+          <div className="relative">
+            <CityToggle />
+          </div>
         </div>
       </div>
 
