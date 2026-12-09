@@ -543,7 +543,7 @@ const TAIF: CityHistory = {
         },
         {
           t: 'dalil',
-          arabic: 'أَفَرَأَيْتُمُ اللَّاتَ وَالْعُزَّىٰ ۝ وَمَنَاةَ الثَّالِثَةَ الْأُخْرَىٰ',
+          arabic: 'أَفَرَأَيْتُمُ اللَّاتَ وَالْعُزَّىٰ ﴿١٩﴾ وَمَنَاةَ الثَّالِثَةَ الْأُخْرَىٰ',
           text: '“Maka apakah patut kamu (orang-orang musyrik) menganggap Al-Lata dan Al-‘Uzza, dan Manah yang ketiga, yang paling terakhir (sebagai anak perempuan Allah)?”',
           ref: 'QS. An-Najm: 19–20',
         },
