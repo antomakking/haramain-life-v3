@@ -57,6 +57,7 @@ const PAGE_NAMES: Record<string, string> = {
   '/video-kajian': 'Video Kajian',
   '/quran': "Al-Qur'an",
   '/quran/tadarus': 'Rekap Tadarus',
+  '/sirah': 'Sirah Nabawiyah',
   '/ziyarah': 'Tempat Ziyarah',
   '/ziyarah/sejarah/makkah': 'Sejarah Kota Makkah',
   '/ziyarah/sejarah/madinah': 'Sejarah Kota Madinah',

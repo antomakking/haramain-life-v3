@@ -544,6 +544,9 @@ const dict = {
     en: 'Events known only from sirah/history works are marked “(sirah)” or “(sejarawan)”; Gregorian years are approximate.',
   },
   city_history_lang_note: { id: '', en: 'This history is currently available in Indonesian.' },
+  sirah_label: { id: 'Sirah Nabawiyah', en: 'Prophetic Biography' },
+  sirah_title: { id: 'Sirah Nabawiyah', en: 'Life of the Prophet ﷺ' },
+  sirah_home_desc: { id: 'Perjalanan hidup Rasulullah ﷺ dalam 26 bagian, lengkap dengan dalil', en: 'The Prophet’s ﷺ life in 26 parts, with evidence' },
 
   // Rekap tadarus
   tadarus_title: { id: 'Rekap Tadarus', en: 'Recitation Recap' },

@@ -82,6 +82,7 @@ const FEATURES: [string, string][] = [
   ['/video-kajian', 'Video Kajian'],
   ['/quran', "Al-Qur'an"],
   ['/quran/tadarus', 'Rekap Tadarus'],
+  ['/sirah', 'Sirah Nabawiyah'],
   ['/ziyarah', 'Tempat Ziyarah'],
   ['/ziyarah/sejarah', 'Sejarah Kota'],
   ['/ziyarah/museum', 'Museum'],
