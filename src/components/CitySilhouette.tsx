@@ -112,7 +112,7 @@ function KubahLine() {
 export function CitySilhouette({ city }: { city: City }) {
   return (
     <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden rounded-[22px]">
-      <div className="absolute -top-1 -right-3 h-[180px] w-[180px] text-gold/[0.2]">
+      <div className="absolute -right-2 bottom-[50px] h-[185px] w-[185px] text-gold/[0.2]">
         <div className={`absolute inset-0 transition-all duration-500 ${city === 'makkah' ? 'scale-100 opacity-100' : 'scale-90 opacity-0'}`}>
           <KabahLine />
         </div>
