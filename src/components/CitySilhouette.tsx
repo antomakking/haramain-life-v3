@@ -1,61 +1,74 @@
 import type { City } from '../lib/prayer';
 
-/** Siluet Ka'bah & menara jam (Makkah) dan Kubah Hijau & menara (Madinah) untuk kartu sapaan. */
-function Makkah() {
+/**
+ * Ilustrasi Ka'bah (Makkah) dan Kubah Hijau (Madinah) di latar kartu sapaan.
+ * Gaya garis emas + isian tipis agar menyatu dengan kartu hijau tua.
+ */
+function Kabah() {
   return (
-    <svg viewBox="0 0 240 160" className="h-full w-full -scale-x-100" fill="currentColor" aria-hidden>
-      {/* Menara jam Abraj Al-Bait (di belakang, sisi kiri setelah dicerminkan) */}
-      <g opacity="0.38">
-        <rect x="122" y="104" width="18" height="56" />
-        <rect x="196" y="110" width="18" height="50" />
-        <path d="M140 160V70h56v90z" />
-        <path d="M148 70V34h40v36z" />
-        <path fillRule="evenodd" d="M150 34h36V14h-36zm18-2a8 8 0 1 0 0-16 8 8 0 0 0 0 16z" />
-        <path d="M164 14 168 0l4 14z" />
-        <rect x="150" y="56" width="36" height="3" />
+    <svg viewBox="0 0 160 150" className="h-full w-full" aria-hidden>
+      <defs>
+        <linearGradient id="kb-top" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#E2B24C" stopOpacity="0.55" />
+          <stop offset="1" stopColor="#E2B24C" stopOpacity="0.3" />
+        </linearGradient>
+      </defs>
+      <g stroke="#E2B24C" strokeWidth="1.4" strokeLinejoin="round">
+        {/* atap */}
+        <path d="M18 42 80 24l62 18-62 18z" fill="url(#kb-top)" />
+        {/* sisi kiri (depan, berpintu) */}
+        <path d="M18 42 80 60v80L18 122z" fill="#E2B24C" fillOpacity="0.14" />
+        {/* sisi kanan */}
+        <path d="M80 60 142 42v80l-62 18z" fill="#E2B24C" fillOpacity="0.24" />
       </g>
-      <g transform="translate(22 0)">
-        {/* Ka'bah */}
-        <path d="M20 92h66v68H20z" stroke="#13261D" strokeOpacity="0.6" strokeWidth="1.5" />
-        <path d="M86 92l30-10v68l-30 10z" opacity="0.7" stroke="#13261D" strokeOpacity="0.6" strokeWidth="1.5" />
-        <path d="M20 92l30-10h66l-30 10z" opacity="0.9" />
-        {/* Hizam (sabuk kaligrafi) */}
-        <path d="M20 103h66v6H20z" fill="#13261D" opacity="0.6" />
-        <path d="M86 103l30-10v6l-30 10z" fill="#13261D" opacity="0.6" />
-        {/* Pintu */}
-        <path d="M62 126h14v28H62z" fill="#13261D" opacity="0.6" />
-      </g>
-      {/* Lantai thawaf */}
-      <path d="M0 160c40-10 200-10 240 0z" opacity="0.4" />
+      {/* hizam (sabuk kaligrafi emas) */}
+      <path d="M18 56 80 74v11L18 67z" fill="#E2B24C" fillOpacity="0.85" />
+      <path d="M80 74 142 56v11L80 85z" fill="#E2B24C" fillOpacity="0.7" />
+      {/* pola kaligrafi tipis pada hizam */}
+      <path
+        d="M24 61.8l4 1.2m4 0.2 5 1.5m4 0.3 4 1.2m4 0.1 5 1.5m4 0.4 4 1.2m4 0.1 5 1.5M86 77.6l4-1.2m4-0.3 5-1.4m4-0.4 4-1.2m4-0.2 5-1.4m4-0.3 4-1.2m4-0.2 5-1.4"
+        stroke="#13261D"
+        strokeOpacity="0.55"
+        strokeWidth="1.6"
+        strokeLinecap="round"
+      />
+      {/* pintu Ka'bah */}
+      <path d="M56 97l14 4.1v26.5L56 123.5z" fill="#E2B24C" fillOpacity="0.75" />
+      <path d="M63 99.1v26.5" stroke="#13261D" strokeOpacity="0.5" strokeWidth="1" />
+      {/* Hajar Aswad (sudut) */}
+      <circle cx="80" cy="120" r="2.6" fill="#E2B24C" fillOpacity="0.8" />
     </svg>
   );
 }
 
-function Madinah() {
+function Kubah() {
   return (
-    <svg viewBox="0 0 240 160" className="h-full w-full" fill="currentColor" aria-hidden>
-      {/* Menara kiri & kanan */}
-      {[34, 206].map((x) => (
-        <g key={x}>
-          <path d={`M${x - 5} 160V46h10v114z`} />
-          <path d={`M${x - 9} 80h18v4h-18zM${x - 9} 112h18v4h-18z`} />
-          <path d={`M${x - 5} 46l5-22 5 22z`} />
-          <path d={`M${x - 0.8} 24V12h1.6v12z`} />
-        </g>
+    <svg viewBox="0 0 160 150" className="h-full w-full" aria-hidden>
+      <defs>
+        <linearGradient id="kh-dome" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stopColor="#E2B24C" stopOpacity="0.38" />
+          <stop offset="0.55" stopColor="#E2B24C" stopOpacity="0.18" />
+          <stop offset="1" stopColor="#E2B24C" stopOpacity="0.1" />
+        </linearGradient>
+      </defs>
+      {/* bulan sabit & tiang */}
+      <path fillRule="evenodd" fill="#E2B24C" fillOpacity="0.9" d="M80 18a8 8 0 1 1 0-16 8 8 0 0 1 0 16zm3-2.6a6.2 6.2 0 1 0 0-10.8 6.8 6.8 0 0 1 0 10.8z" />
+      <path d="M80 18v14" stroke="#E2B24C" strokeWidth="2" />
+      <circle cx="80" cy="34" r="3" fill="#E2B24C" fillOpacity="0.9" />
+      <g stroke="#E2B24C" strokeWidth="1.4" strokeLinejoin="round">
+        {/* kubah */}
+        <path d="M36 92c0-30 22-40 44-56 22 16 44 26 44 56z" fill="url(#kh-dome)" />
+        {/* garis rusuk kubah */}
+        <path d="M80 37c-10 14-14 34-14 55M80 37c10 14 14 34 14 55M80 37v55" fill="none" strokeOpacity="0.45" strokeWidth="1" />
+        {/* cincin dasar kubah */}
+        <path d="M30 92h100v8H30z" fill="#E2B24C" fillOpacity="0.7" />
+        {/* drum */}
+        <path d="M38 100h84v40H38z" fill="#E2B24C" fillOpacity="0.14" />
+      </g>
+      {/* jendela lengkung */}
+      {[50, 66, 82, 98].map((x) => (
+        <path key={x} d={`M${x} 132v-16a6 6 0 0 1 12 0v16z`} fill="#E2B24C" fillOpacity="0.45" />
       ))}
-      {/* Atap masjid dengan kubah-kubah kecil */}
-      <path d="M44 160v-34h152v34z" opacity="0.55" />
-      {[62, 84, 156, 178].map((x) => (
-        <path key={x} d={`M${x - 9} 126a9 9 0 0 1 18 0z`} opacity="0.55" />
-      ))}
-      {/* Kubah Hijau */}
-      <path d="M94 160v-58h52v58z" />
-      <path d="M92 102c0-22 14-30 28-48 14 18 28 26 28 48z" />
-      <path d="M119 54V36h2v18z" />
-      {/* Bulan sabit di puncak */}
-      <path fillRule="evenodd" d="M120 36a7 7 0 1 1 0-14 7 7 0 0 1 0 14zm2.5-2.2a5.4 5.4 0 1 0 0-9.6 6 6 0 0 1 0 9.6z" />
-      {/* Jendela drum */}
-      <path d="M103 116h6v14h-6zM117 116h6v14h-6zM131 116h6v14h-6z" fill="#13261D" opacity="0.6" />
     </svg>
   );
 }
@@ -63,14 +76,14 @@ function Madinah() {
 export function CitySilhouette({ city }: { city: City }) {
   return (
     <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden rounded-[22px]">
-      {/* Cahaya lembut di sudut kanan atas */}
-      <div className="absolute -top-16 -right-10 h-56 w-56 rounded-full bg-gold/10 blur-2xl" />
-      <div className="absolute top-3 -right-2 h-[168px] w-[252px] text-gold [mask-image:linear-gradient(to_left,black_55%,transparent),linear-gradient(to_top,transparent_0%,black_22%)] [mask-composite:intersect]">
-        <div className={`absolute inset-0 opacity-0 transition-opacity duration-500 ${city === 'makkah' ? 'opacity-[0.26]' : ''}`}>
-          <Makkah />
+      {/* cahaya lembut di belakang ilustrasi */}
+      <div className="absolute top-6 -right-6 h-44 w-44 rounded-full bg-gold/15 blur-3xl" />
+      <div className="absolute top-3 -right-5 h-[142px] w-[152px] opacity-45 [mask-image:linear-gradient(to_top,transparent_0%,black_30%)]">
+        <div className={`absolute inset-0 transition-all duration-500 ${city === 'makkah' ? 'scale-100 opacity-100' : 'scale-90 opacity-0'}`}>
+          <Kabah />
         </div>
-        <div className={`absolute inset-0 opacity-0 transition-opacity duration-500 ${city === 'madinah' ? 'opacity-[0.2]' : ''}`}>
-          <Madinah />
+        <div className={`absolute inset-0 transition-all duration-500 ${city === 'madinah' ? 'scale-100 opacity-100' : 'scale-90 opacity-0'}`}>
+          <Kubah />
         </div>
       </div>
     </div>
