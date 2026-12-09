@@ -29,13 +29,89 @@ function canAutoplayWithSound(): boolean {
   return ua ? ua.hasBeenActive : (window.history.state?.idx ?? 0) > 0;
 }
 
-function YouTubePlayer({ city }: { city: City }) {
+type Source = LiveSource | { kind: 'hls'; url: string };
+
+/** Pemutar siaran HLS (m3u8): native di Safari/iOS, hls.js di peramban lain. */
+function HlsVideo({ url, muted, onError, title }: { url: string; muted: boolean; onError: () => void; title: string }) {
+  const ref = useRef<HTMLVideoElement>(null);
+  const failRef = useRef(onError);
+  failRef.current = onError;
+
+  useEffect(() => {
+    const video = ref.current;
+    if (!video) return;
+    let alive = true;
+    let hls: { destroy: () => void } | null = null;
+    const fail = () => alive && failRef.current();
+    const start = () => {
+      video.play().catch(() => {
+        // Autoplay bersuara ditolak peramban → putar senyap agar siaran tetap berjalan
+        if (!alive) return;
+        video.muted = true;
+        video.play().catch(() => {});
+      });
+    };
+    // Bila tak ada data sama sekali dalam 20 detik, anggap gagal
+    const timer = window.setTimeout(() => {
+      if (video.readyState < 2) fail();
+    }, 20000);
+
+    if (video.canPlayType('application/vnd.apple.mpegurl')) {
+      video.src = url;
+      video.addEventListener('error', fail);
+      start();
+    } else {
+      import('hls.js/light')
+        .then(({ default: Hls }) => {
+          if (!alive) return;
+          if (!Hls.isSupported()) return fail();
+          const h = new Hls({ liveDurationInfinity: true, backBufferLength: 30 });
+          hls = h;
+          h.on(Hls.Events.ERROR, (_e, data) => {
+            if (!data.fatal) return;
+            if (data.type === Hls.ErrorTypes.MEDIA_ERROR) h.recoverMediaError();
+            else fail();
+          });
+          h.on(Hls.Events.MANIFEST_PARSED, start);
+          h.loadSource(url);
+          h.attachMedia(video);
+        })
+        .catch(fail);
+    }
+    return () => {
+      alive = false;
+      window.clearTimeout(timer);
+      video.removeEventListener('error', fail);
+      hls?.destroy();
+      video.removeAttribute('src');
+      video.load();
+    };
+  }, [url]);
+
+  return (
+    <video
+      ref={ref}
+      className="absolute inset-0 h-full w-full bg-black object-contain"
+      muted={muted}
+      playsInline
+      controls
+      autoPlay
+      title={title}
+    />
+  );
+}
+
+function LivePlayer({ city }: { city: City }) {
   const { t } = useI18n();
   const stream = STREAMS[city];
-  // Urutan sumber: video siaran yang diketahui aktif → siaran kanal resmi.
+  // Urutan sumber: siaran HLS langsung → video siaran YouTube yang diketahui aktif → siaran kanal resmi.
   // ID siaran YouTube bisa berganti sewaktu-waktu, jadi bila satu gagal, pindah otomatis ke berikutnya.
-  const sources = useMemo<LiveSource[]>(
-    () => [...(stream.videoIds ?? []).map((id) => ({ kind: 'video' as const, id })), { kind: 'channel' as const, id: stream.channelId }],
+  const sources = useMemo<Source[]>(
+    () => [
+      ...(stream.hlsUrls ?? []).map((url) => ({ kind: 'hls' as const, url })),
+      ...(stream.videoIds ?? []).map((id) => ({ kind: 'video' as const, id })),
+      { kind: 'channel' as const, id: stream.channelId },
+    ],
     [stream],
   );
   // Putar otomatis dengan suara (mengikuti volume perangkat). Peramban hanya mengizinkannya
@@ -56,9 +132,17 @@ function YouTubePlayer({ city }: { city: City }) {
     trackEvent('play_live', { city, auto: true });
   }, [city]);
 
+  const current = sources[index];
+  const advance = () =>
+    setIndex((i) => {
+      if (i + 1 < sources.length) return i + 1;
+      setFailed(true);
+      return i;
+    });
+
   // Pantau error pemutar YouTube; bila sumber tidak tersedia, coba sumber berikutnya
   useEffect(() => {
-    if (!playing || !frame.current) return;
+    if (!playing || !frame.current || current.kind === 'hls') return;
     let player: { destroy: () => void } | null = null;
     let alive = true;
     loadYouTubeApi()
@@ -67,12 +151,7 @@ function YouTubePlayer({ city }: { city: City }) {
         player = new YT.Player(frame.current, {
           events: {
             onError: () => {
-              if (!alive) return;
-              setIndex((i) => {
-                if (i + 1 < sources.length) return i + 1;
-                setFailed(true);
-                return i;
-              });
+              if (alive) advance();
             },
           },
         });
@@ -93,12 +172,14 @@ function YouTubePlayer({ city }: { city: City }) {
   return (
     <div className="flex flex-col gap-2">
       <div className="relative aspect-video overflow-hidden rounded-[22px] bg-[#0B1712]">
-        {playing ? (
+        {playing && current.kind === 'hls' ? (
+          <HlsVideo key={`${city}-${index}`} url={current.url} muted={muted} onError={advance} title={t('live_title')} />
+        ) : playing ? (
           <iframe
             ref={frame}
             key={`${city}-${index}`}
             className="absolute inset-0 h-full w-full border-0"
-            src={embedUrl(sources[index], muted)}
+            src={embedUrl(current as LiveSource, muted)}
             title={t('live_title')}
             allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
             allowFullScreen
@@ -250,7 +331,7 @@ export default function LivePage() {
         <CityToggle value={city} onChange={changeCity} />
       </PageHeader>
       <Page>
-        <YouTubePlayer city={city} />
+        <LivePlayer city={city} />
         {isFridayAst(now) && <KhutbahCard city={city} />}
         <div className="grid grid-cols-2 gap-2.5">
           <Card className="p-3.5">
