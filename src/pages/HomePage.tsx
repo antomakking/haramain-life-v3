@@ -10,9 +10,9 @@ import { CityToggle } from '../components/ui';
 import { loadStore, pageOfAyah, surahAyah } from '../lib/quran';
 
 /** Ikon Ka'bah sederhana (lucide belum punya). */
-function KaabaIcon({ size = 24 }: { size?: number }) {
+function KaabaIcon({ size = 24, className, strokeWidth = 1.8 }: { size?: number; className?: string; strokeWidth?: number }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinejoin="round" aria-hidden>
+    <svg width={size} height={size} className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={strokeWidth} strokeLinejoin="round" aria-hidden>
       <path d="M12 3 3.5 6.5v10L12 21l8.5-4.5v-10L12 3Z" />
       <path d="M3.5 6.5 12 10l8.5-3.5M12 10v11" />
       <path d="M3.5 9.5 12 13l8.5-3.5" strokeWidth={2.6} />
@@ -83,6 +83,58 @@ const badgeStyle: Record<Badge, string> = {
   soon: 'bg-ink text-gold',
 };
 const badgeKey: Record<Badge, TKey> = { live: 'badge_live', new: 'badge_new', login: 'badge_login', soon: 'badge_soon' };
+
+/** Palet kartu fitur di beranda: latar gradasi lembut + kotak ikon berwarna senada. */
+const TONES = {
+  gold: {
+    card: 'border-line bg-[linear-gradient(150deg,#FFFFFF_35%,#FBF0D6_100%)]',
+    tile: 'bg-gold',
+    ink: 'text-ink',
+    mark: 'text-gold/[0.12]',
+    desc: 'text-muted',
+    arrow: 'bg-cream text-gold-deep',
+  },
+  pine: {
+    card: 'border-line bg-[linear-gradient(150deg,#FFFFFF_35%,#E3EEE6_100%)]',
+    tile: 'bg-pine',
+    ink: 'text-white',
+    mark: 'text-pine/[0.07]',
+    desc: 'text-muted',
+    arrow: 'bg-mint text-pine',
+  },
+  ink: {
+    card: 'border-transparent bg-ink text-white',
+    tile: 'bg-gold',
+    ink: 'text-ink',
+    mark: 'text-gold/10',
+    desc: 'text-sub',
+    arrow: 'bg-ink-2 text-gold',
+  },
+} as const;
+type Tone = (typeof TONES)[keyof typeof TONES];
+
+function FeatureCard({ to, tone, Icon, title, desc, badge }: { to: string; tone: Tone; Icon: LucideIcon; title: string; desc: string; badge?: string }) {
+  return (
+    <div className="px-5 pt-3">
+      <Link to={to} className={`relative flex items-center gap-3.5 overflow-hidden rounded-[22px] border p-4 ${tone.card}`}>
+        <Icon aria-hidden size={96} strokeWidth={1.1} className={`pointer-events-none absolute right-14 -bottom-10 ${tone.mark}`} />
+        <span className={`relative flex h-14 w-14 shrink-0 items-center justify-center rounded-[18px] shadow-sm ${tone.tile} ${tone.ink}`}>
+          <Icon aria-hidden size={28} />
+        </span>
+        <span className="relative min-w-0 flex-1">
+          <span className="flex items-center gap-2 text-[15px] font-extrabold">
+            {title}
+            {badge && <span className="rounded-full bg-gold px-2 py-0.5 text-[10px] font-extrabold text-ink">{badge}</span>}
+          </span>
+          <span className={`block text-xs leading-snug ${tone.desc}`}>{desc}</span>
+        </span>
+        <span aria-hidden className={`relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full ${tone.arrow}`}>
+          <ArrowRight size={18} />
+        </span>
+      </Link>
+    </div>
+  );
+}
 
 export default function HomePage() {
   const { t, lang, setLang } = useI18n();
@@ -208,76 +260,31 @@ export default function HomePage() {
       <section className="grid grid-cols-2 gap-3 px-5 pt-3">
         {(
           [
-            { to: '/belajar/haji', title: 'learn_hajj', desc: 'learn_hajj_desc', tile: 'bg-gold', text: 'text-gold-deep', Icon: Tent },
-            { to: '/belajar/umrah', title: 'learn_umrah', desc: 'learn_umrah_desc', tile: 'bg-[#4FA38E]', text: 'text-[#2D7766]', Icon: KaabaIcon },
+            { to: '/belajar/haji', title: 'learn_hajj', desc: 'learn_hajj_desc', tone: TONES.gold, Icon: Tent },
+            { to: '/belajar/umrah', title: 'learn_umrah', desc: 'learn_umrah_desc', tone: TONES.pine, Icon: KaabaIcon },
           ] as const
-        ).map(({ to, title, desc, tile, text, Icon }) => (
-          <Link key={to} to={to} className="flex flex-col items-center gap-2 rounded-[22px] border border-line bg-white px-3 pt-5 pb-4 text-center">
-            <span className={`flex h-14 w-14 items-center justify-center rounded-[18px] text-white shadow-sm ${tile}`}>
+        ).map(({ to, title, desc, tone, Icon }) => (
+          <Link
+            key={to}
+            to={to}
+            className={`relative flex flex-col items-center gap-2 overflow-hidden rounded-[22px] border px-3 pt-5 pb-4 text-center ${tone.card}`}
+          >
+            <Icon aria-hidden size={96} strokeWidth={1.2} className={`pointer-events-none absolute -right-5 -bottom-6 ${tone.mark}`} />
+            <span className={`relative flex h-14 w-14 items-center justify-center rounded-[18px] shadow-sm ${tone.tile} ${tone.ink}`}>
               <Icon aria-hidden size={28} />
             </span>
-            <span className="mt-1 text-[15px] font-extrabold">{t(title)}</span>
-            <span className="text-xs leading-snug text-muted">{t(desc)}</span>
-            <span className={`mt-1 flex items-center gap-1 rounded-xl bg-sand px-3.5 py-1.5 text-[13px] font-bold ${text}`}>
+            <span className="relative mt-1 text-[15px] font-extrabold">{t(title)}</span>
+            <span className={`relative text-xs leading-snug ${tone.desc}`}>{t(desc)}</span>
+            <span className={`relative mt-1 flex items-center gap-1 rounded-xl px-3.5 py-1.5 text-[13px] font-bold ${tone.arrow}`}>
               {t('learn_open')} <ArrowRight aria-hidden size={14} />
             </span>
           </Link>
         ))}
       </section>
 
-      {/* Belajar Bahasa Arab */}
-      <div className="px-5 pt-3">
-        <Link to="/bahasa-arab" className="flex items-center gap-3.5 rounded-[22px] border border-line bg-white p-4">
-          <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-[18px] bg-mint text-pine">
-            <Languages aria-hidden size={28} />
-          </span>
-          <span className="min-w-0 flex-1">
-            <span className="flex items-center gap-2 text-[15px] font-extrabold">
-              {t('ar_home_title')}
-              <span className="rounded-full bg-gold px-2 py-0.5 text-[10px] font-extrabold text-ink">{t('badge_new')}</span>
-            </span>
-            <span className="block text-xs leading-snug text-muted">{t('ar_home_desc')}</span>
-          </span>
-          <span aria-hidden className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-sand text-pine">
-            <ArrowRight size={18} />
-          </span>
-        </Link>
-      </div>
-
-      {/* Tempat Ziyarah */}
-      <div className="px-5 pt-3">
-        <Link to="/ziyarah" className="flex items-center gap-3.5 rounded-[22px] border border-line bg-white p-4">
-          <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-[18px] bg-mint text-pine">
-            <MapPinned aria-hidden size={28} />
-          </span>
-          <span className="min-w-0 flex-1">
-            <span className="block text-[15px] font-extrabold">{t('ziy_title')}</span>
-            <span className="block text-xs leading-snug text-muted">{t('ziy_home_desc')}</span>
-          </span>
-          <span aria-hidden className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-sand text-pine">
-            <ArrowRight size={18} />
-          </span>
-        </Link>
-      </div>
-
-      {/* Sirah Nabawiyah */}
-      <div className="px-5 pt-3">
-        <Link to="/sirah" className="flex items-center gap-3.5 rounded-[22px] border border-line bg-white p-4">
-          <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-[18px] bg-cream text-gold-deep">
-            <ScrollText aria-hidden size={28} />
-          </span>
-          <span className="min-w-0 flex-1">
-            <span className="flex items-center gap-2 text-[15px] font-extrabold">
-              {t('sirah_title')}
-              <span className="rounded-full bg-gold px-2 py-0.5 text-[10px] font-extrabold text-ink">{t('badge_new')}</span>
-            </span>
-            <span className="block text-xs leading-snug text-muted">{t('sirah_home_desc')}</span>
-          </span>
-          <span aria-hidden className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-sand text-pine">
-            <ArrowRight size={18} />
-          </span>
-        </Link>
-      </div>
+      <FeatureCard to="/bahasa-arab" tone={TONES.gold} Icon={Languages} title={t('ar_home_title')} desc={t('ar_home_desc')} badge={t('badge_new')} />
+      <FeatureCard to="/ziyarah" tone={TONES.pine} Icon={MapPinned} title={t('ziy_title')} desc={t('ziy_home_desc')} />
+      <FeatureCard to="/sirah" tone={TONES.ink} Icon={ScrollText} title={t('sirah_title')} desc={t('sirah_home_desc')} badge={t('badge_new')} />
 
       {/* Sorotan */}
       <section className="pt-7 pl-5">
