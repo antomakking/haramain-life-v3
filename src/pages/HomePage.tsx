@@ -56,28 +56,64 @@ function QuranCard() {
 }
 
 type Badge = 'live' | 'new' | 'login' | 'soon';
-const menus: { to: string; label: TKey; Icon: LucideIcon; badge?: Badge }[] = [
-  // Ibadah harian
-  { to: '/jadwal-shalat', label: 'menu_prayer', Icon: Clock },
-  { to: '/live', label: 'menu_live', Icon: Landmark, badge: 'live' },
-  { to: '/doa', label: 'menu_dua', Icon: HandHeart },
-  { to: '/jadwal-shalat/kiblat', label: 'menu_qibla', Icon: Compass },
-  // Manasik
-  { to: '/estimasi', label: 'menu_estimator', Icon: Calculator },
-  { to: '/jurnal', label: 'menu_journal', Icon: BookOpen },
-  { to: '/peta', label: 'menu_map', Icon: Map, badge: 'new' },
-  { to: '/tren', label: 'menu_trend', Icon: BarChart3 },
-  // Ilmu
-  { to: '/kajian', label: 'menu_kajian_all', Icon: GraduationCap },
-  { to: '/fawaid', label: 'menu_fawaid', Icon: Images },
-  { to: '/imam', label: 'menu_imam', Icon: Mic2 },
-  { to: '/berita', label: 'menu_news', Icon: Newspaper },
-  // Perjalanan
-  { to: '/hotel-kuliner', label: 'menu_hotel', Icon: Hotel, badge: 'new' },
-  { to: '/cuaca', label: 'menu_weather', Icon: CloudSun },
-  { to: '/roaming', label: 'menu_roaming', Icon: Wifi },
-  { to: '/darurat', label: 'menu_emergency', Icon: Siren, badge: 'new' },
+type MenuItem = { to: string; label: TKey; Icon: LucideIcon; badge?: Badge };
+/** Menu beranda dikelompokkan per kebutuhan jamaah; warna kartu bergantian emas & hijau. */
+const menuGroups: { title: TKey; tone: 'gold' | 'pine'; items: MenuItem[] }[] = [
+  {
+    title: 'grp_ibadah',
+    tone: 'gold',
+    items: [
+      { to: '/jadwal-shalat', label: 'menu_prayer', Icon: Clock },
+      { to: '/live', label: 'menu_live', Icon: Landmark, badge: 'live' },
+      { to: '/doa', label: 'menu_dua', Icon: HandHeart },
+      { to: '/jadwal-shalat/kiblat', label: 'menu_qibla', Icon: Compass },
+    ],
+  },
+  {
+    title: 'grp_manasik',
+    tone: 'pine',
+    items: [
+      { to: '/estimasi', label: 'menu_estimator', Icon: Calculator },
+      { to: '/jurnal', label: 'menu_journal', Icon: BookOpen },
+      { to: '/peta', label: 'menu_map', Icon: Map, badge: 'new' },
+      { to: '/tren', label: 'menu_trend', Icon: BarChart3 },
+    ],
+  },
+  {
+    title: 'grp_ilmu',
+    tone: 'gold',
+    items: [
+      { to: '/kajian', label: 'menu_kajian_all', Icon: GraduationCap },
+      { to: '/fawaid', label: 'menu_fawaid', Icon: Images },
+      { to: '/imam', label: 'menu_imam', Icon: Mic2 },
+      { to: '/berita', label: 'menu_news', Icon: Newspaper },
+    ],
+  },
+  {
+    title: 'grp_trip',
+    tone: 'pine',
+    items: [
+      { to: '/hotel-kuliner', label: 'menu_hotel', Icon: Hotel, badge: 'new' },
+      { to: '/cuaca', label: 'menu_weather', Icon: CloudSun },
+      { to: '/roaming', label: 'menu_roaming', Icon: Wifi },
+      { to: '/darurat', label: 'menu_emergency', Icon: Siren, badge: 'new' },
+    ],
+  },
 ];
+
+/** Gaya ikon menu per kelompok: tanpa kartu pembungkus, ikon bergradasi lembut langsung di latar. */
+const GROUP_TONE = {
+  gold: {
+    dot: 'bg-gold',
+    rule: 'from-[#E9D7A8]',
+    tile: 'bg-[linear-gradient(145deg,#FFF8E6_0%,#F6E4B4_100%)] text-gold-deep shadow-[0_8px_16px_-10px_rgba(138,94,10,0.55),inset_0_1px_0_rgba(255,255,255,0.9)]',
+  },
+  pine: {
+    dot: 'bg-pine',
+    rule: 'from-[#CFE0D4]',
+    tile: 'bg-[linear-gradient(145deg,#F3F8F4_0%,#D9E8DE_100%)] text-pine shadow-[0_8px_16px_-10px_rgba(30,74,53,0.5),inset_0_1px_0_rgba(255,255,255,0.9)]',
+  },
+} as const;
 
 const badgeStyle: Record<Badge, string> = {
   live: 'bg-live text-white',
@@ -241,27 +277,47 @@ export default function HomePage() {
         </div>
       </div>
 
-      {/* Grid menu */}
-      <nav aria-label="Menu" className="grid grid-cols-4 gap-x-2.5 gap-y-[22px] px-5 pt-[26px]">
-        {menus.map(({ to, label, Icon, badge: base }) => {
-          // Paket Roaming sementara hanya untuk admin; pengguna lain melihat label SEGERA.
-          const badge: Badge | undefined = to === '/roaming' ? (isAdmin ? 'new' : 'soon') : base;
+      {/* Menu, dikelompokkan tanpa kartu pembungkus */}
+      <nav aria-label="Menu" className="flex flex-col gap-5 px-5 pt-6">
+        {menuGroups.map(({ title, tone, items }) => {
+          const g = GROUP_TONE[tone];
           return (
-          <Link key={to} to={to === '/live' ? `/live/${city}` : to} className="flex flex-col items-center gap-2">
-            <span className="relative flex h-16 w-16 items-center justify-center rounded-[20px] border border-line bg-white">
-              <span className="flex h-10 w-10 items-center justify-center rounded-[13px] bg-mint">
-                <Icon aria-hidden size={22} className="text-pine" strokeWidth={1.8} />
-              </span>
-              {badge && (
-                <span
-                  className={`absolute -top-[9px] left-1/2 -translate-x-1/2 rounded-lg px-[7px] py-0.5 text-[9px] font-extrabold tracking-wide whitespace-nowrap ${badgeStyle[badge]}`}
-                >
-                  {t(badgeKey[badge])}
-                </span>
-              )}
-            </span>
-            <span className="text-center text-xs leading-tight font-semibold">{t(label)}</span>
-          </Link>
+            <section key={title} aria-label={t(title)}>
+              <h2 className="m-0 flex items-center gap-2 px-1 text-[11px] font-extrabold tracking-[0.08em] text-muted uppercase">
+                <span aria-hidden className={`h-1.5 w-1.5 rounded-full ${g.dot}`} />
+                {t(title)}
+                <span aria-hidden className={`ml-1 h-px flex-1 bg-gradient-to-r ${g.rule} to-transparent`} />
+              </h2>
+              <div className="mt-3 grid grid-cols-4 gap-x-2">
+                {items.map(({ to, label, Icon, badge: base }) => {
+                  // Paket Roaming sementara hanya untuk admin; pengguna lain melihat label SEGERA.
+                  const badge: Badge | undefined = to === '/roaming' ? (isAdmin ? 'new' : 'soon') : base;
+                  const live = badge === 'live';
+                  return (
+                    <Link key={to} to={to === '/live' ? `/live/${city}` : to} className="group flex flex-col items-center gap-2">
+                      <span
+                        className={`relative flex h-[58px] w-[58px] items-center justify-center rounded-[20px] transition-transform duration-150 group-active:scale-95 ${
+                          live
+                            ? 'bg-[linear-gradient(145deg,#24503B_0%,#13261D_100%)] text-gold shadow-[0_10px_18px_-10px_rgba(19,38,29,0.8),inset_0_1px_0_rgba(255,255,255,0.12)]'
+                            : g.tile
+                        }`}
+                      >
+                        <Icon aria-hidden size={25} strokeWidth={1.75} />
+                        {badge && (
+                          <span
+                            className={`absolute -top-2 -right-2.5 flex items-center gap-1 rounded-full px-1.5 py-px text-[8.5px] font-extrabold tracking-wide whitespace-nowrap shadow-sm ring-2 ring-sand ${badgeStyle[badge]}`}
+                          >
+                            {live && <span aria-hidden className="h-1.5 w-1.5 animate-pulse rounded-full bg-white" />}
+                            {t(badgeKey[badge])}
+                          </span>
+                        )}
+                      </span>
+                      <span className="text-center text-[11.5px] leading-tight font-semibold text-ink">{t(label)}</span>
+                    </Link>
+                  );
+                })}
+              </div>
+            </section>
           );
         })}
       </nav>
