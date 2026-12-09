@@ -124,6 +124,7 @@ export type EventName =
   | 'sign_in'
   | 'journal_add'
   | 'belajar_step_done'
+  | 'sirah_bab_done'
   | 'play_video'
   | 'quran_mark'
   | 'page_time'

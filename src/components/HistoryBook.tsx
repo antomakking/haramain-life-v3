@@ -1,6 +1,7 @@
-import type { ReactNode } from 'react';
+import { useEffect, type ReactNode } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router';
-import { ArrowLeft, BookMarked, BookOpen, ChevronLeft, ChevronRight, Clock, Lightbulb } from 'lucide-react';
+import { ArrowLeft, BookMarked, BookOpen, Check, ChevronLeft, ChevronRight, Clock, Lightbulb, Play, RotateCcw } from 'lucide-react';
+import { useReadProgress } from '../lib/readProgress';
 import { useI18n } from '../i18n';
 import type { Block } from '../data/sejarahKota';
 import type { HistoryBook } from '../data/sirah';
@@ -70,6 +71,8 @@ export function HistoryBookView({
   backTo,
   label,
   sources,
+  progressKey,
+  onDone,
 }: {
   h: HistoryBook;
   babId?: string;
@@ -77,10 +80,22 @@ export function HistoryBookView({
   backTo: string;
   label: string;
   sources: string;
+  /** Bila diisi, progres membaca disimpan & ditampilkan. */
+  progressKey?: string;
+  onDone?: (babId: string) => void;
 }) {
   const navigate = useNavigate();
   const { t, lang } = useI18n();
   const idx = babId ? h.babs.findIndex((b) => b.id === babId) : -1;
+  const tracking = !!progressKey;
+  const { progress, toggleDone, setLast, reset } = useReadProgress(progressKey);
+  const curId = idx >= 0 ? h.babs[idx].id : undefined;
+  useEffect(() => {
+    if (tracking && curId) setLast(curId);
+  }, [tracking, curId, setLast]);
+  const total = h.babs.length;
+  const doneCount = h.babs.filter((b) => progress.done.includes(b.id)).length;
+  const isDone = (id: string) => progress.done.includes(id);
 
   const goBack = () => {
     if (window.history.state && window.history.state.idx > 0) navigate(-1);
@@ -94,13 +109,52 @@ export function HistoryBookView({
       <div>
         <Hero h={h} label={label} back={goBack}>
           <p className="relative m-0 mt-3 text-center text-[13px] leading-relaxed text-sub">{h.intro}</p>
+          {tracking && (() => {
+            const lastBab = h.babs.find((b) => b.id === progress.last);
+            const target =
+              lastBab && !isDone(lastBab.id)
+                ? lastBab
+                : (h.babs.find((b, i) => !isDone(b.id) && (!lastBab || i > h.babs.indexOf(lastBab))) ?? h.babs.find((b) => !isDone(b.id)));
+            const n = target ? h.babs.indexOf(target) + 1 : 0;
+            return (
+              <div className="relative mt-4 flex flex-col gap-2.5 rounded-2xl bg-ink-2 p-3.5">
+                <div className="flex items-center justify-between text-xs font-semibold text-sub">
+                  <span>{t('read_progress')}</span>
+                  <span className="font-extrabold text-gold tabular-nums">
+                    {doneCount}/{total}
+                  </span>
+                </div>
+                <div className="h-2 overflow-hidden rounded-full bg-ink-line" role="progressbar" aria-label={t('read_progress')} aria-valuemin={0} aria-valuemax={total} aria-valuenow={doneCount}>
+                  <div className="h-full rounded-full bg-gold transition-[width]" style={{ width: `${(doneCount / total) * 100}%` }} />
+                </div>
+                {target && (
+                  <Link to={`${basePath}/${target.id}`} className="flex items-center gap-2.5 rounded-xl bg-gold px-3 py-2.5 text-ink">
+                    <Play aria-hidden size={16} fill="currentColor" className="shrink-0" />
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-[11px] font-bold">{doneCount === 0 && !lastBab ? t('read_start') : t('read_continue')}</span>
+                      <span className="line-clamp-1 block text-[13px] font-extrabold">
+                        Bagian {n} — {target.title}
+                      </span>
+                    </span>
+                    <ChevronRight aria-hidden size={18} className="shrink-0" />
+                  </Link>
+                )}
+              </div>
+            );
+          })()}
         </Hero>
         <Page>
           {lang === 'en' && <p className="m-0 rounded-xl bg-cream p-3 text-xs">{t('city_history_lang_note')}</p>}
           <div className="flex flex-col gap-3">
             {h.babs.map((b, i) => (
               <Link key={b.id} to={`${basePath}/${b.id}`} className="flex items-center gap-3.5 rounded-[22px] border border-line bg-white p-4">
-                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-cream text-lg font-extrabold text-gold-deep">{i + 1}</span>
+                {tracking && isDone(b.id) ? (
+                  <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-pine text-white" aria-label={t('read_done')}>
+                    <Check aria-hidden size={22} strokeWidth={3} />
+                  </span>
+                ) : (
+                  <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-cream text-lg font-extrabold text-gold-deep">{i + 1}</span>
+                )}
                 <span className="min-w-0 flex-1">
                   <span className="line-clamp-2 block text-[15px] leading-snug font-extrabold">
                     Bagian {i + 1} — {b.title}
@@ -111,6 +165,20 @@ export function HistoryBookView({
               </Link>
             ))}
           </div>
+          {tracking && doneCount === total && (
+            <Card className="border-pine bg-mint p-4 text-center text-[13px] font-bold text-pine">{t('read_complete')}</Card>
+          )}
+          {tracking && doneCount > 0 && (
+            <button
+              type="button"
+              onClick={() => {
+                if (window.confirm(t('read_reset_confirm'))) reset();
+              }}
+              className="flex cursor-pointer items-center justify-center gap-1.5 self-center rounded-full border border-line bg-white px-4 py-2 text-xs font-bold text-muted"
+            >
+              <RotateCcw aria-hidden size={14} /> {t('read_reset')}
+            </button>
+          )}
           <p className="m-0 mb-3 flex items-start gap-2 text-[11px] leading-snug text-muted">
             <BookMarked aria-hidden size={14} className="mt-0.5 shrink-0" />
             <span>
@@ -137,6 +205,11 @@ export function HistoryBookView({
           <p className="m-0 mt-1.5 flex items-center gap-1.5 text-xs text-sub">
             <Clock aria-hidden size={13} /> {bab.period}
           </p>
+          {tracking && isDone(bab.id) && (
+            <span className="mt-2 inline-flex items-center gap-1 rounded-full bg-mint px-2.5 py-1 text-[11px] font-extrabold text-pine">
+              <Check aria-hidden size={13} strokeWidth={3} /> {t('read_done')}
+            </span>
+          )}
         </div>
       </Hero>
       <Page>
@@ -162,6 +235,23 @@ export function HistoryBookView({
             ))}
           </ul>
         </Card>
+
+        {tracking && (
+          <button
+            type="button"
+            aria-pressed={isDone(bab.id)}
+            onClick={() => {
+              if (!isDone(bab.id)) onDone?.(bab.id);
+              toggleDone(bab.id);
+            }}
+            className={`flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-2xl text-sm font-extrabold ${
+              isDone(bab.id) ? 'border border-pine bg-mint text-pine' : 'border-0 bg-pine text-white'
+            }`}
+          >
+            <Check aria-hidden size={18} strokeWidth={3} />
+            {isDone(bab.id) ? t('read_done') : t('read_mark_done')}
+          </button>
+        )}
 
         <div className="mb-3 grid grid-cols-2 gap-2">
           {prev ? (

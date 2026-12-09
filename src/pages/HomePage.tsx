@@ -1,5 +1,7 @@
 import { Link } from 'react-router';
 import { ArrowRight, Hotel, BarChart3, Bell, BookOpen, BookOpenText, Calculator, Clock, GraduationCap, CloudSun, Compass, Siren, HandHeart, Images, Newspaper, Tent, Wifi, Landmark, Languages, Map, MapPinned, ScrollText, Mic2, Users, type LucideIcon, Headphones, Play } from 'lucide-react';
+import { SIRAH_TOTAL } from '../data/sirahMeta';
+import { useReadProgress } from '../lib/readProgress';
 import { useI18n, type TKey } from '../i18n';
 import { useAppState } from '../state/AppState';
 import { useAuth } from '../state/Auth';
@@ -113,7 +115,7 @@ const TONES = {
 } as const;
 type Tone = (typeof TONES)[keyof typeof TONES];
 
-function FeatureCard({ to, tone, Icon, title, desc, badge }: { to: string; tone: Tone; Icon: LucideIcon; title: string; desc: string; badge?: string }) {
+function FeatureCard({ to, tone, Icon, title, desc, badge, progress }: { to: string; tone: Tone; Icon: LucideIcon; title: string; desc: string; badge?: string; progress?: { n: number; total: number } }) {
   return (
     <div className="px-5 pt-3">
       <Link to={to} className={`relative flex items-center gap-3.5 overflow-hidden rounded-[22px] border p-4 ${tone.card}`}>
@@ -127,6 +129,11 @@ function FeatureCard({ to, tone, Icon, title, desc, badge }: { to: string; tone:
             {badge && <span className="rounded-full bg-gold px-2 py-0.5 text-[10px] font-extrabold text-ink">{badge}</span>}
           </span>
           <span className={`block text-xs leading-snug ${tone.desc}`}>{desc}</span>
+          {progress && (
+            <span className="mt-2 block h-1.5 overflow-hidden rounded-full bg-white/15" aria-hidden>
+              <span className="block h-full rounded-full bg-gold" style={{ width: `${(progress.n / progress.total) * 100}%` }} />
+            </span>
+          )}
         </span>
         <span aria-hidden className={`relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full ${tone.arrow}`}>
           <ArrowRight size={18} />
@@ -137,6 +144,8 @@ function FeatureCard({ to, tone, Icon, title, desc, badge }: { to: string; tone:
 }
 
 export default function HomePage() {
+  const { progress: sirahProg } = useReadProgress('sirah');
+  const sirahDone = Math.min(new Set(sirahProg.done).size, SIRAH_TOTAL);
   const { t, lang, setLang } = useI18n();
   const { city } = useAppState();
   const { user, displayName, isAdmin } = useAuth();
@@ -284,7 +293,15 @@ export default function HomePage() {
 
       <FeatureCard to="/bahasa-arab" tone={TONES.gold} Icon={Languages} title={t('ar_home_title')} desc={t('ar_home_desc')} badge={t('badge_new')} />
       <FeatureCard to="/ziyarah" tone={TONES.pine} Icon={MapPinned} title={t('ziy_title')} desc={t('ziy_home_desc')} />
-      <FeatureCard to="/sirah" tone={TONES.ink} Icon={ScrollText} title={t('sirah_title')} desc={t('sirah_home_desc')} badge={t('badge_new')} />
+      <FeatureCard
+        to="/sirah"
+        tone={TONES.ink}
+        Icon={ScrollText}
+        title={t('sirah_title')}
+        desc={sirahDone > 0 ? t('read_done_n', { n: sirahDone, total: SIRAH_TOTAL }) : t('sirah_home_desc')}
+        badge={sirahDone > 0 ? undefined : t('badge_new')}
+        progress={sirahDone > 0 ? { n: sirahDone, total: SIRAH_TOTAL } : undefined}
+      />
 
       {/* Sorotan */}
       <section className="pt-7 pl-5">

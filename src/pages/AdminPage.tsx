@@ -78,6 +78,7 @@ const EVENT_NAMES: Record<string, string> = {
   sign_in: 'Masuk akun',
   journal_add: 'Tambah jurnal',
   belajar_step_done: 'Tandai langkah manasik',
+  sirah_bab_done: 'Selesai membaca bab sirah',
   play_video: 'Putar video kajian',
   quran_mark: 'Tandai batas bacaan Al-Qur\'an',
   page_time: 'Lama di halaman',
