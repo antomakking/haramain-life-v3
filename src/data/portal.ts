@@ -19,6 +19,8 @@ export interface StreamInfo {
   channelId: string;
   /** ID video siaran yang diketahui aktif; dicoba lebih dulu, lalu jatuh ke kanal. */
   videoIds: string[];
+  /** Siaran HLS langsung (m3u8); bila ada, diputar lebih dulu sebelum YouTube. */
+  hlsUrls?: string[];
   embedUrl: string;
   externalUrl: string;
   shortSubtitle: Bi;
