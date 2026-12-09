@@ -58,7 +58,7 @@ docs/SUPABASE.md           Panduan penyiapan Supabase
 | `/cuaca` | Prakiraan cuaca (Open-Meteo) + saran ibadah |
 | `/audio-adzan` | Audio adzan Haramain, talbiyah, tilawah |
 | `/doa` | Doa & wirid + tasbih digital |
-| `/roaming` | Info paket roaming & eSIM (pulsa.haramainlife.com) |
+| `/roaming` | Info paket roaming (pulsa.haramainlife.com) |
 | `/belajar/haji`, `/belajar/umrah` | Panduan manasik langkah demi langkah, rukun & wajib, larangan ihram, progres belajar |
 | `/berita`, `/berita/:id` | Berita dari admin + berita otomatis hanya dari SPA (kantor berita resmi Saudi) & media dalam negeri Saudi (EN/AR, lewat `/api/news`) |
 | `/fawaid` | Poster ringkasan kajian (unggahan admin), penampil layar penuh, bagikan & unduh |
