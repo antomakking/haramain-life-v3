@@ -87,44 +87,28 @@ const badgeKey: Record<Badge, TKey> = { live: 'badge_live', new: 'badge_new', lo
 /** Palet kartu fitur di beranda: latar gradasi lembut + kotak ikon berwarna senada. */
 const TONES = {
   gold: {
-    card: 'border-[#EBD7A6] bg-[linear-gradient(150deg,#FFF8E6_0%,#F8E3B0_100%)]',
-    tile: 'bg-[linear-gradient(140deg,#E8B94F,#C68B1E)]',
-    mark: 'text-[#C68B1E]/15',
-    desc: 'text-[#6E4E12]',
-    arrow: 'bg-[#C68B1E] text-white',
-    ink: 'text-white',
-  },
-  teal: {
-    card: 'border-[#BFE0D5] bg-[linear-gradient(150deg,#EEF8F4_0%,#C9E8DD_100%)]',
-    tile: 'bg-[linear-gradient(140deg,#4FA38E,#2D7766)]',
-    mark: 'text-[#2D7766]/15',
-    desc: 'text-[#245E51]',
-    arrow: 'bg-[#2D7766] text-white',
-    ink: 'text-white',
-  },
-  clay: {
-    card: 'border-[#F0CDBB] bg-[linear-gradient(120deg,#FFF4EE_0%,#F7D9C8_100%)]',
-    tile: 'bg-[linear-gradient(140deg,#E07A52,#B4532F)]',
-    mark: 'text-[#B4532F]/12',
-    desc: 'text-[#7A3A20]',
-    arrow: 'bg-[#B4532F] text-white',
-    ink: 'text-white',
-  },
-  sage: {
-    card: 'border-[#C9DECF] bg-[linear-gradient(120deg,#F1F7F2_0%,#D3E7D8_100%)]',
-    tile: 'bg-[linear-gradient(140deg,#3D7A5A,#1E4A35)]',
-    mark: 'text-[#1E4A35]/12',
-    desc: 'text-[#2F5D46]',
-    arrow: 'bg-pine text-white',
-    ink: 'text-white',
-  },
-  navy: {
-    card: 'border-transparent bg-[linear-gradient(125deg,#1F3B5E_0%,#12243B_100%)] text-white',
-    tile: 'bg-[linear-gradient(140deg,#F0C766,#D19A2A)]',
-    mark: 'text-gold/15',
-    desc: 'text-[#C4D2E3]',
-    arrow: 'bg-gold text-ink',
+    card: 'border-line bg-[linear-gradient(150deg,#FFFFFF_35%,#FBF0D6_100%)]',
+    tile: 'bg-gold',
     ink: 'text-ink',
+    mark: 'text-gold/[0.12]',
+    desc: 'text-muted',
+    arrow: 'bg-cream text-gold-deep',
+  },
+  pine: {
+    card: 'border-line bg-[linear-gradient(150deg,#FFFFFF_35%,#E3EEE6_100%)]',
+    tile: 'bg-pine',
+    ink: 'text-white',
+    mark: 'text-pine/[0.07]',
+    desc: 'text-muted',
+    arrow: 'bg-mint text-pine',
+  },
+  ink: {
+    card: 'border-transparent bg-ink text-white',
+    tile: 'bg-gold',
+    ink: 'text-ink',
+    mark: 'text-gold/10',
+    desc: 'text-sub',
+    arrow: 'bg-ink-2 text-gold',
   },
 } as const;
 type Tone = (typeof TONES)[keyof typeof TONES];
@@ -134,7 +118,7 @@ function FeatureCard({ to, tone, Icon, title, desc, badge }: { to: string; tone:
     <div className="px-5 pt-3">
       <Link to={to} className={`relative flex items-center gap-3.5 overflow-hidden rounded-[22px] border p-4 ${tone.card}`}>
         <Icon aria-hidden size={96} strokeWidth={1.1} className={`pointer-events-none absolute right-14 -bottom-10 ${tone.mark}`} />
-        <span className={`relative flex h-14 w-14 shrink-0 items-center justify-center rounded-[18px] shadow-md ${tone.tile} ${tone.ink}`}>
+        <span className={`relative flex h-14 w-14 shrink-0 items-center justify-center rounded-[18px] shadow-sm ${tone.tile} ${tone.ink}`}>
           <Icon aria-hidden size={28} />
         </span>
         <span className="relative min-w-0 flex-1">
@@ -144,7 +128,7 @@ function FeatureCard({ to, tone, Icon, title, desc, badge }: { to: string; tone:
           </span>
           <span className={`block text-xs leading-snug ${tone.desc}`}>{desc}</span>
         </span>
-        <span aria-hidden className={`relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full shadow-sm ${tone.arrow}`}>
+        <span aria-hidden className={`relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full ${tone.arrow}`}>
           <ArrowRight size={18} />
         </span>
       </Link>
@@ -277,7 +261,7 @@ export default function HomePage() {
         {(
           [
             { to: '/belajar/haji', title: 'learn_hajj', desc: 'learn_hajj_desc', tone: TONES.gold, Icon: Tent },
-            { to: '/belajar/umrah', title: 'learn_umrah', desc: 'learn_umrah_desc', tone: TONES.teal, Icon: KaabaIcon },
+            { to: '/belajar/umrah', title: 'learn_umrah', desc: 'learn_umrah_desc', tone: TONES.pine, Icon: KaabaIcon },
           ] as const
         ).map(({ to, title, desc, tone, Icon }) => (
           <Link
@@ -286,21 +270,21 @@ export default function HomePage() {
             className={`relative flex flex-col items-center gap-2 overflow-hidden rounded-[22px] border px-3 pt-5 pb-4 text-center ${tone.card}`}
           >
             <Icon aria-hidden size={96} strokeWidth={1.2} className={`pointer-events-none absolute -right-5 -bottom-6 ${tone.mark}`} />
-            <span className={`relative flex h-14 w-14 items-center justify-center rounded-[18px] text-white shadow-md ${tone.tile}`}>
+            <span className={`relative flex h-14 w-14 items-center justify-center rounded-[18px] shadow-sm ${tone.tile} ${tone.ink}`}>
               <Icon aria-hidden size={28} />
             </span>
             <span className="relative mt-1 text-[15px] font-extrabold">{t(title)}</span>
             <span className={`relative text-xs leading-snug ${tone.desc}`}>{t(desc)}</span>
-            <span className={`relative mt-1 flex items-center gap-1 rounded-xl px-3.5 py-1.5 text-[13px] font-bold text-white ${tone.tile}`}>
+            <span className={`relative mt-1 flex items-center gap-1 rounded-xl px-3.5 py-1.5 text-[13px] font-bold ${tone.arrow}`}>
               {t('learn_open')} <ArrowRight aria-hidden size={14} />
             </span>
           </Link>
         ))}
       </section>
 
-      <FeatureCard to="/bahasa-arab" tone={TONES.clay} Icon={Languages} title={t('ar_home_title')} desc={t('ar_home_desc')} badge={t('badge_new')} />
-      <FeatureCard to="/ziyarah" tone={TONES.sage} Icon={MapPinned} title={t('ziy_title')} desc={t('ziy_home_desc')} />
-      <FeatureCard to="/sirah" tone={TONES.navy} Icon={ScrollText} title={t('sirah_title')} desc={t('sirah_home_desc')} badge={t('badge_new')} />
+      <FeatureCard to="/bahasa-arab" tone={TONES.gold} Icon={Languages} title={t('ar_home_title')} desc={t('ar_home_desc')} badge={t('badge_new')} />
+      <FeatureCard to="/ziyarah" tone={TONES.pine} Icon={MapPinned} title={t('ziy_title')} desc={t('ziy_home_desc')} />
+      <FeatureCard to="/sirah" tone={TONES.ink} Icon={ScrollText} title={t('sirah_title')} desc={t('sirah_home_desc')} badge={t('badge_new')} />
 
       {/* Sorotan */}
       <section className="pt-7 pl-5">
