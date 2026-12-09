@@ -101,19 +101,17 @@ const menuGroups: { title: TKey; tone: 'gold' | 'pine'; items: MenuItem[] }[] = 
   },
 ];
 
-/** Gaya kartu kelompok menu, senada dengan kartu fitur. */
+/** Gaya ikon menu per kelompok: tanpa kartu pembungkus, ikon bergradasi lembut langsung di latar. */
 const GROUP_TONE = {
   gold: {
-    card: 'bg-[linear-gradient(160deg,#FFFFFF_40%,#FBF0D6_100%)]',
     dot: 'bg-gold',
-    tile: 'bg-[#FBF0D6] text-gold-deep ring-1 ring-[#F1DFAF]',
-    mark: 'text-gold/[0.14]',
+    rule: 'from-[#E9D7A8]',
+    tile: 'bg-[linear-gradient(145deg,#FFF8E6_0%,#F6E4B4_100%)] text-gold-deep shadow-[0_8px_16px_-10px_rgba(138,94,10,0.55),inset_0_1px_0_rgba(255,255,255,0.9)]',
   },
   pine: {
-    card: 'bg-[linear-gradient(160deg,#FFFFFF_40%,#E3EEE6_100%)]',
     dot: 'bg-pine',
-    tile: 'bg-mint text-pine ring-1 ring-[#D3E3D8]',
-    mark: 'text-pine/[0.07]',
+    rule: 'from-[#CFE0D4]',
+    tile: 'bg-[linear-gradient(145deg,#F3F8F4_0%,#D9E8DE_100%)] text-pine shadow-[0_8px_16px_-10px_rgba(30,74,53,0.5),inset_0_1px_0_rgba(255,255,255,0.9)]',
   },
 } as const;
 
@@ -279,38 +277,35 @@ export default function HomePage() {
         </div>
       </div>
 
-      {/* Menu, dikelompokkan */}
-      <nav aria-label="Menu" className="flex flex-col gap-3 px-5 pt-[22px]">
+      {/* Menu, dikelompokkan tanpa kartu pembungkus */}
+      <nav aria-label="Menu" className="flex flex-col gap-5 px-5 pt-6">
         {menuGroups.map(({ title, tone, items }) => {
           const g = GROUP_TONE[tone];
-          const Mark = items[0].Icon;
           return (
-            <section key={title} aria-label={t(title)} className={`relative overflow-hidden rounded-[22px] border border-line px-2 pt-3 pb-3.5 ${g.card}`}>
-              <Mark aria-hidden size={92} strokeWidth={1.1} className={`pointer-events-none absolute -right-5 -bottom-7 ${g.mark}`} />
-              <h2 className="relative m-0 flex items-center gap-2 px-2.5 text-[11px] font-extrabold tracking-[0.08em] text-muted uppercase">
+            <section key={title} aria-label={t(title)}>
+              <h2 className="m-0 flex items-center gap-2 px-1 text-[11px] font-extrabold tracking-[0.08em] text-muted uppercase">
                 <span aria-hidden className={`h-1.5 w-1.5 rounded-full ${g.dot}`} />
                 {t(title)}
+                <span aria-hidden className={`ml-1 h-px flex-1 bg-gradient-to-r ${g.rule} to-transparent`} />
               </h2>
-              <div className="relative mt-3 grid grid-cols-4 gap-x-1">
+              <div className="mt-3 grid grid-cols-4 gap-x-2">
                 {items.map(({ to, label, Icon, badge: base }) => {
                   // Paket Roaming sementara hanya untuk admin; pengguna lain melihat label SEGERA.
                   const badge: Badge | undefined = to === '/roaming' ? (isAdmin ? 'new' : 'soon') : base;
                   const live = badge === 'live';
                   return (
-                    <Link
-                      key={to}
-                      to={to === '/live' ? `/live/${city}` : to}
-                      className="group flex flex-col items-center gap-1.5 rounded-2xl px-0.5 pt-1.5 pb-1 transition-colors active:bg-black/[0.04]"
-                    >
+                    <Link key={to} to={to === '/live' ? `/live/${city}` : to} className="group flex flex-col items-center gap-2">
                       <span
-                        className={`relative flex h-[52px] w-[52px] items-center justify-center rounded-[17px] transition-transform group-active:scale-95 ${
-                          live ? 'bg-ink text-gold shadow-[0_6px_14px_-6px_rgba(19,38,29,0.6)]' : `${g.tile} shadow-[0_4px_10px_-6px_rgba(19,38,29,0.25)]`
+                        className={`relative flex h-[58px] w-[58px] items-center justify-center rounded-[20px] transition-transform duration-150 group-active:scale-95 ${
+                          live
+                            ? 'bg-[linear-gradient(145deg,#24503B_0%,#13261D_100%)] text-gold shadow-[0_10px_18px_-10px_rgba(19,38,29,0.8),inset_0_1px_0_rgba(255,255,255,0.12)]'
+                            : g.tile
                         }`}
                       >
-                        <Icon aria-hidden size={24} strokeWidth={1.8} />
+                        <Icon aria-hidden size={25} strokeWidth={1.75} />
                         {badge && (
                           <span
-                            className={`absolute -top-2 -right-2.5 flex items-center gap-1 rounded-full px-1.5 py-px text-[8.5px] font-extrabold tracking-wide whitespace-nowrap shadow-sm ${badgeStyle[badge]}`}
+                            className={`absolute -top-2 -right-2.5 flex items-center gap-1 rounded-full px-1.5 py-px text-[8.5px] font-extrabold tracking-wide whitespace-nowrap shadow-sm ring-2 ring-sand ${badgeStyle[badge]}`}
                           >
                             {live && <span aria-hidden className="h-1.5 w-1.5 animate-pulse rounded-full bg-white" />}
                             {t(badgeKey[badge])}
