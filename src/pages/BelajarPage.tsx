@@ -9,12 +9,16 @@ import { trackEvent } from '../lib/analytics';
 import { loadBelajarDone } from '../lib/belajarProgress';
 import { EVT_PROGRESS_SYNCED, notifyProgressChanged } from '../lib/progressSync';
 import { BacaanBox } from '../components/BacaanBox';
+import { MemberMore, useIsMember } from '../components/MemberMore';
 
 type Tab = 'langkah' | 'rukun' | 'larangan';
 
 
-function StepCard({ step, n, last, open, done, onToggle, onDone }: {
+function StepCard({ step, n, last, open, done, locked, member, onToggle, onDone }: {
   step: Langkah;
+  /** Isi langkah hanya untuk anggota (tamu melihat judul & ringkasan). */
+  locked: boolean;
+  member: boolean;
   n: number;
   last: boolean;
   open: boolean;
@@ -53,7 +57,12 @@ function StepCard({ step, n, last, open, done, onToggle, onDone }: {
           <ChevronDown aria-hidden size={20} className={`mt-1 shrink-0 text-muted transition-transform ${open ? 'rotate-180' : ''}`} />
         </button>
 
-        {open && (
+        {open && locked && (
+          <div className="border-t border-line-soft p-3">
+            <MemberMore />
+          </div>
+        )}
+        {open && !locked && (
           <div className="flex flex-col gap-3 border-t border-line-soft px-3.5 pt-3 pb-3.5">
             {step.hukum && (
               <span className={`self-start rounded-full px-2 py-0.5 text-[10px] font-extrabold ${hukumStyle[step.hukum]}`}>
@@ -66,17 +75,19 @@ function StepCard({ step, n, last, open, done, onToggle, onDone }: {
               ))}
             </ul>
             {step.bacaan?.map((b) => <BacaanBox key={b.latin} b={b} />)}
-            <button
-              type="button"
-              onClick={onDone}
-              aria-pressed={done}
-              className={`flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-xl text-[13px] font-bold ${
-                done ? 'border border-pine bg-mint text-pine' : 'border-0 bg-ink text-white'
-              }`}
-            >
-              <Check aria-hidden size={16} />
-              {t(done ? 'belajar_done' : 'belajar_mark_done')}
-            </button>
+            {member && (
+              <button
+                type="button"
+                onClick={onDone}
+                aria-pressed={done}
+                className={`flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-xl text-[13px] font-bold ${
+                  done ? 'border border-pine bg-mint text-pine' : 'border-0 bg-ink text-white'
+                }`}
+              >
+                <Check aria-hidden size={16} />
+                {t(done ? 'belajar_done' : 'belajar_mark_done')}
+              </button>
+            )}
           </div>
         )}
       </Card>
@@ -91,6 +102,7 @@ export default function BelajarPage() {
   const [tab, setTab] = useState<Tab>('langkah');
   const [open, setOpen] = useState<string | null>(null);
   const [done, setDone] = useState<string[]>(() => (kind ? loadBelajarDone(kind) : []));
+  const member = useIsMember();
 
   // Ganti jenis (haji ⇄ umrah) → muat progres masing-masing
   useEffect(() => {
@@ -180,6 +192,8 @@ export default function BelajarPage() {
                   last={i === total - 1}
                   open={open === s.id}
                   done={done.includes(s.id)}
+                  locked={!member && i >= 2}
+                  member={member}
                   onToggle={() => setOpen(open === s.id ? null : s.id)}
                   onDone={() => toggleDone(s.id)}
                 />

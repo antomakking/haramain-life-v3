@@ -4,15 +4,16 @@ import path from 'path';
 import {defineConfig, type Plugin} from 'vite';
 import {VitePWA} from 'vite-plugin-pwa';
 import pkg from './package.json' with {type: 'json'};
-import {PUBLIC_PATHS, SITE_URL} from './src/seo/pages';
+import {SITE_URL} from './src/seo/pages';
+import {sitemapPaths} from './src/seo/sitemap';
 
-/** Buat sitemap.xml saat build dari daftar halaman publik (src/seo/pages.ts). */
+/** Buat sitemap.xml saat build dari daftar halaman publik (src/seo/sitemap.ts). */
 function sitemap(): Plugin {
   return {
     name: 'haramain-sitemap',
     apply: 'build',
     generateBundle() {
-      const urls = PUBLIC_PATHS.map((p) => `  <url><loc>${SITE_URL}${p}</loc></url>`).join('\n');
+      const urls = sitemapPaths().map((p) => `  <url><loc>${SITE_URL}${p}</loc></url>`).join('\n');
       this.emitFile({
         type: 'asset',
         fileName: 'sitemap.xml',

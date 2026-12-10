@@ -34,6 +34,8 @@ import {
 import { useI18n } from '../i18n';
 import { ALL_DOA, DOA_CATEGORIES, type Doa } from '../data/doaDzikir';
 import { PageHeader } from '../components/PageHeader';
+import { MemberMore, useIsMember } from '../components/MemberMore';
+import { useSeo } from '../components/Seo';
 import { Card, Page } from '../components/ui';
 
 const BM_KEY = 'hl-doa-bookmarks';
@@ -169,7 +171,7 @@ function DoaCard({ d, bm, catTitle }: { d: Doa; bm: Bm; catTitle?: string }) {
   );
 }
 
-function HeaderButtons({ onSearch }: { onSearch: () => void }) {
+function HeaderButtons({ onSearch }: { onSearch?: () => void }) {
   const { t } = useI18n();
   return (
     <div className="flex gap-2">
@@ -180,14 +182,16 @@ function HeaderButtons({ onSearch }: { onSearch: () => void }) {
       >
         <Bookmark aria-hidden size={20} />
       </Link>
-      <button
-        type="button"
-        onClick={onSearch}
-        aria-label={t('dz_search')}
-        className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-ink-edge bg-transparent text-white"
-      >
-        <Search aria-hidden size={20} />
-      </button>
+      {onSearch && (
+        <button
+          type="button"
+          onClick={onSearch}
+          aria-label={t('dz_search')}
+          className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-ink-edge bg-transparent text-white"
+        >
+          <Search aria-hidden size={20} />
+        </button>
+      )}
     </div>
   );
 }
@@ -207,6 +211,7 @@ function EnNote() {
 function Home() {
   const { t } = useI18n();
   const bm = useBookmarks();
+  const member = useIsMember();
   const [searching, setSearching] = useState(false);
   const [q, setQ] = useState('');
   const results = useMemo(() => {
@@ -218,7 +223,7 @@ function Home() {
 
   return (
     <>
-      <PageHeader title={t('dua_title')} subtitle={t('dua_sub')} right={<HeaderButtons onSearch={() => setSearching((s) => !s)} />}>
+      <PageHeader title={t('dua_title')} subtitle={t('dua_sub')} right={<HeaderButtons onSearch={member ? () => setSearching((s) => !s) : undefined} />}>
         {searching && (
           <div className="flex items-center gap-2 rounded-2xl bg-white px-3">
             <Search aria-hidden size={18} className="text-muted" />
@@ -284,16 +289,21 @@ function Home() {
 function CategoryView({ id }: { id: string }) {
   const { t } = useI18n();
   const bm = useBookmarks();
+  const member = useIsMember();
   const c = DOA_CATEGORIES.find((x) => x.id === id);
+  useSeo(c && `${c.title}: Teks Arab, Latin & Artinya`, c && `${c.desc.replace(/\.$/, '')}. Lengkap dengan teks Arab, latin, arti, dan sumber dalilnya.`);
   if (!c) return <Navigate to="/doa" replace />;
+  // Tamu melihat 3 bacaan pertama
+  const items = member ? c.items : c.items.slice(0, 3);
   return (
     <>
       <PageHeader title={c.title} subtitle={c.desc} />
       <Page>
         <EnNote />
-        {c.items.map((d) => (
+        {items.map((d) => (
           <DoaCard key={d.id} d={d} bm={bm} />
         ))}
+        {!member && c.items.length > items.length && <MemberMore />}
         <Link to="/doa" className="flex items-center justify-center gap-1 py-2 text-sm font-bold text-pine no-underline">
           {t('dz_all_cat')} <ChevronRight aria-hidden size={16} />
         </Link>
