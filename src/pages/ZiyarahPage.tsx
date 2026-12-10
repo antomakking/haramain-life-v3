@@ -31,6 +31,9 @@ import { parseZCity, type ZCity } from "../lib/zcity";
 import { LeafletMap } from "../components/LeafletMap";
 import { PageHeader } from "../components/PageHeader";
 import { Card, Page, SectionTitle, ZCityToggle } from "../components/ui";
+import { MemberMore, useIsMember } from "../components/MemberMore";
+import { useSeo } from "../components/Seo";
+import { ZCITY_NAME } from "../lib/zcity";
 
 const CENTER: Record<ZCity, { center: [number, number]; zoom: number }> = {
   makkah: { center: [21.405, 39.88], zoom: 11 },
@@ -120,7 +123,9 @@ function Bullets({
 function ZiyarahDetail({ z }: { z: Ziyarah }) {
   const { t, lang } = useI18n();
   const navigate = useNavigate();
+  const member = useIsMember();
   const poi = useMemo(() => [toPoi(z)], [z]);
+  useSeo(`${z.name.id}: Sejarah & Keutamaan (${ZCITY_NAME[z.city]})`, z.summary.id);
   return (
     <div>
       <PageHeader
@@ -151,80 +156,85 @@ function ZiyarahDetail({ z }: { z: Ziyarah }) {
           ))}
         </Section>
 
-        <Section
-          icon={<Sparkles aria-hidden size={18} />}
-          title={t("ziy_virtues")}
-        >
-          {z.virtues.map((d) => (
-            <DalilCard key={d.ref + (d.arabic ?? "")} d={d} />
-          ))}
-          {z.noVirtueNote && (
-            <p className="m-0 flex items-start gap-2 rounded-xl border border-gold/50 bg-cream/60 p-3 text-[12.5px] leading-relaxed">
-              <Info
-                aria-hidden
-                size={16}
-                className="mt-0.5 shrink-0 text-gold-deep"
-              />
-              {pick(z.noVirtueNote, lang)}
-            </p>
-          )}
-        </Section>
-
-        <Section
-          icon={<Lightbulb aria-hidden size={18} />}
-          title={t("ziy_lessons")}
-        >
-          <Bullets
-            items={z.lessons}
-            icon={
-              <span className="block h-1.5 w-1.5 translate-y-1.5 rounded-full bg-pine" />
-            }
-          />
-        </Section>
-
-        <Section
-          icon={<ShieldCheck aria-hidden size={18} />}
-          title={t("ziy_adab")}
-        >
-          <Bullets
-            items={z.adab}
-            icon={
-              <AlertTriangle aria-hidden size={14} className="text-gold-deep" />
-            }
-          />
-        </Section>
-
-        <Section
-          icon={<MapPin aria-hidden size={18} />}
-          title={t("ziy_location")}
-        >
-          {z.insideMosque && (
-            <p className="m-0 text-xs text-muted">
-              {t(
-                z.city === "makkah" ? "ziy_inside_haram" : "ziy_inside_nabawi",
+        {!member && <MemberMore />}
+        {member && (
+          <>
+            <Section
+              icon={<Sparkles aria-hidden size={18} />}
+              title={t("ziy_virtues")}
+            >
+              {z.virtues.map((d) => (
+                <DalilCard key={d.ref + (d.arabic ?? "")} d={d} />
+              ))}
+              {z.noVirtueNote && (
+                <p className="m-0 flex items-start gap-2 rounded-xl border border-gold/50 bg-cream/60 p-3 text-[12.5px] leading-relaxed">
+                  <Info
+                    aria-hidden
+                    size={16}
+                    className="mt-0.5 shrink-0 text-gold-deep"
+                  />
+                  {pick(z.noVirtueNote, lang)}
+                </p>
               )}
-            </p>
-          )}
-          <div className="overflow-hidden rounded-xl">
-            <LeafletMap
-              center={z.coords}
-              zoom={z.insideMosque ? 17 : 15}
-              pois={poi}
-              selectedId={z.id}
-              onSelect={() => undefined}
-              label={pick(z.name, lang)}
-            />
-          </div>
-          <a
-            href={mapsUrl(z)}
-            target="_blank"
-            rel="noreferrer"
-            className="flex min-h-11 items-center justify-center gap-2 rounded-xl bg-ink text-[13px] font-bold text-white"
-          >
-            <Navigation aria-hidden size={16} /> {t("ziy_open_maps")}
-          </a>
-          <p className="m-0 text-[11px] text-muted">{t("ziy_coords_note")}</p>
-        </Section>
+            </Section>
+
+            <Section
+              icon={<Lightbulb aria-hidden size={18} />}
+              title={t("ziy_lessons")}
+            >
+              <Bullets
+                items={z.lessons}
+                icon={
+                  <span className="block h-1.5 w-1.5 translate-y-1.5 rounded-full bg-pine" />
+                }
+              />
+            </Section>
+
+            <Section
+              icon={<ShieldCheck aria-hidden size={18} />}
+              title={t("ziy_adab")}
+            >
+              <Bullets
+                items={z.adab}
+                icon={
+                  <AlertTriangle aria-hidden size={14} className="text-gold-deep" />
+                }
+              />
+            </Section>
+
+            <Section
+              icon={<MapPin aria-hidden size={18} />}
+              title={t("ziy_location")}
+            >
+              {z.insideMosque && (
+                <p className="m-0 text-xs text-muted">
+                  {t(
+                    z.city === "makkah" ? "ziy_inside_haram" : "ziy_inside_nabawi",
+                  )}
+                </p>
+              )}
+              <div className="overflow-hidden rounded-xl">
+                <LeafletMap
+                  center={z.coords}
+                  zoom={z.insideMosque ? 17 : 15}
+                  pois={poi}
+                  selectedId={z.id}
+                  onSelect={() => undefined}
+                  label={pick(z.name, lang)}
+                />
+              </div>
+              <a
+                href={mapsUrl(z)}
+                target="_blank"
+                rel="noreferrer"
+                className="flex min-h-11 items-center justify-center gap-2 rounded-xl bg-ink text-[13px] font-bold text-white"
+              >
+                <Navigation aria-hidden size={16} /> {t("ziy_open_maps")}
+              </a>
+              <p className="m-0 text-[11px] text-muted">{t("ziy_coords_note")}</p>
+            </Section>
+          </>
+        )}
 
         <button
           type="button"

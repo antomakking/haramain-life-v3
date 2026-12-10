@@ -172,9 +172,10 @@ export const STATIC_PAGES: Record<string, PageMeta> = {
 };
 
 /**
- * Halaman yang isinya terbuka tanpa login. Hanya ini yang masuk sitemap: halaman wajib login
- * (lihat RequireLogin di App.tsx) hanya menampilkan ajakan masuk bagi Google, jadi belum
- * layak diajukan. Perbarui daftar ini bila sebuah halaman dibuka untuk umum.
+ * Halaman tetap yang isinya terbuka tanpa login (penuh atau pratinjau). Halaman wajib login
+ * (lihat RequireLogin di App.tsx) hanya menampilkan ajakan masuk bagi Google, jadi tidak
+ * diajukan. Halaman detail (tiap ziyarah, bab sirah, kategori doa) ditambahkan oleh
+ * src/seo/sitemap.ts saat build. Perbarui daftar ini bila sebuah halaman dibuka untuk umum.
  */
 export const PUBLIC_PATHS = [
   '/',
@@ -187,6 +188,12 @@ export const PUBLIC_PATHS = [
   '/darurat',
   '/berita',
   '/store',
+  '/roaming',
+  '/belajar/umrah',
+  '/belajar/haji',
+  '/doa',
+  '/ziyarah',
+  '/sirah',
   '/tentang',
   '/privasi',
 ];

@@ -69,6 +69,17 @@ export default function App() {
         <Route path="darurat" element={<Lazy><EmergencyPage /></Lazy>} />
         <Route path="berita" element={<Lazy><BeritaPage /></Lazy>} />
         <Route path="berita/:id" element={<Lazy><BeritaPage /></Lazy>} />
+        {/* Terbuka dengan pratinjau: tamu melihat sebagian isi, anggota melihat semuanya */}
+        <Route path="doa" element={<Lazy><DuaPage /></Lazy>} />
+        <Route path="doa/:cat" element={<Lazy><DuaPage /></Lazy>} />
+        <Route path="roaming" element={<Lazy><RoamingPage /></Lazy>} />
+        <Route path="belajar/:jenis" element={<Lazy><BelajarPage /></Lazy>} />
+        <Route path="ziyarah" element={<Lazy><ZiyarahPage /></Lazy>} />
+        <Route path="ziyarah/:id" element={<Lazy><ZiyarahPage /></Lazy>} />
+        <Route path="sirah" element={<Lazy><SirahPage /></Lazy>} />
+        <Route path="sirah/:bab" element={<Lazy><SirahPage /></Lazy>} />
+        <Route path="ziyarah/sejarah/:city" element={<Lazy><SejarahKotaPage /></Lazy>} />
+        <Route path="ziyarah/sejarah/:city/:bab" element={<Lazy><SejarahKotaPage /></Lazy>} />
         {/* Wajib login */}
         <Route element={<RequireLogin />}>
           <Route path="imam" element={<Lazy><ImamPage /></Lazy>} />
@@ -79,15 +90,11 @@ export default function App() {
           <Route path="tren" element={<Lazy><CrowdTrendPage /></Lazy>} />
           <Route path="jurnal" element={<Lazy><JournalPage /></Lazy>} />
           <Route path="audio-adzan" element={<Lazy><AudioPage /></Lazy>} />
-          <Route path="doa" element={<Lazy><DuaPage /></Lazy>} />
           <Route path="hotel-kuliner" element={<Lazy><HotelKulinerPage /></Lazy>} />
           <Route path="kuliner" element={<Lazy><HotelKulinerPage kind="kuliner" /></Lazy>} />
-          <Route path="doa/:cat" element={<Lazy><DuaPage /></Lazy>} />
-          <Route path="roaming" element={<Lazy><RoamingPage /></Lazy>} />
           <Route path="roaming/pesanan/:id" element={<Lazy><RoamingOrderPage /></Lazy>} />
           <Route path="store/pesanan/:id" element={<Lazy><StoreOrderPage /></Lazy>} />
           <Route path="kajian" element={<Lazy><KajianPage /></Lazy>} />
-          <Route path="belajar/:jenis" element={<Lazy><BelajarPage /></Lazy>} />
           <Route path="bahasa-arab" element={<Lazy><ArabicPage /></Lazy>} />
           <Route path="bahasa-arab/:section" element={<Lazy><ArabicPage /></Lazy>} />
           <Route path="bahasa-arab/:section/:id" element={<Lazy><ArabicPage /></Lazy>} />
@@ -96,14 +103,8 @@ export default function App() {
           <Route path="quran" element={<Lazy><QuranPage /></Lazy>} />
           <Route path="quran/hal/:page" element={<Lazy><QuranReaderPage /></Lazy>} />
           <Route path="quran/tadarus" element={<Lazy><TadarusPage /></Lazy>} />
-          <Route path="ziyarah" element={<Lazy><ZiyarahPage /></Lazy>} />
-          <Route path="ziyarah/:id" element={<Lazy><ZiyarahPage /></Lazy>} />
           <Route path="pendamping-umrah" element={<Lazy><PendampingUmrahPage /></Lazy>} />
           <Route path="pendamping-haji" element={<Lazy><PendampingHajiPage /></Lazy>} />
-          <Route path="sirah" element={<Lazy><SirahPage /></Lazy>} />
-          <Route path="sirah/:bab" element={<Lazy><SirahPage /></Lazy>} />
-          <Route path="ziyarah/sejarah/:city" element={<Lazy><SejarahKotaPage /></Lazy>} />
-          <Route path="ziyarah/sejarah/:city/:bab" element={<Lazy><SejarahKotaPage /></Lazy>} />
           <Route path="ziyarah/pejabat/:city" element={<Lazy><KotaInfoPage mode="pejabat" /></Lazy>} />
           <Route path="ziyarah/kampus/:city" element={<Lazy><KotaInfoPage mode="kampus" /></Lazy>} />
           <Route path="ziyarah/museum/:city" element={<Lazy><MuseumPage /></Lazy>} />

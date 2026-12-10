@@ -6,6 +6,8 @@ import { useI18n } from '../i18n';
 import type { Block } from '../data/sejarahKota';
 import type { HistoryBook } from '../data/sirah';
 import { Card, Page } from './ui';
+import { MemberMore, useIsMember } from './MemberMore';
+import { useSeo } from './Seo';
 
 /** Kepala bergambar ala sampul buku: gradasi hijau tua + kaligrafi nama kota. */
 function Hero({ h, label, back, children }: { h: HistoryBook; label: string; back: () => void; children?: ReactNode }) {
@@ -96,6 +98,13 @@ export function HistoryBookView({
   const total = h.babs.length;
   const doneCount = h.babs.filter((b) => progress.done.includes(b.id)).length;
   const isDone = (id: string) => progress.done.includes(id);
+  const member = useIsMember();
+  const seoBab = idx >= 0 ? h.babs[idx] : undefined;
+  const firstPara = seoBab?.blocks.find((b) => b.t === 'p')?.text ?? '';
+  useSeo(
+    seoBab ? `${seoBab.title} – ${h.title}` : h.title,
+    seoBab ? `${seoBab.subtitle}. ${firstPara}` : h.intro,
+  );
 
   const goBack = () => {
     if (window.history.state && window.history.state.idx > 0) navigate(-1);
@@ -194,6 +203,8 @@ export function HistoryBookView({
   const bab = h.babs[idx];
   const prev = h.babs[idx - 1];
   const next = h.babs[idx + 1];
+  // Tamu membaca sepertiga awal bab, sisanya setelah masuk
+  const blocks = member ? bab.blocks : bab.blocks.slice(0, Math.max(2, Math.ceil(bab.blocks.length / 3)));
   return (
     <div>
       <Hero h={h} label={label} back={goBack}>
@@ -214,29 +225,33 @@ export function HistoryBookView({
       </Hero>
       <Page>
         <article className="flex flex-col gap-3.5">
-          {bab.blocks.map((b, i) => (
+          {blocks.map((b, i) => (
             <BlockView key={i} b={b} />
           ))}
         </article>
 
-        <Card className="flex flex-col gap-2.5 p-4">
-          <h3 className="m-0 flex items-center gap-2 text-[15px] font-extrabold">
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-mint text-pine">
-              <Lightbulb aria-hidden size={18} />
-            </span>
-            {t('ziy_lessons')}
-          </h3>
-          <ul className="m-0 flex list-none flex-col gap-2 p-0">
-            {bab.lessons.map((l) => (
-              <li key={l} className="flex items-start gap-2 text-[13px] leading-relaxed">
-                <span className="mt-2 block h-1.5 w-1.5 shrink-0 rounded-full bg-pine" />
-                {l}
-              </li>
-            ))}
-          </ul>
-        </Card>
+        {!member && <MemberMore />}
 
-        {tracking && (
+        {member && (
+          <Card className="flex flex-col gap-2.5 p-4">
+            <h3 className="m-0 flex items-center gap-2 text-[15px] font-extrabold">
+              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-mint text-pine">
+                <Lightbulb aria-hidden size={18} />
+              </span>
+              {t('ziy_lessons')}
+            </h3>
+            <ul className="m-0 flex list-none flex-col gap-2 p-0">
+              {bab.lessons.map((l) => (
+                <li key={l} className="flex items-start gap-2 text-[13px] leading-relaxed">
+                  <span className="mt-2 block h-1.5 w-1.5 shrink-0 rounded-full bg-pine" />
+                  {l}
+                </li>
+              ))}
+            </ul>
+          </Card>
+        )}
+
+        {member && tracking && (
           <button
             type="button"
             aria-pressed={isDone(bab.id)}

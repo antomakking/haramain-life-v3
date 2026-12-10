@@ -442,6 +442,13 @@ const dict = {
     en: 'This feature is for registered users. Sign up for free to unlock all of Haramain Life.',
   },
   members_features: { id: 'Yang Anda dapatkan', en: 'What you get' },
+  // Pratinjau publik: konten terbuka sebagian untuk tamu
+  preview_more_title: { id: 'Lanjutkan membaca dengan akun gratis', en: 'Keep reading with a free account' },
+  preview_more_desc: {
+    id: 'Daftar gratis untuk membaca isi lengkap, dalil, doa, dan semua fitur Haramain Life.',
+    en: 'Sign up for free to read the full content, evidence, supplications and all Haramain Life features.',
+  },
+  preview_signup: { id: 'Daftar gratis', en: 'Sign up free' },
   members_f_quran: { id: "Al-Qur'an & rekap tadarus", en: "Al-Qur'an & recitation recap" },
   members_f_quran_d: { id: 'Mushaf Madinah, penanda bacaan, tersimpan di akun', en: 'Madinah Mushaf, reading marks, saved to your account' },
   members_f_learn: { id: 'Belajar haji, umrah & estimasi manasik', en: 'Learn Hajj, Umrah & rites planner' },
