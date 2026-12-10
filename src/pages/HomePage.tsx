@@ -1,8 +1,10 @@
 import { Link } from 'react-router';
-import { ArrowRight, Hotel, BarChart3, Bell, BookOpen, BookOpenText, Calculator, Clock, GraduationCap, CloudSun, Compass, Siren, HandHeart, Images, Newspaper, Tent, Wifi, Landmark, Languages, Map, MapPinned, ScrollText, Mic2, Users, type LucideIcon, Headphones, Play } from 'lucide-react';
+import { ArrowRight, Footprints, Hotel, BarChart3, Bell, BookOpen, BookOpenText, Calculator, Clock, GraduationCap, CloudSun, Compass, Siren, HandHeart, Images, Newspaper, Tent, Wifi, Landmark, Languages, Map, MapPinned, ScrollText, Mic2, Users, type LucideIcon, Headphones, Play } from 'lucide-react';
 import { CitySilhouette } from '../components/CitySilhouette';
+import { KaabaIcon } from '../components/KaabaIcon';
 import { SIRAH_TOTAL } from '../data/sirahMeta';
 import { useReadProgress } from '../lib/readProgress';
+import { PENDAMPING_TOTAL, usePendampingUmrah } from '../lib/pendampingUmrah';
 import { useI18n, type TKey } from '../i18n';
 import { useAppState } from '../state/AppState';
 import { useAuth } from '../state/Auth';
@@ -11,18 +13,6 @@ import { formatAst, nextPrayer, remaining } from '../lib/prayer';
 import { crowdNow } from '../lib/crowd';
 import { CityToggle } from '../components/ui';
 import { loadStore, pageOfAyah, surahAyah } from '../lib/quran';
-
-/** Ikon Ka'bah sederhana (lucide belum punya). */
-function KaabaIcon({ size = 24, className, strokeWidth = 1.8 }: { size?: number; className?: string; strokeWidth?: number }) {
-  return (
-    <svg width={size} height={size} className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={strokeWidth} strokeLinejoin="round" aria-hidden>
-      <path d="M12 3 3.5 6.5v10L12 21l8.5-4.5v-10L12 3Z" />
-      <path d="M3.5 6.5 12 10l8.5-3.5M12 10v11" />
-      <path d="M3.5 9.5 12 13l8.5-3.5" strokeWidth={2.6} />
-      <path d="M15 19.4v-4.6l2.6-1.1v4.3" />
-    </svg>
-  );
-}
 
 /** Kartu Al-Qur'an: lanjutkan dari batas bacaan terakhir. */
 function QuranCard() {
@@ -146,6 +136,7 @@ function FeatureCard({ to, tone, Icon, title, desc, badge, progress }: { to: str
 
 export default function HomePage() {
   const { progress: sirahProg } = useReadProgress('sirah');
+  const { store: umrah } = usePendampingUmrah();
   const sirahDone = Math.min(new Set(sirahProg.done).size, SIRAH_TOTAL);
   const { t, lang, setLang } = useI18n();
   const { city } = useAppState();
@@ -295,6 +286,21 @@ export default function HomePage() {
         ))}
       </section>
 
+      <FeatureCard
+        to="/pendamping-umrah"
+        tone={TONES.ink}
+        Icon={Footprints}
+        title={t('pu_title')}
+        desc={
+          umrah.run.finishedAt
+            ? t('pu_home_done')
+            : umrah.run.startedAt
+              ? t('pu_step_of', { n: umrah.run.step + 1, total: PENDAMPING_TOTAL })
+              : t('pu_home_desc')
+        }
+        badge={umrah.run.startedAt ? undefined : t('badge_new')}
+        progress={umrah.run.startedAt && !umrah.run.finishedAt ? { n: umrah.run.step, total: PENDAMPING_TOTAL } : undefined}
+      />
       <FeatureCard to="/bahasa-arab" tone={TONES.gold} Icon={Languages} title={t('ar_home_title')} desc={t('ar_home_desc')} badge={t('badge_new')} />
       <FeatureCard to="/ziyarah" tone={TONES.pine} Icon={MapPinned} title={t('ziy_title')} desc={t('ziy_home_desc')} />
       <FeatureCard

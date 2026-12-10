@@ -40,6 +40,7 @@ const TadarusPage = lazy(() => import('./pages/TadarusPage'));
 const ZiyarahPage = lazy(() => import('./pages/ZiyarahPage'));
 const SejarahKotaPage = lazy(() => import('./pages/SejarahKotaPage'));
 const SirahPage = lazy(() => import('./pages/SirahPage'));
+const PendampingUmrahPage = lazy(() => import('./pages/PendampingUmrahPage'));
 const MuseumPage = lazy(() => import('./pages/MuseumPage'));
 const KotaInfoPage = lazy(() => import('./pages/KotaInfoPage'));
 const HotelKulinerPage = lazy(() => import('./pages/HotelKulinerPage'));
@@ -94,6 +95,7 @@ export default function App() {
           <Route path="quran/tadarus" element={<Lazy><TadarusPage /></Lazy>} />
           <Route path="ziyarah" element={<Lazy><ZiyarahPage /></Lazy>} />
           <Route path="ziyarah/:id" element={<Lazy><ZiyarahPage /></Lazy>} />
+          <Route path="pendamping-umrah" element={<Lazy><PendampingUmrahPage /></Lazy>} />
           <Route path="sirah" element={<Lazy><SirahPage /></Lazy>} />
           <Route path="sirah/:bab" element={<Lazy><SirahPage /></Lazy>} />
           <Route path="ziyarah/sejarah/:city" element={<Lazy><SejarahKotaPage /></Lazy>} />
