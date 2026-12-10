@@ -289,7 +289,7 @@ export default function HomePage() {
       <div className="flex flex-col gap-[18px] bg-ink px-5 pt-5 pb-[120px]">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2.5">
-            <img src="/logo.png" alt="" className="h-12 w-12 rounded-full" />
+            <img src="/logo.webp" alt="" className="h-12 w-12 rounded-full" />
             <h1 className="m-0 text-[22px] font-extrabold tracking-tight text-white">
               Haramain <span className="text-gold">Life</span>
             </h1>

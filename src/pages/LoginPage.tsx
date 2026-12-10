@@ -146,7 +146,7 @@ export default function LoginPage() {
           <ArrowLeft aria-hidden size={22} />
         </button>
         <div className="flex flex-col items-center gap-3 text-center">
-          <img src="/logo.png" alt="Haramain Life" className="h-[84px] w-[84px] rounded-full" />
+          <img src="/logo.webp" alt="Haramain Life" className="h-[84px] w-[84px] rounded-full" />
           <h1 className="m-0 text-[22px] font-extrabold text-white">{t(titles[mode][0])}</h1>
           <p className="m-0 max-w-[280px] text-[13px] leading-normal text-sub">{t(titles[mode][1])}</p>
         </div>
