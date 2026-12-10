@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 import type { Session, User } from '@supabase/supabase-js';
 import { supabase } from '../lib/supabase';
 import { trackEvent } from '../lib/analytics';
+import { clearLocalProgress, flushProgress, hasProgressOwner, pullProgress, watchProgress } from '../lib/progressSync';
 
 export interface Profile {
   id: string;
@@ -70,6 +71,7 @@ async function expireIfNewDay(session: Session | null): Promise<boolean> {
   }
   if (day === today()) return false;
   writeLoginDay(null);
+  await flushProgress();
   await supabase.auth.signOut({ scope: 'local' });
   return true;
 }
@@ -116,6 +118,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const userId = session?.user.id ?? null;
+
+  // Progres belajar & pendamping: muat dari akun saat masuk, kirim perubahan, hapus dari perangkat saat keluar
+  useEffect(() => {
+    if (loading) return;
+    if (!userId) {
+      if (hasProgressOwner()) clearLocalProgress();
+      return;
+    }
+    pullProgress(userId).catch(() => undefined);
+    return watchProgress();
+  }, [userId, loading]);
 
   useEffect(() => {
     if (!userId) {
@@ -192,6 +205,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   );
 
   const signOut = useCallback(async () => {
+    // Kirim progres yang tertunda ke akun sebelum sesi berakhir
+    await flushProgress();
     await supabase.auth.signOut();
   }, []);
 

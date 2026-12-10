@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { notifyProgressChanged } from './progressSync';
 
 /**
  * Progres membaca materi bergaya bab (Sirah Nabawiyah, dll.), disimpan di perangkat
@@ -29,6 +30,7 @@ function save(k: string, p: ReadProgress) {
     /* penyimpanan tidak tersedia */
   }
   window.dispatchEvent(new CustomEvent(EVT, { detail: k }));
+  notifyProgressChanged(keyOf(k));
 }
 
 export function useReadProgress(k: string | undefined) {
