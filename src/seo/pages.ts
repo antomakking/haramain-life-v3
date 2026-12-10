@@ -19,10 +19,15 @@ export interface PageMeta {
 }
 
 const HOME: PageMeta = {
-  title: 'Haramain Life: Live Makkah 24 Jam, Jadwal Shalat & Panduan Umrah',
+  title: 'Haramain Life: Live Makkah 24 Jam, Jadwal Sholat & Panduan Umroh',
   description:
-    'Pendamping jamaah umrah & haji: siaran langsung Makkah & Madinah 24 jam, jadwal shalat Masjidil Haram & Nabawi hari ini, imam & muadzin, peta pintu, doa, dan paket roaming.',
+    'Pendamping jamaah umroh & haji: siaran langsung Makkah & Madinah 24 jam, jadwal sholat Masjidil Haram & Nabawi hari ini, imam & muadzin, peta pintu, doa, dan paket roaming.',
 };
+
+/** Nama bulan berjalan, mis. "Desember 2026" (dihitung saat build untuk prerender, saat dibuka di aplikasi). */
+export function bulanIni(d = new Date()): string {
+  return d.toLocaleDateString('id-ID', { month: 'long', year: 'numeric', timeZone: 'Asia/Riyadh' });
+}
 
 const CITY: Record<string, string> = { makkah: 'Makkah', madinah: 'Madinah', taif: 'Thaif' };
 
@@ -30,20 +35,20 @@ const CITY: Record<string, string> = { makkah: 'Makkah', madinah: 'Madinah', tai
 export const STATIC_PAGES: Record<string, PageMeta> = {
   '/': HOME,
   '/live/makkah': {
-    title: 'Live Makkah 24 Jam: Siaran Langsung Masjidil Haram',
-    description: 'Tonton siaran langsung Masjidil Haram dan Ka’bah 24 jam nonstop, lengkap dengan jadwal shalat Makkah hari ini.',
+    title: 'Live Makkah Hari Ini 24 Jam: Siaran Langsung Masjidil Haram',
+    description: 'Tonton siaran langsung Masjidil Haram dan Ka’bah 24 jam nonstop, lengkap dengan jadwal sholat Makkah hari ini.',
   },
   '/live/madinah': {
-    title: 'Live Madinah 24 Jam: Siaran Langsung Masjid Nabawi',
-    description: 'Tonton siaran langsung Masjid Nabawi Madinah 24 jam nonstop, lengkap dengan jadwal shalat Madinah hari ini.',
+    title: 'Live Madinah Hari Ini 24 Jam: Siaran Langsung Masjid Nabawi',
+    description: 'Tonton siaran langsung Masjid Nabawi Madinah 24 jam nonstop, lengkap dengan jadwal sholat Madinah hari ini.',
   },
   '/jadwal-shalat': {
-    title: 'Jadwal Shalat Makkah & Madinah Hari Ini (Umm Al-Qura)',
+    title: 'Jadwal Sholat Makkah & Madinah Hari Ini (Umm Al-Qura)',
     description: 'Jadwal shalat Masjidil Haram dan Masjid Nabawi hari ini menurut kalender Umm Al-Qura, dengan hitung mundur waktu shalat berikutnya.',
   },
   '/jadwal-shalat/kalender': {
-    title: 'Kalender Jadwal Shalat Bulanan Makkah & Madinah',
-    description: 'Jadwal shalat satu bulan penuh untuk Makkah, Madinah, dan kota Anda. Cocok untuk merencanakan ibadah selama umrah.',
+    title: `Jadwal Sholat Makkah & Madinah ${bulanIni()}`,
+    description: 'Jadwal shalat satu bulan penuh untuk Makkah, Madinah, dan kota Anda. Cocok untuk merencanakan ibadah selama umroh.',
   },
   '/jadwal-shalat/kiblat': {
     title: 'Arah Kiblat dari Lokasi Anda',
@@ -58,7 +63,7 @@ export const STATIC_PAGES: Record<string, PageMeta> = {
     description: 'Kumpulan video tilawah shalat fardhu para imam Masjidil Haram dan Masjid Nabawi.',
   },
   '/cuaca': {
-    title: 'Cuaca Makkah & Madinah Hari Ini dan 5 Hari ke Depan',
+    title: `Cuaca Makkah & Madinah Hari Ini (${bulanIni()})`,
     description: 'Prakiraan cuaca Makkah dan Madinah: suhu, kelembapan, dan saran persiapan ibadah di Tanah Suci.',
   },
   '/peta': {
@@ -74,32 +79,32 @@ export const STATIC_PAGES: Record<string, PageMeta> = {
     description: 'Pola rata-rata kepadatan Masjidil Haram per hari dan jam, untuk memilih waktu thawaf yang lebih longgar.',
   },
   '/estimasi': {
-    title: 'Estimasi Waktu Manasik Umrah: Thawaf, Sa’i & Tahallul',
+    title: 'Estimasi Waktu Manasik Umroh: Thawaf, Sa’i & Tahallul',
     description: 'Hitung perkiraan lama thawaf, sa’i, dan tahallul sesuai waktu dan kondisi Anda.',
   },
   '/pendamping-umrah': {
-    title: 'Pendamping Umrah: Tuntunan Langkah demi Langkah',
-    description: 'Panduan umrah dari miqat, ihram, thawaf, sa’i, hingga tahallul, lengkap dengan doa di setiap langkah.',
+    title: 'Pendamping Umroh: Tuntunan Langkah demi Langkah',
+    description: 'Panduan umroh dari miqat, ihram, thawaf, sa’i, hingga tahallul, lengkap dengan doa di setiap langkah.',
   },
   '/pendamping-haji': {
     title: 'Pendamping Haji: Tuntunan Langkah demi Langkah',
     description: 'Panduan haji dari hari Tarwiyah, wukuf di Arafah, Muzdalifah, Mina, hingga thawaf wada’.',
   },
   '/belajar/umrah': {
-    title: 'Belajar Tata Cara Umrah Langkah demi Langkah',
-    description: 'Materi manasik umrah: persiapan, ihram, talbiyah, thawaf, shalat thawaf, sa’i, dan tahallul.',
+    title: 'Tata Cara Umroh Lengkap dan Bacaannya, Sesuai Sunnah',
+    description: 'Materi manasik umroh: persiapan, ihram, talbiyah, thawaf, shalat thawaf, sa’i, dan tahallul.',
   },
   '/belajar/haji': {
-    title: 'Belajar Tata Cara Haji Langkah demi Langkah',
+    title: 'Tata Cara Haji Lengkap dan Bacaannya, Sesuai Sunnah',
     description: 'Materi manasik haji tamattu’: Tarwiyah, Arafah, Muzdalifah, hari Nahr, Tasyriq, dan thawaf wada’.',
   },
   '/doa': {
-    title: 'Kumpulan Dzikir & Doa Umrah, Haji, dan Harian',
-    description: 'Dzikir pagi petang, doa harian, doa haji dan umrah, beserta teks Arab, latin, dan artinya.',
+    title: 'Doa Umroh, Haji & Dzikir Harian: Arab, Latin & Artinya',
+    description: 'Dzikir pagi petang, doa harian, doa haji dan umroh, beserta teks Arab, latin, dan artinya.',
   },
   '/ziyarah': {
-    title: 'Tempat Ziyarah Makkah, Madinah & Thaif',
-    description: 'Sejarah, keutamaan berdalil shahih, dan adab mengunjungi tempat ziyarah di Makkah, Madinah, dan Thaif.',
+    title: 'Tempat Ziarah di Makkah & Madinah: Sejarah dan Keutamaan',
+    description: 'Sejarah, keutamaan berdalil shahih, dan adab mengunjungi tempat ziarah di Makkah, Madinah, dan Thaif.',
   },
   '/sirah': {
     title: 'Sirah Nabawiyah: Perjalanan Hidup Rasulullah ﷺ',
@@ -110,7 +115,7 @@ export const STATIC_PAGES: Record<string, PageMeta> = {
     description: 'Baca Al-Qur’an Mushaf Madinah per halaman lengkap dengan terjemahan, dan catat tadarus harian Anda.',
   },
   '/bahasa-arab': {
-    title: 'Belajar Bahasa Arab untuk Jamaah Umrah & Haji',
+    title: 'Belajar Bahasa Arab untuk Jamaah Umroh & Haji',
     description: 'Frasa dan percakapan bahasa Arab sehari-hari untuk di hotel, pasar, taksi, dan masjid, lengkap dengan suara.',
   },
   '/bahasa-arab/dengar': {
@@ -119,7 +124,7 @@ export const STATIC_PAGES: Record<string, PageMeta> = {
   },
   '/bahasa-arab/latihan': {
     title: 'Latihan Bahasa Arab untuk Jamaah',
-    description: 'Latih hafalan frasa bahasa Arab sehari-hari sebelum berangkat umrah atau haji.',
+    description: 'Latih hafalan frasa bahasa Arab sehari-hari sebelum berangkat umroh atau haji.',
   },
   '/kajian': {
     title: 'Jadwal Kajian di Masjidil Haram & Masjid Nabawi',
@@ -139,7 +144,7 @@ export const STATIC_PAGES: Record<string, PageMeta> = {
   },
   '/berita': {
     title: 'Berita Haramain: Kabar Terbaru Makkah & Madinah',
-    description: 'Kabar terbaru seputar Masjidil Haram, Masjid Nabawi, umrah, dan haji.',
+    description: 'Kabar terbaru seputar Masjidil Haram, Masjid Nabawi, umroh, dan haji.',
   },
   '/hotel-kuliner': {
     title: 'Hotel Dekat Masjidil Haram & Masjid Nabawi',
@@ -154,16 +159,21 @@ export const STATIC_PAGES: Record<string, PageMeta> = {
     description: 'Nomor penting selama di Arab Saudi: polisi, ambulans, KJRI, KBRI, dan layanan jamaah.',
   },
   '/roaming': {
-    title: 'Paket Roaming Umrah & Haji: Aktif Sebelum Terbang',
-    description: 'Paket kuota roaming resmi operator untuk umrah dan haji. Tanpa ganti nomor, WhatsApp dan OTP m-Banking tetap aktif.',
+    title: 'Paket Roaming Umroh & Haji Telkomsel, Indosat, XL: Aktif Sebelum Terbang',
+    description: 'Paket kuota roaming resmi operator untuk umroh dan haji. Tanpa ganti nomor, WhatsApp dan OTP m-Banking tetap aktif.',
+  },
+  '/panduan': {
+    title: 'Panduan Umroh: Doa Thawaf & Sa\'i, Niat, Raudhah, Roaming & Perlengkapan',
+    description:
+      'Kumpulan panduan praktis jamaah umroh: doa thawaf dan sa\'i, niat umroh, cara masuk Raudhah lewat Nusuk, paket roaming, dan daftar perlengkapan.',
   },
   '/store': {
-    title: 'Haramain Store: Perlengkapan Umrah & Haji',
-    description: 'Belanja perlengkapan dan produk pendukung ibadah umrah dan haji di Haramain Store.',
+    title: 'Haramain Store: Perlengkapan Umroh & Haji',
+    description: 'Belanja perlengkapan dan produk pendukung ibadah umroh dan haji di Haramain Store.',
   },
   '/tentang': {
     title: 'Tentang Haramain Life',
-    description: 'Haramain Life adalah pendamping ibadah jamaah umrah dan haji di Makkah dan Madinah.',
+    description: 'Haramain Life adalah pendamping ibadah jamaah umroh dan haji di Makkah dan Madinah.',
   },
   '/privasi': {
     title: 'Kebijakan Privasi Haramain Life',
@@ -189,6 +199,7 @@ export const PUBLIC_PATHS = [
   '/berita',
   '/store',
   '/roaming',
+  '/panduan',
   '/belajar/umrah',
   '/belajar/haji',
   '/doa',
@@ -222,6 +233,7 @@ for (const [slug, name] of Object.entries(CITY)) {
 const PATTERNS: [RegExp, (m: RegExpMatchArray) => PageMeta][] = [
   [/^\/live$/, () => STATIC_PAGES['/live/makkah']],
   [/^\/doa\/[\w-]+$/, () => STATIC_PAGES['/doa']],
+  [/^\/panduan\/[\w-]+$/, () => STATIC_PAGES['/panduan']],
   [/^\/ziyarah\/sejarah\/(makkah|madinah|taif)\/[\w-]+$/, (m) => STATIC_PAGES[`/ziyarah/sejarah/${m[1]}`]],
   [/^\/ziyarah\/[\w-]+$/, () => STATIC_PAGES['/ziyarah']],
   [/^\/sirah\/[\w-]+$/, () => STATIC_PAGES['/sirah']],

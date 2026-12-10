@@ -11,12 +11,13 @@
  */
 import { PANDUAN, type Ibadah } from '../data/belajar';
 import { DOA_CATEGORIES } from '../data/doaDzikir';
+import { PANDUAN_LIST, type PBlock, type Panduan } from '../data/panduan';
 import { CITY_HISTORY, type Block } from '../data/sejarahKota';
 import { SIRAH, type HistoryBook } from '../data/sirah';
 import { ZIYARAH } from '../data/ziyarah';
 import { ZCITY_NAME, type ZCity } from '../lib/zcity';
 import { PREVIEW, babMeta, doaCategoryMeta, ziyarahMeta, type DetailMeta } from './detail';
-import { SITE_URL, fullTitle, metaForPath } from './pages';
+import { DEFAULT_IMAGE, SITE_NAME, SITE_URL, fullTitle, metaForPath } from './pages';
 import { sitemapPaths } from './sitemap';
 
 const esc = (s: string) =>
@@ -31,10 +32,11 @@ const CTA = `<p class="cta">${a('/masuk?tab=daftar', 'Daftar gratis')} untuk mem
 const NAV = `<nav aria-label="Menu"><ul>${[
   ['/', 'Beranda'],
   ['/live/makkah', 'Live Makkah'],
-  ['/jadwal-shalat', 'Jadwal Shalat'],
-  ['/belajar/umrah', 'Belajar Umrah'],
+  ['/jadwal-shalat', 'Jadwal Sholat'],
+  ['/belajar/umrah', 'Tata Cara Umroh'],
+  ['/panduan', 'Panduan Umroh'],
   ['/doa', 'Doa & Dzikir'],
-  ['/ziyarah', 'Tempat Ziyarah'],
+  ['/ziyarah', 'Tempat Ziarah'],
   ['/sirah', 'Sirah Nabawiyah'],
   ['/roaming', 'Paket Roaming'],
 ]
@@ -45,6 +47,52 @@ function block(b: Block): string {
   if (b.t === 'h') return `<h2>${esc(b.text)}</h2>`;
   if (b.t === 'p') return p(b.text);
   return `<blockquote>${b.arabic ? ar(b.arabic) : ''}${p(b.text)}<cite>${esc(b.ref)}</cite></blockquote>`;
+}
+
+function pblock(b: PBlock): string {
+  if (b.t === 'h') return `<h2>${esc(b.text)}</h2>`;
+  if (b.t === 'p') return p(b.text);
+  if (b.t === 'note') return `<p class="cta">${esc(b.text)}</p>`;
+  if (b.t === 'list') return `<ul>${b.items.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>`;
+  if (b.t === 'steps') return `<ol>${b.items.map((x) => `<li>${esc(x)}</li>`).join('')}</ol>`;
+  return `<section><h3>${esc(b.title)}</h3>${b.arabic ? ar(b.arabic) : ''}${b.latin ? `<p><i>${esc(b.latin)}</i></p>` : ''}${p(
+    `Artinya: ${b.arti}`,
+  )}<cite>${esc(b.ref)}</cite></section>`;
+}
+
+/** JSON-LD Article + FAQPage untuk artikel panduan. */
+function panduanLd(g: Panduan): string {
+  const url = `${SITE_URL}/panduan/${g.slug}`;
+  const org = { '@type': 'Organization', name: SITE_NAME, url: SITE_URL };
+  const graph: object[] = [
+    {
+      '@type': 'Article',
+      headline: g.h1,
+      description: g.description,
+      inLanguage: 'id-ID',
+      datePublished: g.updated,
+      dateModified: g.updated,
+      mainEntityOfPage: url,
+      image: DEFAULT_IMAGE,
+      author: org,
+      publisher: org,
+    },
+    {
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Beranda', item: `${SITE_URL}/` },
+        { '@type': 'ListItem', position: 2, name: 'Panduan', item: `${SITE_URL}/panduan` },
+        { '@type': 'ListItem', position: 3, name: g.h1, item: url },
+      ],
+    },
+  ];
+  if (g.faq.length)
+    graph.push({
+      '@type': 'FAQPage',
+      mainEntity: g.faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+    });
+  const json = JSON.stringify({ '@context': 'https://schema.org', '@graph': graph }).replace(/</g, '\\u003c');
+  return `<script type="application/ld+json">${json}</script>`;
 }
 
 function bookToc(h: HistoryBook, base: string): string {
@@ -72,10 +120,40 @@ function bookBab(h: HistoryBook, base: string, babId: string): string | null {
 }
 
 /** Isi HTML & meta untuk satu path; null bila path bukan halaman publik yang dikenal. */
-export function renderPath(path: string): { meta: DetailMeta; body: string } | null {
+export function renderPath(path: string): { meta: DetailMeta; body: string; head?: string } | null {
   const seg = path.split('/').filter(Boolean);
   const base = metaForPath(path);
   const simple = (body: string, meta: DetailMeta = base) => ({ meta, body });
+
+  // /panduan[/:slug]: artikel terbuka penuh
+  if (seg[0] === 'panduan') {
+    if (!seg[1])
+      return simple(
+        `<h1>${esc(base.title)}</h1>${p(base.description)}<ul>${PANDUAN_LIST.map(
+          (g) => `<li>${a(`/panduan/${g.slug}`, g.h1)}: ${esc(g.description)}</li>`,
+        ).join('')}</ul>`,
+      );
+    const g = PANDUAN_LIST.find((x) => x.slug === seg[1]);
+    if (!g) return null;
+    return {
+      meta: { title: g.title, description: g.description },
+      head: panduanLd(g),
+      body: [
+        `<p class="kicker">${a('/panduan', 'Panduan')} · Diperbarui ${esc(g.updated)}</p>`,
+        `<article><h1>${esc(g.h1)}</h1>`,
+        p(g.intro),
+        ...g.blocks.map(pblock),
+        g.faq.length
+          ? `<h2>Pertanyaan yang sering ditanyakan</h2>${g.faq.map((f) => `<h3>${esc(f.q)}</h3>${p(f.a)}`).join('')}`
+          : '',
+        g.related.length ? `<h2>Buka di Haramain Life</h2><ul>${g.related.map((r) => `<li>${a(r.to, r.label)}</li>`).join('')}</ul>` : '',
+        '</article>',
+        `<h2>Panduan lain</h2><ul>${PANDUAN_LIST.filter((x) => x !== g)
+          .map((x) => `<li>${a(`/panduan/${x.slug}`, x.h1)}</li>`)
+          .join('')}</ul>`,
+      ].join(''),
+    };
+  }
 
   // /ziyarah/sejarah/:city[/:bab]
   if (seg[0] === 'ziyarah' && seg[1] === 'sejarah' && seg[2] in CITY_HISTORY) {
@@ -201,7 +279,7 @@ export function prerenderHtml(template: string, path: string): string | null {
   html = setAttr(html, /<meta name="twitter:description"[^>]*>/, 'content', r.meta.description);
   // Data terstruktur beranda (FAQ, video live, dst.) hanya untuk beranda
   html = html.replace(/\s*<script type="application\/ld\+json">[\s\S]*?<\/script>/, '');
-  html = html.replace('</head>', `${STYLE}</head>`);
+  html = html.replace('</head>', `${STYLE}${r.head ?? ''}</head>`);
   html = html.replace('<div id="root"></div>', `<div id="root"><main class="hl-pre">${r.body}${NAV}</main></div>`);
   return html;
 }

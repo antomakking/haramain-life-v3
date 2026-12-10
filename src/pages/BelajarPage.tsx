@@ -265,6 +265,13 @@ export default function BelajarPage() {
             </p>
           </>
         )}
+        <Link
+          to="/panduan"
+          className="flex items-center justify-between gap-2 rounded-2xl border border-line bg-white p-3.5 text-[13px] font-bold text-leaf no-underline"
+        >
+          Panduan: doa thawaf & sa'i, niat umroh, Raudhah, perlengkapan
+          <ArrowRight aria-hidden size={16} className="shrink-0" />
+        </Link>
         <div className="h-2" />
       </Page>
     </div>
