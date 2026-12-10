@@ -31,7 +31,7 @@ export interface Panduan {
 }
 
 // ───────────── Bacaan ─────────────
-const TALBIYAH: Bacaan = {
+export const TALBIYAH: Bacaan = {
   arabic: 'لَبَّيْكَ اللَّهُمَّ لَبَّيْكَ، لَبَّيْكَ لَا شَرِيكَ لَكَ لَبَّيْكَ، إِنَّ الْحَمْدَ وَالنِّعْمَةَ لَكَ وَالْمُلْكَ، لَا شَرِيكَ لَكَ',
   latin: "Labbaikallāhumma labbaik, labbaika lā syarīka laka labbaik, innal-ḥamda wan-ni'mata laka wal-mulk, lā syarīka lak",
   meaning: {
@@ -39,7 +39,7 @@ const TALBIYAH: Bacaan = {
     en: 'Here I am, O Allah, here I am. Here I am, You have no partner, here I am. All praise, blessings and dominion are Yours; You have no partner.',
   },
 };
-const NIAT_UMRAH: Bacaan = {
+export const NIAT_UMRAH: Bacaan = {
   arabic: 'لَبَّيْكَ عُمْرَةً',
   latin: "Labbaika 'umratan",
   meaning: { id: 'Aku penuhi panggilan-Mu untuk berumrah.', en: 'Here I am for Umrah.' },
@@ -49,7 +49,7 @@ const NIAT_HAJI: Bacaan = {
   latin: 'Labbaika ḥajjan',
   meaning: { id: 'Aku penuhi panggilan-Mu untuk berhaji.', en: 'Here I am for Hajj.' },
 };
-const RABBANA: Bacaan = {
+export const RABBANA: Bacaan = {
   arabic: 'رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الْآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ',
   latin: "Rabbanā ātinā fid-dunyā ḥasanah, wa fil-ākhirati ḥasanah, wa qinā 'ażāban-nār",
   meaning: {
@@ -57,12 +57,12 @@ const RABBANA: Bacaan = {
     en: 'Our Lord, give us good in this world and good in the Hereafter, and protect us from the punishment of the Fire. (Al-Baqarah 2:201)',
   },
 };
-const ISTILAM: Bacaan = {
+export const ISTILAM: Bacaan = {
   arabic: 'بِسْمِ اللَّهِ، اللَّهُ أَكْبَرُ',
   latin: 'Bismillāh, Allāhu akbar',
   meaning: { id: 'Dengan nama Allah, Allah Maha Besar.', en: 'In the name of Allah, Allah is the Greatest.' },
 };
-const SHAFA: Bacaan = {
+export const SHAFA: Bacaan = {
   arabic: 'إِنَّ الصَّفَا وَالْمَرْوَةَ مِنْ شَعَائِرِ اللَّهِ',
   latin: "Innaṣ-ṣafā wal-marwata min sya'ā'irillāh",
   meaning: {

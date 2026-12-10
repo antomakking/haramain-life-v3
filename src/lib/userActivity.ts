@@ -83,6 +83,7 @@ const FEATURES: [string, string][] = [
   ['/quran', "Al-Qur'an"],
   ['/quran/tadarus', 'Rekap Tadarus'],
   ['/sirah', 'Sirah Nabawiyah'],
+  ['/pendamping-umrah', 'Pendamping Umrah'],
   ['/ziyarah', 'Tempat Ziyarah'],
   ['/ziyarah/sejarah', 'Sejarah Kota'],
   ['/ziyarah/museum', 'Museum'],

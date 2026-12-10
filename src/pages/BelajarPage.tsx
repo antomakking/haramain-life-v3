@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react';
-import { Navigate, useParams } from 'react-router';
-import { Check, ChevronDown, Info, ShieldAlert } from 'lucide-react';
+import { Link, Navigate, useParams } from 'react-router';
+import { ArrowRight, Check, ChevronDown, Footprints, Info, ShieldAlert } from 'lucide-react';
 import { pick, useI18n } from '../i18n';
-import { LARANGAN_IHRAM, LARANGAN_NOTE, PANDUAN, type Bacaan, type Ibadah, type Langkah } from '../data/belajar';
+import { LARANGAN_IHRAM, LARANGAN_NOTE, PANDUAN, type Ibadah, type Langkah } from '../data/belajar';
 import { PageHeader } from '../components/PageHeader';
 import { Card, DarkSegmented, Page } from '../components/ui';
 import { trackEvent } from '../lib/analytics';
+import { BacaanBox } from '../components/BacaanBox';
 
 type Tab = 'langkah' | 'rukun' | 'larangan';
 
@@ -17,21 +18,6 @@ function loadDone(kind: Ibadah): string[] {
   } catch {
     return [];
   }
-}
-
-function BacaanBox({ b }: { b: Bacaan }) {
-  const { t, lang } = useI18n();
-  return (
-    <div className="flex flex-col gap-1.5 rounded-xl bg-sand p-3">
-      <p dir="rtl" lang="ar" className="m-0 font-arabic text-[21px] leading-[2]">
-        {b.arabic}
-      </p>
-      <p className="m-0 text-xs leading-snug font-semibold text-gold-deep italic">{b.latin}</p>
-      <p className="m-0 text-xs leading-snug">
-        <b>{t('meaning')}:</b> {pick(b.meaning, lang)}
-      </p>
-    </div>
-  );
 }
 
 function StepCard({ step, n, last, open, done, onToggle, onDone }: {
@@ -173,6 +159,18 @@ export default function BelajarPage() {
         {tab === 'langkah' && (
           <>
             <p className="m-0 text-[13px] leading-relaxed text-muted">{pick(g.intro, lang)}</p>
+            {kind === 'umrah' && (
+              <Link to="/pendamping-umrah" className="flex items-center gap-3 rounded-2xl bg-ink p-3.5 text-white">
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[14px] bg-gold text-ink">
+                  <Footprints aria-hidden size={22} />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block text-sm font-extrabold">{t('pu_open')}</span>
+                  <span className="block text-xs text-sub">{t('pu_home_desc')}</span>
+                </span>
+                <ArrowRight aria-hidden size={18} className="shrink-0 text-gold" />
+              </Link>
+            )}
             <ol className="m-0 list-none p-0">
               {g.steps.map((s, i) => (
                 <StepCard
