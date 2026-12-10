@@ -1,9 +1,26 @@
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import path from 'path';
-import {defineConfig} from 'vite';
+import {defineConfig, type Plugin} from 'vite';
 import {VitePWA} from 'vite-plugin-pwa';
 import pkg from './package.json' with {type: 'json'};
+import {PUBLIC_PATHS, SITE_URL} from './src/seo/pages';
+
+/** Buat sitemap.xml saat build dari daftar halaman publik (src/seo/pages.ts). */
+function sitemap(): Plugin {
+  return {
+    name: 'haramain-sitemap',
+    apply: 'build',
+    generateBundle() {
+      const urls = PUBLIC_PATHS.map((p) => `  <url><loc>${SITE_URL}${p}</loc></url>`).join('\n');
+      this.emitFile({
+        type: 'asset',
+        fileName: 'sitemap.xml',
+        source: `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`,
+      });
+    },
+  };
+}
 
 export default defineConfig(() => {
   return {
@@ -13,9 +30,10 @@ export default defineConfig(() => {
     plugins: [
       react(),
       tailwindcss(),
+      sitemap(),
       VitePWA({
         registerType: 'autoUpdate',
-        includeAssets: ['favicon.ico', 'apple-touch-icon.png', 'logo.png', 'robots.txt', 'sitemap.xml'],
+        includeAssets: ['favicon.ico', 'apple-touch-icon.png', 'logo.png', 'robots.txt'],
         manifest: {
           id: '/',
           name: 'Haramain Life',
