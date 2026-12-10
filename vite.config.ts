@@ -6,6 +6,8 @@ import {VitePWA} from 'vite-plugin-pwa';
 import pkg from './package.json' with {type: 'json'};
 import {SITE_URL} from './src/seo/pages';
 import {sitemapPaths} from './src/seo/sitemap';
+import {prerenderHtml, prerenderPaths} from './src/seo/prerender';
+import fs from 'node:fs';
 
 /** Buat sitemap.xml saat build dari daftar halaman publik (src/seo/sitemap.ts). */
 function sitemap(): Plugin {
@@ -23,6 +25,34 @@ function sitemap(): Plugin {
   };
 }
 
+/**
+ * Prerender halaman publik: dist/<path>/index.html berisi judul, meta & isi pratinjau halaman itu
+ * (lihat src/seo/prerender.ts). Vercel menyajikan berkas ini sebelum aturan rewrite ke index.html.
+ */
+function prerender(): Plugin {
+  let outDir = 'dist';
+  return {
+    name: 'haramain-prerender',
+    apply: 'build',
+    configResolved(c) {
+      outDir = path.resolve(c.root, c.build.outDir);
+    },
+    writeBundle() {
+      const template = fs.readFileSync(path.join(outDir, 'index.html'), 'utf8');
+      let n = 0;
+      for (const p of prerenderPaths()) {
+        const html = prerenderHtml(template, p);
+        if (!html) continue;
+        const dir = path.join(outDir, p);
+        fs.mkdirSync(dir, {recursive: true});
+        fs.writeFileSync(path.join(dir, 'index.html'), html);
+        n++;
+      }
+      this.info(`prerender: ${n} halaman`);
+    },
+  };
+}
+
 export default defineConfig(() => {
   return {
     define: {
@@ -32,6 +62,7 @@ export default defineConfig(() => {
       react(),
       tailwindcss(),
       sitemap(),
+      prerender(),
       VitePWA({
         registerType: 'autoUpdate',
         includeAssets: ['favicon.ico', 'apple-touch-icon.png', 'logo.png', 'robots.txt'],
@@ -58,7 +89,7 @@ export default defineConfig(() => {
           navigateFallback: '/index.html',
           navigateFallbackDenylist: [/^\/api\//],
           globPatterns: ['**/*.{js,css,html,ico,png,svg,woff,woff2,json,xml,txt}'],
-          globIgnores: ['assets/aistudio/**', '**/assets/aistudio/**', 'data/lokasi/**', 'data/places/**'],
+          globIgnores: ['*/**/index.html', 'assets/aistudio/**', '**/assets/aistudio/**', 'data/lokasi/**', 'data/places/**'],
           runtimeCaching: [
             {
               // Suara frasa Bahasa Arab (dibuat sekali di server, tidak berubah)

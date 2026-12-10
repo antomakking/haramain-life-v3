@@ -36,6 +36,7 @@ import { ALL_DOA, DOA_CATEGORIES, type Doa } from '../data/doaDzikir';
 import { PageHeader } from '../components/PageHeader';
 import { MemberMore, useIsMember } from '../components/MemberMore';
 import { useSeo } from '../components/Seo';
+import { PREVIEW, doaCategoryMeta } from '../seo/detail';
 import { Card, Page } from '../components/ui';
 
 const BM_KEY = 'hl-doa-bookmarks';
@@ -291,10 +292,11 @@ function CategoryView({ id }: { id: string }) {
   const bm = useBookmarks();
   const member = useIsMember();
   const c = DOA_CATEGORIES.find((x) => x.id === id);
-  useSeo(c && `${c.title}: Teks Arab, Latin & Artinya`, c && `${c.desc.replace(/\.$/, '')}. Lengkap dengan teks Arab, latin, arti, dan sumber dalilnya.`);
+  const seo = c ? doaCategoryMeta(c) : undefined;
+  useSeo(seo?.title, seo?.description);
   if (!c) return <Navigate to="/doa" replace />;
   // Tamu melihat 3 bacaan pertama
-  const items = member ? c.items : c.items.slice(0, 3);
+  const items = member ? c.items : c.items.slice(0, PREVIEW.doaItems);
   return (
     <>
       <PageHeader title={c.title} subtitle={c.desc} />
