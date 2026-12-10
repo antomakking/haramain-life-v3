@@ -1,26 +1,11 @@
 /** Pendamping Umrah: tuntunan langkah demi langkah saat jamaah sedang melaksanakan umrah. */
 import { ISTILAM, NIAT_UMRAH, RABBANA, SHAFA, TALBIYAH, type Bacaan } from './belajar';
 
-type Bi = { id: string; en: string };
+import type { Bi, PendampingStep } from './pendamping';
 
-export interface PendampingStep {
-  id: string;
-  /** Tempat langkah ini dilakukan. */
-  where: Bi;
-  title: Bi;
-  intro: Bi;
-  /** Hal yang perlu dipastikan; jamaah mencentangnya satu per satu. */
-  checks: Bi[];
-  /** Penghitung putaran (thawaf) atau lintasan (sa'i), 7 kali. */
-  counter?: 'thawaf' | 'sai';
-  bacaan?: Bacaan[];
-  tips?: Bi[];
-  /** Rujukan dalil singkat. */
-  dalil?: Bi;
-  hukum: 'rukun' | 'wajib' | 'sunnah' | 'persiapan';
-}
+export type { PendampingStep };
 
-const DOA_MASUK_MASJID: Bacaan = {
+export const DOA_MASUK_MASJID: Bacaan = {
   arabic: 'اللَّهُمَّ افْتَحْ لِي أَبْوَابَ رَحْمَتِكَ',
   latin: 'Allāhummaftaḥ lī abwāba raḥmatik',
   meaning: {
@@ -29,7 +14,7 @@ const DOA_MASUK_MASJID: Bacaan = {
   },
 };
 
-const DZIKIR_SHAFA: Bacaan = {
+export const DZIKIR_SHAFA: Bacaan = {
   arabic:
     'اللَّهُ أَكْبَرُ، اللَّهُ أَكْبَرُ، اللَّهُ أَكْبَرُ. لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ، لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ، أَنْجَزَ وَعْدَهُ، وَنَصَرَ عَبْدَهُ، وَهَزَمَ الْأَحْزَابَ وَحْدَهُ',
   latin:
@@ -126,7 +111,7 @@ export const PENDAMPING_UMRAH: PendampingStep[] = [
   {
     id: 'thawaf',
     hukum: 'rukun',
-    counter: 'thawaf',
+    counters: [{ key: 'thawaf', kind: 'thawaf' }],
     where: { id: 'Mataf, mengelilingi Ka’bah', en: 'The mataf, around the Ka’bah' },
     title: { id: 'Thawaf 7 putaran', en: 'Tawaf: 7 rounds' },
     intro: {
@@ -173,7 +158,7 @@ export const PENDAMPING_UMRAH: PendampingStep[] = [
   {
     id: 'sai',
     hukum: 'rukun',
-    counter: 'sai',
+    counters: [{ key: 'sai', kind: 'sai' }],
     where: { id: 'Mas’a, antara bukit Shafa dan Marwah', en: 'The Mas’a, between Safa and Marwah' },
     title: { id: "Sa'i 7 lintasan", en: "Sa'i: 7 laps" },
     intro: {
