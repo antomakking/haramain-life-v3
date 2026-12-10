@@ -1,7 +1,10 @@
+import { useState, type ComponentType } from 'react';
 import { Link } from 'react-router';
 import { ArrowRight, Check, Footprints, Hotel, BarChart3, Bell, BookOpen, BookOpenText, Calculator, Clock, GraduationCap, CloudSun, Compass, Siren, HandHeart, Images, Newspaper, Tent, Wifi, Landmark, Languages, Map, MapPinned, ScrollText, Mic2, Users, type LucideIcon, Headphones, Play } from 'lucide-react';
 import { CitySilhouette } from '../components/CitySilhouette';
 import { KaabaIcon } from '../components/KaabaIcon';
+import { BELAJAR_STEP_IDS } from '../data/belajarMeta';
+import { loadBelajarDone } from '../lib/belajarProgress';
 import { SIRAH_TOTAL } from '../data/sirahMeta';
 import { useReadProgress } from '../lib/readProgress';
 import { usePendamping, type PendampingStore } from '../lib/pendamping';
@@ -134,57 +137,128 @@ function FeatureCard({ to, tone, Icon, title, desc, badge, progress }: { to: str
   );
 }
 
-/** Kartu Pendamping Haji/Umrah: senada kartu Belajar, dengan cincin progres di sekeliling ikon. */
+type CardIcon = ComponentType<{ size?: number; className?: string; strokeWidth?: number }>;
+
+/**
+ * Kartu bergaya Belajar dengan status: cincin progres di sekeliling ikon, lencana, keterangan, dan tombol.
+ * Dipakai Belajar Haji/Umrah dan Pendamping Haji/Umrah.
+ */
+function StatusCard({ to, tone, Icon, title, state, pct, badge, desc, cta, ringIdle = false }: {
+  to: string;
+  tone: Tone;
+  Icon: CardIcon;
+  title: string;
+  state: 'idle' | 'on' | 'done';
+  pct: number;
+  badge?: string;
+  desc: string;
+  cta: string;
+  /** Tampilkan cincin titik-titik saat belum mulai. */
+  ringIdle?: boolean;
+}) {
+  const R = 37;
+  const C = 2 * Math.PI * R;
+  const pine = tone === TONES.pine;
+  const ringOn = pine ? '#1E4A35' : '#E2B24C';
+  const ringOff = pine ? 'rgba(30,74,53,0.12)' : 'rgba(226,178,76,0.22)';
+  const showRing = state !== 'idle' || ringIdle;
+  return (
+    <Link to={to} className={`group relative flex flex-col items-center gap-2 overflow-hidden rounded-[22px] border px-3 pt-4 pb-4 text-center ${tone.card}`}>
+      <Icon aria-hidden size={96} strokeWidth={1.2} className={`pointer-events-none absolute -right-5 -bottom-6 ${tone.mark}`} />
+      {badge && (
+        <span
+          className={`relative rounded-full px-2 py-0.5 text-[9.5px] font-extrabold tracking-[0.08em] uppercase ${
+            state === 'done' ? 'bg-pine text-white' : state === 'on' ? 'bg-gold text-ink' : 'bg-white/80 text-muted ring-1 ring-line'
+          }`}
+        >
+          {badge}
+        </span>
+      )}
+      <span className="relative flex h-[84px] w-[84px] items-center justify-center">
+        {showRing && (
+          <svg aria-hidden viewBox="0 0 84 84" className="absolute inset-0 -rotate-90">
+            <circle cx="42" cy="42" r={R} fill="none" stroke={ringOff} strokeWidth="3.5" strokeDasharray={state === 'idle' ? '2 5.5' : undefined} />
+            {state !== 'idle' && (
+              <circle
+                cx="42"
+                cy="42"
+                r={R}
+                fill="none"
+                stroke={ringOn}
+                strokeWidth="3.5"
+                strokeLinecap="round"
+                strokeDasharray={`${Math.max(Math.min(pct, 1) * C, 0.01)} ${C}`}
+                className="transition-[stroke-dasharray] duration-700"
+              />
+            )}
+          </svg>
+        )}
+        <span className={`relative flex h-14 w-14 items-center justify-center rounded-[18px] shadow-sm transition-transform group-active:scale-95 ${tone.tile} ${tone.ink}`}>
+          <Icon aria-hidden size={28} />
+          {state === 'done' && (
+            <span aria-hidden className="absolute -right-1.5 -bottom-1.5 flex h-6 w-6 items-center justify-center rounded-full bg-pine text-white ring-[3px] ring-white">
+              <Check size={14} strokeWidth={3} />
+            </span>
+          )}
+        </span>
+      </span>
+      <span className="relative text-[15px] leading-tight font-extrabold">{title}</span>
+      <span className={`relative mb-1 text-xs leading-snug ${state === 'done' ? 'font-semibold text-pine' : tone.desc}`}>{desc}</span>
+      <span className={`relative mt-auto flex items-center gap-1 rounded-xl px-3.5 py-1.5 text-[13px] font-bold ${tone.arrow}`}>
+        {cta} <ArrowRight aria-hidden size={14} />
+      </span>
+    </Link>
+  );
+}
+
+/** Kartu Pendamping Haji/Umrah. */
 function CompanionCard({ to, tone, Icon, title, store, idle }: { to: string; tone: Tone; Icon: LucideIcon; title: string; store: PendampingStore; idle: string }) {
   const { t } = useI18n();
   const { run } = store;
   const total = run.total || 1;
-  const started = !!run.startedAt;
-  const finished = !!run.finishedAt;
-  const pct = finished ? 1 : started ? run.step / total : 0;
-  const R = 37;
-  const C = 2 * Math.PI * R;
-  const ringOn = tone === TONES.pine ? '#1E4A35' : '#E2B24C';
-  const ringOff = tone === TONES.pine ? 'rgba(30,74,53,0.12)' : 'rgba(226,178,76,0.22)';
+  const state = run.finishedAt ? 'done' : run.startedAt ? 'on' : 'idle';
   return (
-    <Link
+    <StatusCard
       to={to}
-      className={`group relative flex flex-col items-center gap-2 overflow-hidden rounded-[22px] border px-3 pt-4 pb-4 text-center ${tone.card}`}
-    >
-      <Icon aria-hidden size={96} strokeWidth={1.2} className={`pointer-events-none absolute -right-5 -bottom-6 ${tone.mark}`} />
-      <span className={`relative rounded-full px-2 py-0.5 text-[9.5px] font-extrabold tracking-[0.08em] uppercase ${finished ? 'bg-pine text-white' : started ? 'bg-gold text-ink' : 'bg-white/80 text-muted ring-1 ring-line'}`}>
-        {finished ? t('comp_badge_done') : started ? t('comp_badge_on') : t('comp_badge')}
-      </span>
-      {/* Ikon dengan cincin progres */}
-      <span className="relative flex h-[84px] w-[84px] items-center justify-center">
-        <svg aria-hidden viewBox="0 0 84 84" className="absolute inset-0 -rotate-90">
-          <circle cx="42" cy="42" r={R} fill="none" stroke={ringOff} strokeWidth="3.5" strokeDasharray={started ? undefined : '2 5.5'} />
-          {started && (
-            <circle
-              cx="42"
-              cy="42"
-              r={R}
-              fill="none"
-              stroke={ringOn}
-              strokeWidth="3.5"
-              strokeLinecap="round"
-              strokeDasharray={`${Math.max(pct * C, 0.01)} ${C}`}
-              className="transition-[stroke-dasharray] duration-700"
-            />
-          )}
-        </svg>
-        <span className={`relative flex h-14 w-14 items-center justify-center rounded-[18px] shadow-sm transition-transform group-active:scale-95 ${tone.tile} ${tone.ink}`}>
-          {finished ? <Check aria-hidden size={28} strokeWidth={2.6} /> : <Icon aria-hidden size={28} />}
-        </span>
-      </span>
-      <span className="relative text-[15px] leading-tight font-extrabold">{title}</span>
-      <span className={`relative mb-1 text-xs leading-snug ${tone.desc}`}>
-        {finished ? t('comp_done_desc') : started ? t('pu_step_of', { n: run.step + 1, total }) : idle}
-      </span>
-      <span className={`relative mt-auto flex items-center gap-1 rounded-xl px-3.5 py-1.5 text-[13px] font-bold ${tone.arrow}`}>
-        {t(finished ? 'comp_view' : started ? 'comp_continue' : 'comp_start')} <ArrowRight aria-hidden size={14} />
-      </span>
-    </Link>
+      tone={tone}
+      Icon={Icon}
+      title={title}
+      state={state}
+      pct={state === 'done' ? 1 : run.step / total}
+      ringIdle
+      badge={t(state === 'done' ? 'comp_badge_done' : state === 'on' ? 'comp_badge_on' : 'comp_badge')}
+      desc={state === 'done' ? t('comp_done_desc') : state === 'on' ? t('pu_step_of', { n: run.step + 1, total }) : idle}
+      cta={t(state === 'done' ? 'comp_view' : state === 'on' ? 'comp_continue' : 'comp_start')}
+    />
+  );
+}
+
+/** Kartu Belajar Haji/Umrah dengan progres materi yang sudah ditandai selesai. */
+function LearnCard({ kind, tone, Icon }: { kind: 'haji' | 'umrah'; tone: Tone; Icon: CardIcon }) {
+  const { t } = useI18n();
+  const ids = BELAJAR_STEP_IDS[kind] as readonly string[];
+  const [n] = useState(() => loadBelajarDone(kind).filter((id) => ids.includes(id)).length);
+  const total = ids.length;
+  const state = n >= total ? 'done' : n > 0 ? 'on' : 'idle';
+  const haji = kind === 'haji';
+  return (
+    <StatusCard
+      to={`/belajar/${kind}`}
+      tone={tone}
+      Icon={Icon}
+      title={t(haji ? 'learn_hajj' : 'learn_umrah')}
+      state={state}
+      pct={n / total}
+      badge={state === 'done' ? t(haji ? 'learn_ready_haji' : 'learn_ready_umrah') : state === 'on' ? t('learn_badge_on') : undefined}
+      desc={
+        state === 'done'
+          ? t(haji ? 'learn_done_haji' : 'learn_done_umrah')
+          : state === 'on'
+            ? t('learn_progress', { n, total })
+            : t(haji ? 'learn_hajj_desc' : 'learn_umrah_desc')
+      }
+      cta={t(state === 'done' ? 'learn_review' : state === 'on' ? 'comp_continue' : 'learn_open')}
+    />
   );
 }
 
@@ -315,30 +389,10 @@ export default function HomePage() {
       {/* Al-Qur'an */}
       <QuranCard />
 
-      {/* Belajar Haji & Umrah */}
+      {/* Belajar Haji & Umrah, dengan progres materi */}
       <section className="grid grid-cols-2 gap-3 px-5 pt-3">
-        {(
-          [
-            { to: '/belajar/haji', title: 'learn_hajj', desc: 'learn_hajj_desc', tone: TONES.gold, Icon: Tent },
-            { to: '/belajar/umrah', title: 'learn_umrah', desc: 'learn_umrah_desc', tone: TONES.pine, Icon: KaabaIcon },
-          ] as const
-        ).map(({ to, title, desc, tone, Icon }) => (
-          <Link
-            key={to}
-            to={to}
-            className={`relative flex flex-col items-center gap-2 overflow-hidden rounded-[22px] border px-3 pt-5 pb-4 text-center ${tone.card}`}
-          >
-            <Icon aria-hidden size={96} strokeWidth={1.2} className={`pointer-events-none absolute -right-5 -bottom-6 ${tone.mark}`} />
-            <span className={`relative flex h-14 w-14 items-center justify-center rounded-[18px] shadow-sm ${tone.tile} ${tone.ink}`}>
-              <Icon aria-hidden size={28} />
-            </span>
-            <span className="relative mt-1 text-[15px] font-extrabold">{t(title)}</span>
-            <span className={`relative text-xs leading-snug ${tone.desc}`}>{t(desc)}</span>
-            <span className={`relative mt-1 flex items-center gap-1 rounded-xl px-3.5 py-1.5 text-[13px] font-bold ${tone.arrow}`}>
-              {t('learn_open')} <ArrowRight aria-hidden size={14} />
-            </span>
-          </Link>
-        ))}
+        <LearnCard kind="haji" tone={TONES.gold} Icon={Tent} />
+        <LearnCard kind="umrah" tone={TONES.pine} Icon={KaabaIcon} />
       </section>
 
       {/* Pendamping Haji & Umrah, tepat di bawah kartu Belajar dan senada */}
