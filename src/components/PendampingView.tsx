@@ -388,7 +388,7 @@ function FinishView({ cfg, run, onAgain, onReview }: { cfg: PendampingConfig; ru
       </Card>
 
       <div className="grid grid-cols-2 gap-2.5">
-        <Link to="/jurnal" className="flex min-h-12 items-center justify-center gap-1.5 rounded-2xl bg-gold px-3 text-center text-[13px] font-extrabold text-ink">
+        <Link to={`/jurnal?catat=${cfg.kind}${run.nusuk ? `&rincian=${run.nusuk}` : ''}`} className="flex min-h-12 items-center justify-center gap-1.5 rounded-2xl bg-gold px-3 text-center text-[13px] font-extrabold text-ink">
           <BookOpenCheck aria-hidden size={17} /> {t('pu_journal')}
         </Link>
         <button type="button" onClick={onReview} className="min-h-12 cursor-pointer rounded-2xl border border-line bg-white px-3 text-[13px] font-bold text-ink">

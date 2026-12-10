@@ -4,31 +4,39 @@ import { useI18n, type TKey } from '../i18n';
 import { useAuth } from '../state/Auth';
 import { useAppState } from '../state/AppState';
 import { trackEvent } from '../lib/analytics';
-import { addJournal, deleteJournal, listJournal, DEFAULT_AMOUNT, KINDS, MAKKAH_ONLY, type JournalEntry, type JournalKind, type JournalPlace } from '../lib/journal';
-import { KIND_ICON, UNIT, entryLabel, entryTime } from '../components/journalFormat';
+import { addJournal, deleteJournal, listJournal, GROUPS, KINDS, KIND_META, type JournalEntry, type JournalKind, type JournalPlace } from '../lib/journal';
+
+type JournalForm = (typeof KINDS)[number];
+import { GROUP_ICON, KIND_ICON, entryLabel, entryTime } from '../components/journalFormat';
 import { PageHeader } from '../components/PageHeader';
 import { LoginGate } from '../components/LoginGate';
-import { Card, Chips, Page, SectionTitle } from '../components/ui';
+import { Card, Page, SectionTitle } from '../components/ui';
+import { useSearchParams } from 'react-router';
 
 function AddForm({ onAdded }: { onAdded: (e: JournalEntry) => void }) {
   const { t } = useI18n();
   const { city } = useAppState();
-  const [kind, setKind] = useState<JournalKind>('tawaf');
-  const [amount, setAmount] = useState<string>(String(DEFAULT_AMOUNT.tawaf));
-  // Bawaan thawaf → tempat Makkah
-  const [place, setPlace] = useState<JournalPlace>('makkah');
+  const [params] = useSearchParams();
+  const initial = (KINDS as string[]).includes(params.get('catat') ?? '') ? (params.get('catat') as JournalForm) : 'umrah';
+  const [kind, setKind] = useState<JournalForm>(initial);
+  const meta = KIND_META[kind];
+  const [detail, setDetail] = useState<string | null>(() => {
+    const d = params.get('rincian');
+    return d && meta.details?.includes(d) ? d : (meta.details?.[0] ?? null);
+  });
+  const [amount, setAmount] = useState<string>(meta.defaultAmount != null ? String(meta.defaultAmount) : '');
   const [freePlace, setFreePlace] = useState<JournalPlace>(city);
-  const makkahOnly = MAKKAH_ONLY.has(kind);
+  const place: JournalPlace = meta.city ?? freePlace;
   const [note, setNote] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(false);
-  const hasAmount = UNIT[kind] !== undefined;
+  const unit = meta.unit;
 
-  const pickKind = (k: JournalKind) => {
+  const pickKind = (k: JournalForm) => {
+    const m = KIND_META[k];
     setKind(k);
-    // Thawaf & sa'i hanya di Masjidil Haram; jenis lain kembali ke pilihan sebelumnya
-    setPlace(MAKKAH_ONLY.has(k) ? 'makkah' : freePlace);
-    setAmount(DEFAULT_AMOUNT[k] != null ? String(DEFAULT_AMOUNT[k]) : '');
+    setDetail(m.details?.[0] ?? null);
+    setAmount(m.defaultAmount != null ? String(m.defaultAmount) : '');
   };
 
   const submit = async (e: FormEvent) => {
@@ -36,9 +44,9 @@ function AddForm({ onAdded }: { onAdded: (e: JournalEntry) => void }) {
     setBusy(true);
     setError(false);
     try {
-      const n = hasAmount && amount !== '' ? Math.max(0, Math.min(10000, Math.round(Number(amount)))) : null;
-      const saved = await addJournal({ kind, amount: Number.isFinite(n) ? n : null, place: makkahOnly ? 'makkah' : place, note: note.trim() || null });
-      trackEvent('journal_add', { kind });
+      const n = unit && amount !== '' ? Math.max(0, Math.min(10000, Math.round(Number(amount)))) : null;
+      const saved = await addJournal({ kind, detail, amount: Number.isFinite(n) ? n : null, place, note: note.trim() || null });
+      trackEvent('journal_add', { kind, ...(detail ? { detail } : {}) });
       onAdded(saved);
       setNote('');
     } catch {
@@ -53,12 +61,70 @@ function AddForm({ onAdded }: { onAdded: (e: JournalEntry) => void }) {
       <h2 className="m-0 flex items-center gap-2 text-base font-extrabold">
         <PenLine aria-hidden size={18} className="text-pine" /> {t('journal_add')}
       </h2>
-      <Chips<JournalKind> label={t('journal_kind')} value={kind} onChange={pickKind} options={KINDS.map((k) => ({ value: k, label: t(`jk_${k}` as TKey) }))} />
+
+      <div role="radiogroup" aria-label={t('journal_kind')} className="flex flex-col gap-3">
+        {GROUPS.map((g) => {
+          const GIcon = GROUP_ICON[g];
+          return (
+            <div key={g}>
+              <p className="m-0 mb-1.5 flex items-center gap-1.5 text-[11px] font-extrabold tracking-[0.06em] text-muted uppercase">
+                <GIcon aria-hidden size={13} className="text-gold-deep" /> {t(`jg_${g}` as TKey)}
+              </p>
+              <div className="flex flex-wrap gap-1.5">
+                {KINDS.filter((k) => KIND_META[k].group === g).map((k) => {
+                  const on = k === kind;
+                  const Icon = KIND_ICON[k];
+                  return (
+                    <button
+                      key={k}
+                      type="button"
+                      role="radio"
+                      aria-checked={on}
+                      onClick={() => pickKind(k)}
+                      className={`flex min-h-9 cursor-pointer items-center gap-1.5 rounded-xl border px-3 text-[13px] font-bold ${
+                        on ? 'border-ink bg-ink text-white' : 'border-line bg-white text-ink'
+                      }`}
+                    >
+                      <Icon aria-hidden size={15} className={on ? 'text-gold' : 'text-pine'} />
+                      {t(`jk_${k}` as TKey)}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          );
+        })}
+        <p className="m-0 -mt-1 text-[11px] text-muted">{t('journal_sai_hint')}</p>
+      </div>
+
+      {meta.details && (
+        <div className="flex flex-col gap-1.5">
+          <span className="text-xs font-bold text-muted">{t('journal_detail')}</span>
+          <div role="radiogroup" aria-label={t('journal_detail')} className="flex flex-wrap gap-1.5">
+            {meta.details.map((d) => {
+              const on = d === detail;
+              return (
+                <button
+                  key={d}
+                  type="button"
+                  role="radio"
+                  aria-checked={on}
+                  onClick={() => setDetail(d)}
+                  className={`min-h-9 cursor-pointer rounded-full border px-3 text-[13px] font-bold first-letter:uppercase ${on ? 'border-pine bg-mint text-pine' : 'border-line bg-white text-muted'}`}
+                >
+                  {t(`jd_${kind}_${d}` as TKey)}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
       <div className="grid grid-cols-2 gap-3">
-        {hasAmount && (
+        {unit && (
           <label className="flex flex-col gap-1.5">
             <span className="text-xs font-bold text-muted">
-              {t('journal_amount')} ({t(UNIT[kind]!)})
+              {t('journal_amount')} ({t(`ju_${unit}` as TKey)})
             </span>
             <input
               type="number"
@@ -71,19 +137,16 @@ function AddForm({ onAdded }: { onAdded: (e: JournalEntry) => void }) {
             />
           </label>
         )}
-        <label className={`flex flex-col gap-1.5 ${hasAmount ? '' : 'col-span-2'}`}>
+        <label className={`flex flex-col gap-1.5 ${unit ? '' : 'col-span-2'}`}>
           <span className="text-xs font-bold text-muted">{t('journal_place')}</span>
-          {makkahOnly ? (
-            <span className="flex h-11 items-center rounded-xl border border-[#D8CFBD] bg-sand px-3 text-[15px] font-semibold" title={t('journal_makkah_only')}>
-              {t('haram')}
+          {meta.city ? (
+            <span className="flex h-11 items-center rounded-xl border border-[#D8CFBD] bg-sand px-3 text-[15px] font-semibold">
+              {t(meta.city === 'makkah' ? (meta.group === 'manasik' ? 'haram' : 'makkah') : 'madinah')}
             </span>
           ) : (
             <select
-              value={place}
-              onChange={(e) => {
-                setPlace(e.target.value as JournalPlace);
-                setFreePlace(e.target.value as JournalPlace);
-              }}
+              value={freePlace}
+              onChange={(e) => setFreePlace(e.target.value as JournalPlace)}
               className="h-11 rounded-xl border border-[#D8CFBD] bg-white px-3 text-[15px] outline-none focus:border-ink"
             >
               <option value="makkah">{t('makkah')}</option>
@@ -93,7 +156,7 @@ function AddForm({ onAdded }: { onAdded: (e: JournalEntry) => void }) {
           )}
         </label>
       </div>
-      {makkahOnly && <p className="m-0 -mt-1.5 text-[11px] text-muted">{t('journal_makkah_only')}</p>}
+      {meta.city && <p className="m-0 -mt-1.5 text-[11px] text-muted">{t(meta.city === 'makkah' ? 'journal_city_only_makkah' : 'journal_city_only_madinah')}</p>}
       <label className="flex flex-col gap-1.5">
         <span className="text-xs font-bold text-muted">{t('journal_note')}</span>
         <textarea
@@ -141,22 +204,34 @@ function Journal() {
     }
   };
 
-  const total = (k: JournalKind) => (items ?? []).filter((x) => x.kind === k).reduce((s, x) => s + (x.amount ?? 1), 0);
+  const sum = (k: JournalKind) => (items ?? []).filter((x) => x.kind === k).reduce((s, x) => s + (x.amount ?? 1), 0);
+  const count = (k: JournalKind) => (items ?? []).filter((x) => x.kind === k).length;
+  const summary: { k: JournalKind; n: number; unit: string }[] = [
+    { k: 'umrah', n: sum('umrah'), unit: 'kali' },
+    { k: 'tawaf', n: count('tawaf'), unit: 'kali' },
+    { k: 'jamaah', n: sum('jamaah'), unit: 'waktu' },
+    { k: 'quran', n: sum('quran'), unit: 'halaman' },
+  ];
 
   return (
     <>
       <AddForm onAdded={(e) => setItems((xs) => [e, ...(xs ?? [])])} />
 
       {items && items.length > 0 && (
-        <div className="grid grid-cols-3 gap-2">
-          {(['tawaf', 'sai', 'quran'] as const).map((k) => (
-            <Card key={k} className="p-3 text-center">
-              <p className="m-0 text-lg font-extrabold tabular-nums">{total(k)}</p>
-              <p className="m-0 text-[11px] text-muted">
-                {t(`jk_${k}` as TKey)} ({t(UNIT[k]!)})
-              </p>
-            </Card>
-          ))}
+        <div className="grid grid-cols-4 gap-2">
+          {summary.map(({ k, n, unit }) => {
+            const Icon = KIND_ICON[k];
+            return (
+              <Card key={k} className="flex flex-col items-center gap-0.5 px-1.5 py-3 text-center">
+                <Icon aria-hidden size={16} className="text-gold-deep" />
+                <p className="m-0 text-lg leading-tight font-extrabold tabular-nums">{n}</p>
+                <p className="m-0 text-[10px] leading-tight text-muted">
+                  {t(`jk_${k}` as TKey)}
+                  <br />({t(`ju_${unit}` as TKey)})
+                </p>
+              </Card>
+            );
+          })}
         </div>
       )}
 
