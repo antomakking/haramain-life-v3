@@ -88,8 +88,16 @@ function referrerHost(): string | null {
 
 let firstView = true;
 
+/** Meta Pixel (dimuat di index.html). Tidak dikirim bila pengguna mematikan pencatatan. */
+export function metaPixel(...args: unknown[]) {
+  if (!analyticsEnabled()) return;
+  const fbq = (window as unknown as { fbq?: (...a: unknown[]) => void }).fbq;
+  if (typeof fbq === 'function') fbq(...args);
+}
+
 export function trackPageView(path: string, extra: { lang: string; city: string }) {
   if (!analyticsEnabled()) return;
+  metaPixel('track', 'PageView');
   const { os, browser, device } = deviceInfo();
   const ref = firstView ? referrerHost() : null;
   firstView = false;
