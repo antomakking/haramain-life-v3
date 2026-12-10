@@ -10,6 +10,7 @@ import { loadBelajarDone } from '../lib/belajarProgress';
 import { EVT_PROGRESS_SYNCED, notifyProgressChanged } from '../lib/progressSync';
 import { BacaanBox } from '../components/BacaanBox';
 import { MemberMore, useIsMember } from '../components/MemberMore';
+import { PREVIEW } from '../seo/detail';
 
 type Tab = 'langkah' | 'rukun' | 'larangan';
 
@@ -192,7 +193,7 @@ export default function BelajarPage() {
                   last={i === total - 1}
                   open={open === s.id}
                   done={done.includes(s.id)}
-                  locked={!member && i >= 2}
+                  locked={!member && i >= PREVIEW.belajarSteps}
                   member={member}
                   onToggle={() => setOpen(open === s.id ? null : s.id)}
                   onDone={() => toggleDone(s.id)}

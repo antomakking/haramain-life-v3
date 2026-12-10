@@ -33,7 +33,7 @@ import { PageHeader } from "../components/PageHeader";
 import { Card, Page, SectionTitle, ZCityToggle } from "../components/ui";
 import { MemberMore, useIsMember } from "../components/MemberMore";
 import { useSeo } from "../components/Seo";
-import { ZCITY_NAME } from "../lib/zcity";
+import { ziyarahMeta } from "../seo/detail";
 
 const CENTER: Record<ZCity, { center: [number, number]; zoom: number }> = {
   makkah: { center: [21.405, 39.88], zoom: 11 },
@@ -125,7 +125,8 @@ function ZiyarahDetail({ z }: { z: Ziyarah }) {
   const navigate = useNavigate();
   const member = useIsMember();
   const poi = useMemo(() => [toPoi(z)], [z]);
-  useSeo(`${z.name.id}: Sejarah & Keutamaan (${ZCITY_NAME[z.city]})`, z.summary.id);
+  const seo = ziyarahMeta(z);
+  useSeo(seo.title, seo.description);
   return (
     <div>
       <PageHeader

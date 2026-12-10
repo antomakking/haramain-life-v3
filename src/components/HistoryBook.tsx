@@ -8,6 +8,7 @@ import type { HistoryBook } from '../data/sirah';
 import { Card, Page } from './ui';
 import { MemberMore, useIsMember } from './MemberMore';
 import { useSeo } from './Seo';
+import { PREVIEW, babMeta } from '../seo/detail';
 
 /** Kepala bergambar ala sampul buku: gradasi hijau tua + kaligrafi nama kota. */
 function Hero({ h, label, back, children }: { h: HistoryBook; label: string; back: () => void; children?: ReactNode }) {
@@ -99,12 +100,8 @@ export function HistoryBookView({
   const doneCount = h.babs.filter((b) => progress.done.includes(b.id)).length;
   const isDone = (id: string) => progress.done.includes(id);
   const member = useIsMember();
-  const seoBab = idx >= 0 ? h.babs[idx] : undefined;
-  const firstPara = seoBab?.blocks.find((b) => b.t === 'p')?.text ?? '';
-  useSeo(
-    seoBab ? `${seoBab.title} – ${h.title}` : h.title,
-    seoBab ? `${seoBab.subtitle}. ${firstPara}` : h.intro,
-  );
+  const seo = babMeta(h, idx >= 0 ? h.babs[idx] : undefined);
+  useSeo(seo.title, seo.description);
 
   const goBack = () => {
     if (window.history.state && window.history.state.idx > 0) navigate(-1);
@@ -204,7 +201,7 @@ export function HistoryBookView({
   const prev = h.babs[idx - 1];
   const next = h.babs[idx + 1];
   // Tamu membaca sepertiga awal bab, sisanya setelah masuk
-  const blocks = member ? bab.blocks : bab.blocks.slice(0, Math.max(2, Math.ceil(bab.blocks.length / 3)));
+  const blocks = member ? bab.blocks : bab.blocks.slice(0, PREVIEW.babBlocks(bab.blocks.length));
   return (
     <div>
       <Hero h={h} label={label} back={goBack}>

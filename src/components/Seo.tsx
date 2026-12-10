@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { useLocation } from 'react-router';
 import { DEFAULT_IMAGE, SITE_URL, fullTitle, metaForPath, normalizePath } from '../seo/pages';
+import { clip } from '../seo/detail';
 
 /** Pasang atau ganti isi sebuah tag <meta>/<link> di <head>. */
 function setTag(selector: string, create: () => HTMLElement, attr: string, value: string) {
@@ -65,14 +66,6 @@ export function SeoManager() {
     apply(pathname, m.title, m.description, m.noindex);
   }, [pathname]);
   return null;
-}
-
-/** Pemendek deskripsi agar muat di hasil pencarian (±160 karakter). */
-export function clip(text: string, max = 158): string {
-  const s = text.replace(/\s+/g, ' ').trim();
-  if (s.length <= max) return s;
-  const cut = s.slice(0, max - 1);
-  return cut.slice(0, Math.max(cut.lastIndexOf(' '), 80)).replace(/[,;:.\s]+$/, '') + '…';
 }
 
 /**

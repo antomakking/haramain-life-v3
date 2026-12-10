@@ -1,0 +1,210 @@
+/**
+ * Prerender halaman publik saat build (dipanggil plugin di vite.config.ts, tidak masuk bundel).
+ *
+ * Untuk setiap URL di sitemap dibuat dist/<path>/index.html: salinan index.html dengan judul,
+ * deskripsi, canonical & Open Graph halaman itu, plus isi halaman dalam HTML biasa di #root.
+ * Robot (Google, WhatsApp, Facebook) langsung membaca isinya tanpa JavaScript; di browser,
+ * React mengganti isi #root dengan aplikasi seperti biasa.
+ *
+ * Isi yang ditulis di sini SAMA dengan yang dilihat tamu tanpa login (lihat PREVIEW),
+ * bukan isi lengkap anggota.
+ */
+import { PANDUAN, type Ibadah } from '../data/belajar';
+import { DOA_CATEGORIES } from '../data/doaDzikir';
+import { CITY_HISTORY, type Block } from '../data/sejarahKota';
+import { SIRAH, type HistoryBook } from '../data/sirah';
+import { ZIYARAH } from '../data/ziyarah';
+import { ZCITY_NAME, type ZCity } from '../lib/zcity';
+import { PREVIEW, babMeta, doaCategoryMeta, ziyarahMeta, type DetailMeta } from './detail';
+import { SITE_URL, fullTitle, metaForPath } from './pages';
+import { sitemapPaths } from './sitemap';
+
+const esc = (s: string) =>
+  s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+const ar = (s: string) => `<p class="ar" dir="rtl" lang="ar">${esc(s)}</p>`;
+const p = (s: string) => `<p>${esc(s)}</p>`;
+const a = (href: string, text: string) => `<a href="${esc(href)}">${esc(text)}</a>`;
+
+const CTA = `<p class="cta">${a('/masuk?tab=daftar', 'Daftar gratis')} untuk membaca isi lengkap, dalil, doa, dan semua fitur Haramain Life.</p>`;
+
+const NAV = `<nav aria-label="Menu"><ul>${[
+  ['/', 'Beranda'],
+  ['/live/makkah', 'Live Makkah'],
+  ['/jadwal-shalat', 'Jadwal Shalat'],
+  ['/belajar/umrah', 'Belajar Umrah'],
+  ['/doa', 'Doa & Dzikir'],
+  ['/ziyarah', 'Tempat Ziyarah'],
+  ['/sirah', 'Sirah Nabawiyah'],
+  ['/roaming', 'Paket Roaming'],
+]
+  .map(([h, t]) => `<li>${a(h, t)}</li>`)
+  .join('')}</ul></nav>`;
+
+function block(b: Block): string {
+  if (b.t === 'h') return `<h2>${esc(b.text)}</h2>`;
+  if (b.t === 'p') return p(b.text);
+  return `<blockquote>${b.arabic ? ar(b.arabic) : ''}${p(b.text)}<cite>${esc(b.ref)}</cite></blockquote>`;
+}
+
+function bookToc(h: HistoryBook, base: string): string {
+  return `<h1>${esc(h.title)}</h1>${ar(h.arabic)}${p(h.intro)}<ol>${h.babs
+    .map((b) => `<li>${a(`${base}/${b.id}`, b.title)}: ${esc(b.subtitle)}</li>`)
+    .join('')}</ol>`;
+}
+
+function bookBab(h: HistoryBook, base: string, babId: string): string | null {
+  const i = h.babs.findIndex((b) => b.id === babId);
+  if (i < 0) return null;
+  const bab = h.babs[i];
+  const prev = h.babs[i - 1];
+  const next = h.babs[i + 1];
+  return [
+    `<p class="kicker">${a(base, h.title)} · Bagian ${i + 1} dari ${h.babs.length}</p>`,
+    `<h1>${esc(bab.title)}</h1>`,
+    p(`${bab.subtitle} · ${bab.period}`),
+    ...bab.blocks.slice(0, PREVIEW.babBlocks(bab.blocks.length)).map(block),
+    CTA,
+    `<p>${prev ? `Sebelumnya: ${a(`${base}/${prev.id}`, prev.title)}` : ''}${prev && next ? ' · ' : ''}${
+      next ? `Selanjutnya: ${a(`${base}/${next.id}`, next.title)}` : ''
+    }</p>`,
+  ].join('');
+}
+
+/** Isi HTML & meta untuk satu path; null bila path bukan halaman publik yang dikenal. */
+export function renderPath(path: string): { meta: DetailMeta; body: string } | null {
+  const seg = path.split('/').filter(Boolean);
+  const base = metaForPath(path);
+  const simple = (body: string, meta: DetailMeta = base) => ({ meta, body });
+
+  // /ziyarah/sejarah/:city[/:bab]
+  if (seg[0] === 'ziyarah' && seg[1] === 'sejarah' && seg[2] in CITY_HISTORY) {
+    const h = CITY_HISTORY[seg[2] as ZCity];
+    const root = `/ziyarah/sejarah/${seg[2]}`;
+    if (!seg[3]) return simple(bookToc(h, root), babMeta(h));
+    const body = bookBab(h, root, seg[3]);
+    return body ? simple(body, babMeta(h, h.babs.find((b) => b.id === seg[3]))) : null;
+  }
+  // /ziyarah/:id
+  if (seg[0] === 'ziyarah' && seg.length === 2) {
+    const z = ZIYARAH.find((x) => x.id === seg[1]);
+    if (!z) return null;
+    const others = ZIYARAH.filter((x) => x.city === z.city && x.id !== z.id);
+    return simple(
+      [
+        `<p class="kicker">${a('/ziyarah', 'Tempat Ziyarah')} · ${esc(ZCITY_NAME[z.city])}</p>`,
+        `<h1>${esc(z.name.id)}</h1>`,
+        ar(z.arabic),
+        p(z.summary.id),
+        '<h2>Sejarah</h2>',
+        ...z.history.map((x) => p(x.id)),
+        CTA,
+        `<h2>Tempat ziyarah lain di ${esc(ZCITY_NAME[z.city])}</h2><ul>${others
+          .map((o) => `<li>${a(`/ziyarah/${o.id}`, o.name.id)}</li>`)
+          .join('')}</ul>`,
+      ].join(''),
+      ziyarahMeta(z),
+    );
+  }
+  // /ziyarah
+  if (path === '/ziyarah') {
+    const cities: ZCity[] = ['makkah', 'madinah', 'taif'];
+    return simple(
+      `<h1>${esc(base.title)}</h1>${p(base.description)}${cities
+        .map(
+          (c) =>
+            `<h2>${esc(ZCITY_NAME[c])}</h2><ul>${ZIYARAH.filter((z) => z.city === c)
+              .map((z) => `<li>${a(`/ziyarah/${z.id}`, z.name.id)}: ${esc(z.summary.id)}</li>`)
+              .join('')}</ul><p>${a(`/ziyarah/sejarah/${c}`, `Sejarah Kota ${ZCITY_NAME[c]}`)}</p>`,
+        )
+        .join('')}`,
+    );
+  }
+  // /sirah[/:bab]
+  if (seg[0] === 'sirah') {
+    if (!seg[1]) return simple(bookToc(SIRAH, '/sirah'), babMeta(SIRAH));
+    const body = bookBab(SIRAH, '/sirah', seg[1]);
+    return body ? simple(body, babMeta(SIRAH, SIRAH.babs.find((b) => b.id === seg[1]))) : null;
+  }
+  // /doa[/:cat]
+  if (seg[0] === 'doa') {
+    if (!seg[1])
+      return simple(
+        `<h1>${esc(base.title)}</h1>${p(base.description)}<ul>${DOA_CATEGORIES.map(
+          (c) => `<li>${a(`/doa/${c.id}`, c.title)}: ${esc(c.desc)} (${c.items.length} bacaan)</li>`,
+        ).join('')}</ul>`,
+      );
+    const c = DOA_CATEGORIES.find((x) => x.id === seg[1]);
+    if (!c) return null;
+    return simple(
+      [
+        `<p class="kicker">${a('/doa', 'Dzikir & Doa')}</p>`,
+        `<h1>${esc(c.title)}</h1>`,
+        p(c.desc),
+        ...c.items.slice(0, PREVIEW.doaItems).map(
+          (d) =>
+            `<section><h2>${esc(d.title)}</h2>${d.arabic ? ar(d.arabic) : ''}${d.latin ? `<p><i>${esc(d.latin)}</i></p>` : ''}${p(
+              `Artinya: ${d.arti}`,
+            )}<cite>${esc(d.ref)}</cite></section>`,
+        ),
+        CTA,
+      ].join(''),
+      doaCategoryMeta(c),
+    );
+  }
+  // /belajar/:jenis
+  if (seg[0] === 'belajar' && (seg[1] === 'umrah' || seg[1] === 'haji')) {
+    const g = PANDUAN[seg[1] as Ibadah];
+    return simple(
+      [
+        `<h1>${esc(g.title.id)}</h1>`,
+        p(g.intro.id),
+        `<ol>${g.steps
+          .map(
+            (s, i) =>
+              `<li><h2>${esc(s.title.id)}</h2>${p(s.summary.id)}${
+                i < PREVIEW.belajarSteps ? `<ul>${s.points.map((x) => `<li>${esc(x.id)}</li>`).join('')}</ul>` : ''
+              }</li>`,
+          )
+          .join('')}</ol>`,
+        `<h2>Rukun</h2><ol>${g.rukun.map((r) => `<li>${esc(r.id)}</li>`).join('')}</ol>`,
+        `<h2>Wajib</h2><ol>${g.wajib.map((r) => `<li>${esc(r.id)}</li>`).join('')}</ol>`,
+        CTA,
+      ].join(''),
+    );
+  }
+  // Halaman tetap lain: judul & deskripsi
+  if (base.noindex) return null;
+  return simple(`<h1>${esc(base.title)}</h1>${p(base.description)}`);
+}
+
+const STYLE = `<style>.hl-pre{max-width:480px;margin:0 auto;padding:20px;font-family:'Plus Jakarta Sans',system-ui,sans-serif;color:#13261D;line-height:1.6;font-size:15px}.hl-pre h1{font-size:24px;line-height:1.25;margin:8px 0 12px}.hl-pre h2{font-size:17px;margin:18px 0 6px}.hl-pre a{color:#1f4231}.hl-pre .ar{font-family:'Amiri',serif;font-size:22px;color:#9a7420}.hl-pre .kicker{font-size:12px;font-weight:700;margin:0}.hl-pre blockquote{margin:12px 0;padding:10px 12px;border-left:4px solid #E2B24C;background:#F4F1EA}.hl-pre cite{display:block;font-size:12px;font-weight:700;color:#9a7420}.hl-pre nav ul{display:flex;flex-wrap:wrap;gap:6px 14px;padding:0;list-style:none;font-size:13px}.hl-pre .cta{margin:18px 0;padding:12px;border:1px solid #E2B24C;border-radius:14px;background:#fff}</style>`;
+
+/** Ganti nilai atribut content/href pada tag yang cocok. */
+function setAttr(html: string, tagRe: RegExp, attr: string, value: string): string {
+  return html.replace(tagRe, (tag) => tag.replace(new RegExp(`${attr}="[^"]*"`), `${attr}="${esc(value)}"`));
+}
+
+/** HTML lengkap untuk satu path dari index.html hasil build. */
+export function prerenderHtml(template: string, path: string): string | null {
+  const r = renderPath(path);
+  if (!r) return null;
+  const title = fullTitle(r.meta.title);
+  const url = SITE_URL + path;
+  let html = template.replace(/<title>[\s\S]*?<\/title>/, `<title>${esc(title)}</title>`);
+  html = setAttr(html, /<meta name="description"[^>]*>/, 'content', r.meta.description);
+  html = setAttr(html, /<link rel="canonical"[^>]*>/, 'href', url);
+  html = setAttr(html, /<meta property="og:url"[^>]*>/, 'content', url);
+  html = setAttr(html, /<meta property="og:title"[^>]*>/, 'content', title);
+  html = setAttr(html, /<meta property="og:description"[^>]*>/, 'content', r.meta.description);
+  html = setAttr(html, /<meta name="twitter:title"[^>]*>/, 'content', title);
+  html = setAttr(html, /<meta name="twitter:description"[^>]*>/, 'content', r.meta.description);
+  // Data terstruktur beranda (FAQ, video live, dst.) hanya untuk beranda
+  html = html.replace(/\s*<script type="application\/ld\+json">[\s\S]*?<\/script>/, '');
+  html = html.replace('</head>', `${STYLE}</head>`);
+  html = html.replace('<div id="root"></div>', `<div id="root"><main class="hl-pre">${r.body}${NAV}</main></div>`);
+  return html;
+}
+
+/** Semua halaman yang di-prerender (sitemap tanpa beranda, karena beranda = index.html). */
+export const prerenderPaths = () => sitemapPaths().filter((p) => p !== '/');
