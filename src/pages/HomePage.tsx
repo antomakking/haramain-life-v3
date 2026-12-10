@@ -4,7 +4,7 @@ import { CitySilhouette } from '../components/CitySilhouette';
 import { KaabaIcon } from '../components/KaabaIcon';
 import { SIRAH_TOTAL } from '../data/sirahMeta';
 import { useReadProgress } from '../lib/readProgress';
-import { PENDAMPING_TOTAL, usePendampingUmrah } from '../lib/pendampingUmrah';
+import { usePendamping, type PendampingStore } from '../lib/pendamping';
 import { useI18n, type TKey } from '../i18n';
 import { useAppState } from '../state/AppState';
 import { useAuth } from '../state/Auth';
@@ -121,7 +121,7 @@ function FeatureCard({ to, tone, Icon, title, desc, badge, progress }: { to: str
           </span>
           <span className={`block text-xs leading-snug ${tone.desc}`}>{desc}</span>
           {progress && (
-            <span className="mt-2 block h-1.5 overflow-hidden rounded-full bg-white/15" aria-hidden>
+            <span className={`mt-2 block h-1.5 overflow-hidden rounded-full ${tone === TONES.ink ? 'bg-white/15' : 'bg-ink/10'}`} aria-hidden>
               <span className="block h-full rounded-full bg-gold" style={{ width: `${(progress.n / progress.total) * 100}%` }} />
             </span>
           )}
@@ -134,9 +134,28 @@ function FeatureCard({ to, tone, Icon, title, desc, badge, progress }: { to: str
   );
 }
 
+/** Kartu Pendamping Umrah/Haji dengan status progres. */
+function CompanionCard({ to, tone, Icon, title, store, idle, done }: { to: string; tone: Tone; Icon: LucideIcon; title: string; store: PendampingStore; idle: string; done: string }) {
+  const { t } = useI18n();
+  const { run } = store;
+  const total = run.total || 1;
+  return (
+    <FeatureCard
+      to={to}
+      tone={tone}
+      Icon={Icon}
+      title={title}
+      desc={run.finishedAt ? done : run.startedAt ? t('pu_step_of', { n: run.step + 1, total }) : idle}
+      badge={run.startedAt ? undefined : t('badge_new')}
+      progress={run.startedAt && !run.finishedAt ? { n: run.step, total } : undefined}
+    />
+  );
+}
+
 export default function HomePage() {
   const { progress: sirahProg } = useReadProgress('sirah');
-  const { store: umrah } = usePendampingUmrah();
+  const { store: umrah } = usePendamping('umrah');
+  const { store: haji } = usePendamping('haji');
   const sirahDone = Math.min(new Set(sirahProg.done).size, SIRAH_TOTAL);
   const { t, lang, setLang } = useI18n();
   const { city } = useAppState();
@@ -286,21 +305,8 @@ export default function HomePage() {
         ))}
       </section>
 
-      <FeatureCard
-        to="/pendamping-umrah"
-        tone={TONES.ink}
-        Icon={Footprints}
-        title={t('pu_title')}
-        desc={
-          umrah.run.finishedAt
-            ? t('pu_home_done')
-            : umrah.run.startedAt
-              ? t('pu_step_of', { n: umrah.run.step + 1, total: PENDAMPING_TOTAL })
-              : t('pu_home_desc')
-        }
-        badge={umrah.run.startedAt ? undefined : t('badge_new')}
-        progress={umrah.run.startedAt && !umrah.run.finishedAt ? { n: umrah.run.step, total: PENDAMPING_TOTAL } : undefined}
-      />
+      <CompanionCard to="/pendamping-umrah" tone={TONES.ink} Icon={Footprints} title={t('pu_title')} store={umrah} idle={t('pu_home_desc')} done={t('pu_home_done')} />
+      <CompanionCard to="/pendamping-haji" tone={TONES.gold} Icon={Tent} title={t('ph_title')} store={haji} idle={t('ph_home_desc')} done={t('ph_home_done')} />
       <FeatureCard to="/bahasa-arab" tone={TONES.gold} Icon={Languages} title={t('ar_home_title')} desc={t('ar_home_desc')} badge={t('badge_new')} />
       <FeatureCard to="/ziyarah" tone={TONES.pine} Icon={MapPinned} title={t('ziy_title')} desc={t('ziy_home_desc')} />
       <FeatureCard

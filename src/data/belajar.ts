@@ -44,7 +44,7 @@ export const NIAT_UMRAH: Bacaan = {
   latin: "Labbaika 'umratan",
   meaning: { id: 'Aku penuhi panggilan-Mu untuk berumrah.', en: 'Here I am for Umrah.' },
 };
-const NIAT_HAJI: Bacaan = {
+export const NIAT_HAJI: Bacaan = {
   arabic: 'لَبَّيْكَ حَجًّا',
   latin: 'Labbaika ḥajjan',
   meaning: { id: 'Aku penuhi panggilan-Mu untuk berhaji.', en: 'Here I am for Hajj.' },
@@ -70,7 +70,7 @@ export const SHAFA: Bacaan = {
     en: 'Indeed, Safa and Marwah are among the symbols of Allah. (Al-Baqarah 2:158) — recited when first ascending Safa.',
   },
 };
-const DZIKIR_ARAFAH: Bacaan = {
+export const DZIKIR_ARAFAH: Bacaan = {
   arabic: 'لَا إِلَٰهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ، وَهُوَ عَلَىٰ كُلِّ شَيْءٍ قَدِيرٌ',
   latin: "Lā ilāha illallāhu waḥdahū lā syarīka lah, lahul-mulku wa lahul-ḥamdu, wa huwa 'alā kulli syai'in qadīr",
   meaning: {
