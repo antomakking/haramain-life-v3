@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import type { Nusuk } from '../data/pendamping';
+import { notifyProgressChanged } from './progressSync';
 
 /** Progres Pendamping Umrah/Haji, disimpan di perangkat (localStorage). */
 export interface PendampingRun {
@@ -54,6 +55,7 @@ function save(kind: PendampingKind, s: PendampingStore) {
     /* penyimpanan tidak tersedia */
   }
   window.dispatchEvent(new CustomEvent(EVT, { detail: kind }));
+  notifyProgressChanged(KEY[kind]);
 }
 
 export function usePendamping(kind: PendampingKind) {

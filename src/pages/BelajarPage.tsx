@@ -7,6 +7,7 @@ import { PageHeader } from '../components/PageHeader';
 import { Card, DarkSegmented, Page } from '../components/ui';
 import { trackEvent } from '../lib/analytics';
 import { loadBelajarDone } from '../lib/belajarProgress';
+import { EVT_PROGRESS_SYNCED, notifyProgressChanged } from '../lib/progressSync';
 import { BacaanBox } from '../components/BacaanBox';
 
 type Tab = 'langkah' | 'rukun' | 'larangan';
@@ -99,6 +100,14 @@ export default function BelajarPage() {
     setTab('langkah');
   }, [kind]);
 
+  // Progres dimuat dari akun / dihapus saat keluar
+  useEffect(() => {
+    if (!kind) return;
+    const on = () => setDone(loadBelajarDone(kind));
+    window.addEventListener(EVT_PROGRESS_SYNCED, on);
+    return () => window.removeEventListener(EVT_PROGRESS_SYNCED, on);
+  }, [kind]);
+
   if (!kind) return <Navigate to="/belajar/umrah" replace />;
   const g = PANDUAN[kind];
   const total = g.steps.length;
@@ -112,6 +121,7 @@ export default function BelajarPage() {
     } catch {
       /* penyimpanan tidak tersedia */
     }
+    notifyProgressChanged(`haramain_belajar_${kind}`);
     if (!done.includes(id)) {
       trackEvent('belajar_step_done', { jenis: kind, step: id });
       // Buka langkah berikutnya yang belum selesai

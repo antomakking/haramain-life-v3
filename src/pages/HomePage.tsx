@@ -1,10 +1,11 @@
-import { useState, type ComponentType } from 'react';
+import { useEffect, useState, type ComponentType } from 'react';
 import { Link } from 'react-router';
 import { ArrowRight, Check, Footprints, Hotel, BarChart3, Bell, BookOpen, BookOpenText, Calculator, Clock, GraduationCap, CloudSun, Compass, Siren, HandHeart, Images, Newspaper, Tent, Wifi, Landmark, Languages, Map, MapPinned, ScrollText, Mic2, Users, type LucideIcon, Headphones, Play } from 'lucide-react';
 import { CitySilhouette } from '../components/CitySilhouette';
 import { KaabaIcon } from '../components/KaabaIcon';
 import { BELAJAR_STEP_IDS } from '../data/belajarMeta';
 import { loadBelajarDone } from '../lib/belajarProgress';
+import { EVT_PROGRESS_SYNCED } from '../lib/progressSync';
 import { SIRAH_TOTAL } from '../data/sirahMeta';
 import { useReadProgress } from '../lib/readProgress';
 import { usePendamping, type PendampingStore } from '../lib/pendamping';
@@ -237,7 +238,13 @@ function CompanionCard({ to, tone, Icon, title, store, idle }: { to: string; ton
 function LearnCard({ kind, tone, Icon }: { kind: 'haji' | 'umrah'; tone: Tone; Icon: CardIcon }) {
   const { t } = useI18n();
   const ids = BELAJAR_STEP_IDS[kind] as readonly string[];
-  const [n] = useState(() => loadBelajarDone(kind).filter((id) => ids.includes(id)).length);
+  const count = () => loadBelajarDone(kind).filter((id) => ids.includes(id)).length;
+  const [n, setN] = useState(count);
+  useEffect(() => {
+    const on = () => setN(count());
+    window.addEventListener(EVT_PROGRESS_SYNCED, on);
+    return () => window.removeEventListener(EVT_PROGRESS_SYNCED, on);
+  }, [kind]);
   const total = ids.length;
   const state = n >= total ? 'done' : n > 0 ? 'on' : 'idle';
   const haji = kind === 'haji';
