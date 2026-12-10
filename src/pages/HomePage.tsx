@@ -1,5 +1,5 @@
 import { Link } from 'react-router';
-import { ArrowRight, Footprints, Hotel, BarChart3, Bell, BookOpen, BookOpenText, Calculator, Clock, GraduationCap, CloudSun, Compass, Siren, HandHeart, Images, Newspaper, Tent, Wifi, Landmark, Languages, Map, MapPinned, ScrollText, Mic2, Users, type LucideIcon, Headphones, Play } from 'lucide-react';
+import { ArrowRight, Check, Footprints, Hotel, BarChart3, Bell, BookOpen, BookOpenText, Calculator, Clock, GraduationCap, CloudSun, Compass, Siren, HandHeart, Images, Newspaper, Tent, Wifi, Landmark, Languages, Map, MapPinned, ScrollText, Mic2, Users, type LucideIcon, Headphones, Play } from 'lucide-react';
 import { CitySilhouette } from '../components/CitySilhouette';
 import { KaabaIcon } from '../components/KaabaIcon';
 import { SIRAH_TOTAL } from '../data/sirahMeta';
@@ -134,21 +134,57 @@ function FeatureCard({ to, tone, Icon, title, desc, badge, progress }: { to: str
   );
 }
 
-/** Kartu Pendamping Umrah/Haji dengan status progres. */
-function CompanionCard({ to, tone, Icon, title, store, idle, done }: { to: string; tone: Tone; Icon: LucideIcon; title: string; store: PendampingStore; idle: string; done: string }) {
+/** Kartu Pendamping Haji/Umrah: senada kartu Belajar, dengan cincin progres di sekeliling ikon. */
+function CompanionCard({ to, tone, Icon, title, store, idle }: { to: string; tone: Tone; Icon: LucideIcon; title: string; store: PendampingStore; idle: string }) {
   const { t } = useI18n();
   const { run } = store;
   const total = run.total || 1;
+  const started = !!run.startedAt;
+  const finished = !!run.finishedAt;
+  const pct = finished ? 1 : started ? run.step / total : 0;
+  const R = 37;
+  const C = 2 * Math.PI * R;
+  const ringOn = tone === TONES.pine ? '#1E4A35' : '#E2B24C';
+  const ringOff = tone === TONES.pine ? 'rgba(30,74,53,0.12)' : 'rgba(226,178,76,0.22)';
   return (
-    <FeatureCard
+    <Link
       to={to}
-      tone={tone}
-      Icon={Icon}
-      title={title}
-      desc={run.finishedAt ? done : run.startedAt ? t('pu_step_of', { n: run.step + 1, total }) : idle}
-      badge={run.startedAt ? undefined : t('badge_new')}
-      progress={run.startedAt && !run.finishedAt ? { n: run.step, total } : undefined}
-    />
+      className={`group relative flex flex-col items-center gap-2 overflow-hidden rounded-[22px] border px-3 pt-4 pb-4 text-center ${tone.card}`}
+    >
+      <Icon aria-hidden size={96} strokeWidth={1.2} className={`pointer-events-none absolute -right-5 -bottom-6 ${tone.mark}`} />
+      <span className={`relative rounded-full px-2 py-0.5 text-[9.5px] font-extrabold tracking-[0.08em] uppercase ${finished ? 'bg-pine text-white' : started ? 'bg-gold text-ink' : 'bg-white/80 text-muted ring-1 ring-line'}`}>
+        {finished ? t('comp_badge_done') : started ? t('comp_badge_on') : t('comp_badge')}
+      </span>
+      {/* Ikon dengan cincin progres */}
+      <span className="relative flex h-[84px] w-[84px] items-center justify-center">
+        <svg aria-hidden viewBox="0 0 84 84" className="absolute inset-0 -rotate-90">
+          <circle cx="42" cy="42" r={R} fill="none" stroke={ringOff} strokeWidth="3.5" strokeDasharray={started ? undefined : '2 5.5'} />
+          {started && (
+            <circle
+              cx="42"
+              cy="42"
+              r={R}
+              fill="none"
+              stroke={ringOn}
+              strokeWidth="3.5"
+              strokeLinecap="round"
+              strokeDasharray={`${Math.max(pct * C, 0.01)} ${C}`}
+              className="transition-[stroke-dasharray] duration-700"
+            />
+          )}
+        </svg>
+        <span className={`relative flex h-14 w-14 items-center justify-center rounded-[18px] shadow-sm transition-transform group-active:scale-95 ${tone.tile} ${tone.ink}`}>
+          {finished ? <Check aria-hidden size={28} strokeWidth={2.6} /> : <Icon aria-hidden size={28} />}
+        </span>
+      </span>
+      <span className="relative text-[15px] leading-tight font-extrabold">{title}</span>
+      <span className={`relative mb-1 text-xs leading-snug ${tone.desc}`}>
+        {finished ? t('comp_done_desc') : started ? t('pu_step_of', { n: run.step + 1, total }) : idle}
+      </span>
+      <span className={`relative mt-auto flex items-center gap-1 rounded-xl px-3.5 py-1.5 text-[13px] font-bold ${tone.arrow}`}>
+        {t(finished ? 'comp_view' : started ? 'comp_continue' : 'comp_start')} <ArrowRight aria-hidden size={14} />
+      </span>
+    </Link>
   );
 }
 
@@ -305,8 +341,11 @@ export default function HomePage() {
         ))}
       </section>
 
-      <CompanionCard to="/pendamping-umrah" tone={TONES.ink} Icon={Footprints} title={t('pu_title')} store={umrah} idle={t('pu_home_desc')} done={t('pu_home_done')} />
-      <CompanionCard to="/pendamping-haji" tone={TONES.gold} Icon={Tent} title={t('ph_title')} store={haji} idle={t('ph_home_desc')} done={t('ph_home_done')} />
+      {/* Pendamping Haji & Umrah, tepat di bawah kartu Belajar dan senada */}
+      <section aria-label={t('comp_section')} className="grid grid-cols-2 gap-3 px-5 pt-3">
+        <CompanionCard to="/pendamping-haji" tone={TONES.gold} Icon={Tent} title={t('ph_title')} store={haji} idle={t('comp_haji_desc')} />
+        <CompanionCard to="/pendamping-umrah" tone={TONES.pine} Icon={Footprints} title={t('pu_title')} store={umrah} idle={t('comp_umrah_desc')} />
+      </section>
       <FeatureCard to="/bahasa-arab" tone={TONES.gold} Icon={Languages} title={t('ar_home_title')} desc={t('ar_home_desc')} badge={t('badge_new')} />
       <FeatureCard to="/ziyarah" tone={TONES.pine} Icon={MapPinned} title={t('ziy_title')} desc={t('ziy_home_desc')} />
       <FeatureCard
