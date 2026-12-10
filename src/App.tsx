@@ -3,6 +3,7 @@ import { Navigate, Route, Routes } from 'react-router';
 import { AppShell } from './components/AppShell';
 import HomePage from './pages/HomePage';
 import { RouteTracker } from './components/Tracking';
+import { SeoManager } from './components/Seo';
 import { RequireLogin } from './components/RequireLogin';
 
 // Halaman selain beranda dimuat saat dibuka agar beranda cepat tampil
@@ -52,6 +53,7 @@ export default function App() {
   return (
     <>
     <RouteTracker />
+    <SeoManager />
     <Routes>
       <Route element={<AppShell />}>
         <Route index element={<HomePage />} />
