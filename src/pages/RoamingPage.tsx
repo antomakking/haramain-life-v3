@@ -252,6 +252,9 @@ function ComingSoon() {
             </Card>
           ))}
         </div>
+        <Link to="/panduan/paket-roaming-umroh" className="px-1 text-[13px] font-bold text-leaf">
+          Panduan aktivasi roaming per operator
+        </Link>
       </Page>
     </>
   );
@@ -421,6 +424,9 @@ function RoamingShop() {
         </a>
 
         <p className="m-0 px-1 text-[11px] leading-snug text-muted">{t('rm_note')}</p>
+        <Link to="/panduan/paket-roaming-umroh" className="px-1 text-[13px] font-bold text-leaf">
+          Panduan aktivasi roaming per operator
+        </Link>
       </Page>
       {chosen && <OrderSheet pkg={chosen} onClose={() => setChosen(null)} />}
     </>

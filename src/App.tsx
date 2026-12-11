@@ -7,6 +7,7 @@ import { SeoManager } from './components/Seo';
 import { RequireLogin } from './components/RequireLogin';
 
 // Halaman selain beranda dimuat saat dibuka agar beranda cepat tampil
+const PanduanPage = lazy(() => import('./pages/PanduanPage'));
 const StorePage = lazy(() => import('./pages/StorePage'));
 const LoginPage = lazy(() => import('./pages/LoginPage'));
 const HistoryPage = lazy(() => import('./pages/HistoryPage'));
@@ -73,6 +74,8 @@ export default function App() {
         <Route path="doa" element={<Lazy><DuaPage /></Lazy>} />
         <Route path="doa/:cat" element={<Lazy><DuaPage /></Lazy>} />
         <Route path="roaming" element={<Lazy><RoamingPage /></Lazy>} />
+        <Route path="panduan" element={<Lazy><PanduanPage /></Lazy>} />
+        <Route path="panduan/:slug" element={<Lazy><PanduanPage /></Lazy>} />
         <Route path="belajar/:jenis" element={<Lazy><BelajarPage /></Lazy>} />
         <Route path="ziyarah" element={<Lazy><ZiyarahPage /></Lazy>} />
         <Route path="ziyarah/:id" element={<Lazy><ZiyarahPage /></Lazy>} />
