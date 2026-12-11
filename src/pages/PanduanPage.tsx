@@ -120,7 +120,7 @@ function Article({ g }: { g: Panduan }) {
 function List() {
   return (
     <div className="pb-6">
-      <PageHeader title="Panduan Umroh" subtitle="Doa, tata cara & tips praktis" />
+      <PageHeader title="Panduan Umrah" subtitle="Doa, tata cara & tips praktis" />
       <Page>
         {PANDUAN_LIST.map((g) => (
           <Link key={g.slug} to={`/panduan/${g.slug}`} className="no-underline">

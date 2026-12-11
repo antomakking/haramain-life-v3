@@ -46,7 +46,7 @@ export const PANDUAN_LIST: Panduan[] = [
   {
     slug: 'paket-roaming-umroh',
     title: 'Paket Roaming Umroh Telkomsel, Indosat, XL, Tri & by.U: Cara Aktivasi',
-    h1: 'Paket Roaming Umroh: Telkomsel, Indosat, XL, Tri & by.U',
+    h1: 'Paket Roaming Umrah: Telkomsel, Indosat, XL, Tri & by.U',
     description:
       'Panduan paket roaming umroh untuk Telkomsel, Indosat, XL, Tri, dan by.U: cara memilih kuota, aktivasi di Arab Saudi, cek sisa kuota, dan tips hemat.',
     updated: UPDATED,
@@ -65,7 +65,7 @@ export const PANDUAN_LIST: Panduan[] = [
       { t: 'h', text: 'Berapa kuota yang dibutuhkan?' },
       {
         t: 'p',
-        text: 'Untuk umroh 9 sampai 12 hari, pemakaian wajar (WhatsApp, foto, peta, sesekali video call) biasanya cukup dengan 10 sampai 20 GB. Bila sering video call atau mengunggah video, pilih kuota lebih besar. Pastikan masa aktif paket lebih panjang dari lama perjalanan.',
+        text: 'Untuk umrah 9 sampai 12 hari, pemakaian wajar (WhatsApp, foto, peta, sesekali video call) biasanya cukup dengan 10 sampai 20 GB. Bila sering video call atau mengunggah video, pilih kuota lebih besar. Pastikan masa aktif paket lebih panjang dari lama perjalanan.',
       },
       { t: 'h', text: 'Operator yang didukung' },
       {
@@ -113,13 +113,13 @@ export const PANDUAN_LIST: Panduan[] = [
         a: 'Sebelum berangkat, beberapa hari sebelum tanggal terbang, agar paket sudah siap saat mendarat.',
       },
       {
-        q: 'Berapa GB kuota untuk umroh 12 hari?',
+        q: 'Berapa GB kuota untuk umrah 12 hari?',
         a: 'Untuk pemakaian wajar, 10 sampai 20 GB umumnya cukup. Pilih lebih besar bila sering video call.',
       },
     ],
     related: [
       { to: '/roaming', label: 'Pesan paket roaming' },
-      { to: '/panduan/perlengkapan-umroh', label: 'Checklist perlengkapan umroh' },
+      { to: '/panduan/perlengkapan-umroh', label: 'Checklist perlengkapan umrah' },
       { to: '/darurat', label: 'Nomor darurat di Arab Saudi' },
     ],
   },
@@ -128,14 +128,14 @@ export const PANDUAN_LIST: Panduan[] = [
   {
     slug: 'doa-thawaf-dan-sai',
     title: 'Doa Thawaf & Sa’i Putaran 1 sampai 7 Sesuai Sunnah: Arab, Latin & Artinya',
-    h1: 'Doa Thawaf dan Sa’i Putaran 1 sampai 7: Mana yang Sesuai Sunnah?',
+    h1: 'Doa Tawaf dan Sai Putaran 1 sampai 7: Mana yang Sesuai Sunnah?',
     description:
       'Adakah doa khusus thawaf dan sa’i putaran 1 sampai 7? Penjelasan berdasarkan hadits shahih, doa yang dicontohkan Nabi ﷺ, dan bacaan di Shafa dan Marwah.',
     updated: UPDATED,
     intro:
-      'Banyak buku saku memuat doa berbeda untuk setiap putaran thawaf dan sa’i. Rasulullah ﷺ tidak mengajarkan doa khusus untuk tiap putaran. Yang ada tuntunannya hanya beberapa bacaan di titik tertentu; selebihnya jamaah bebas berdzikir, membaca Al-Qur’an, dan berdoa dengan bahasa sendiri.',
+      'Banyak buku saku memuat doa berbeda untuk setiap putaran tawaf dan sai. Rasulullah ﷺ tidak mengajarkan doa khusus untuk tiap putaran. Yang ada tuntunannya hanya beberapa bacaan di titik tertentu; selebihnya jamaah bebas berzikir, membaca Al-Qur’an, dan berdoa dengan bahasa sendiri.',
     blocks: [
-      { t: 'h', text: 'Bacaan saat thawaf' },
+      { t: 'h', text: 'Bacaan saat tawaf' },
       {
         t: 'doa',
         title: 'Saat melewati Hajar Aswad (setiap putaran)',
@@ -154,9 +154,9 @@ export const PANDUAN_LIST: Panduan[] = [
       },
       {
         t: 'p',
-        text: 'Di luar dua titik itu, tidak ada doa khusus tiap putaran. Berdzikirlah, membaca Al-Qur’an, dan mintalah apa saja yang Anda butuhkan dalam bahasa yang Anda pahami. Doa yang dipahami lebih mudah dibaca dengan khusyuk daripada membaca buku sambil berjalan di tengah keramaian.',
+        text: 'Di luar dua titik itu, tidak ada doa khusus tiap putaran. Berzikirlah, membaca Al-Qur’an, dan mintalah apa saja yang Anda butuhkan dalam bahasa yang Anda pahami. Doa yang dipahami lebih mudah dibaca dengan khusyuk daripada membaca buku sambil berjalan di tengah keramaian.',
       },
-      { t: 'h', text: 'Bacaan saat sa’i' },
+      { t: 'h', text: 'Bacaan saat sai' },
       {
         t: 'doa',
         title: 'Di bukit Shafa dan Marwah',
@@ -175,7 +175,7 @@ export const PANDUAN_LIST: Panduan[] = [
       },
       {
         t: 'p',
-        text: 'Laki-laki disunnahkan berlari kecil di antara dua tanda lampu hijau. Selebihnya, sama seperti thawaf: berdzikir dan berdoa bebas.',
+        text: 'Laki-laki disunnahkan berlari kecil di antara dua tanda lampu hijau. Selebihnya, sama seperti tawaf: berzikir dan berdoa bebas.',
       },
       {
         t: 'note',
@@ -184,22 +184,22 @@ export const PANDUAN_LIST: Panduan[] = [
     ],
     faq: [
       {
-        q: 'Apakah ada doa khusus thawaf putaran 1 sampai 7?',
+        q: 'Apakah ada doa khusus tawaf putaran 1 sampai 7?',
         a: 'Tidak ada doa khusus tiap putaran dari Nabi ﷺ. Yang berdalil: takbir di Hajar Aswad dan “Rabbana atina…” antara Rukun Yamani dan Hajar Aswad.',
       },
       {
-        q: 'Apa doa sa’i di lampu hijau?',
-        a: 'Tidak ada doa khusus di lampu hijau. Laki-laki berlari kecil di area itu sambil berdzikir; sebagian sahabat membaca “Rabbighfir warham, innaka antal a‘azzul akram”.',
+        q: 'Apa doa sai di lampu hijau?',
+        a: 'Tidak ada doa khusus di lampu hijau. Laki-laki berlari kecil di area itu sambil berzikir; sebagian sahabat membaca “Rabbighfir warham, innaka antal a‘azzul akram”.',
       },
       {
-        q: 'Bolehkah berdoa dengan bahasa Indonesia saat thawaf?',
+        q: 'Bolehkah berdoa dengan bahasa Indonesia saat tawaf?',
         a: 'Boleh. Di luar bacaan yang dicontohkan, berdoalah sesuai hajat dengan bahasa yang Anda pahami.',
       },
     ],
     related: [
-      { to: '/doa/haji-umrah', label: 'Doa haji & umroh lengkap' },
-      { to: '/belajar/umrah', label: 'Tata cara umroh langkah demi langkah' },
-      { to: '/tren', label: 'Jam sepi thawaf' },
+      { to: '/doa/haji-umrah', label: 'Doa haji & umrah lengkap' },
+      { to: '/belajar/umrah', label: 'Tata cara umrah langkah demi langkah' },
+      { to: '/tren', label: 'Jam sepi tawaf' },
     ],
   },
 
@@ -207,7 +207,7 @@ export const PANDUAN_LIST: Panduan[] = [
   {
     slug: 'niat-umroh',
     title: 'Niat Umroh untuk Diri Sendiri, Perempuan & Badal: Arab, Latin, Artinya',
-    h1: 'Niat Umroh: untuk Diri Sendiri, Perempuan, dan Badal',
+    h1: 'Niat Umrah: untuk Diri Sendiri, Perempuan, dan Badal',
     description:
       'Lafaz niat umroh sesuai sunnah: untuk diri sendiri, perempuan, dan badal umroh orang tua, lengkap teks Arab, latin, artinya, serta doa syarat (isytirath).',
     updated: UPDATED,
@@ -216,7 +216,7 @@ export const PANDUAN_LIST: Panduan[] = [
     blocks: [
       {
         t: 'doa',
-        title: 'Niat umroh untuk diri sendiri (laki-laki dan perempuan)',
+        title: 'Niat umrah untuk diri sendiri (laki-laki dan perempuan)',
         arabic: 'لَبَّيْكَ عُمْرَةً',
         latin: 'Labbaika ‘umratan',
         arti: 'Aku penuhi panggilan-Mu untuk berumrah.',
@@ -224,15 +224,15 @@ export const PANDUAN_LIST: Panduan[] = [
       },
       {
         t: 'doa',
-        title: 'Niat badal umroh (untuk orang lain)',
+        title: 'Niat badal umrah (untuk orang lain)',
         arabic: 'لَبَّيْكَ عَنْ فُلَانٍ',
         latin: 'Labbaika ‘an [sebut nama orang yang dibadalkan]',
         arti: 'Aku penuhi panggilan-Mu atas nama si fulan.',
-        ref: 'HR. Abu Dawud no. 1811 (shahih)',
+        ref: 'HR. Abu Dawud no. 1811 (sahih)',
       },
       {
         t: 'p',
-        text: 'Syarat orang yang membadalkan: ia sudah menunaikan umroh untuk dirinya sendiri lebih dahulu, sebagaimana dalam hadits yang sama. Badal umroh dilakukan untuk orang yang sudah wafat atau tidak mampu secara fisik.',
+        text: 'Syarat orang yang membadalkan: ia sudah menunaikan umrah untuk dirinya sendiri lebih dahulu, sebagaimana dalam hadis yang sama. Badal umrah dilakukan untuk orang yang sudah wafat atau tidak mampu secara fisik.',
       },
       {
         t: 'doa',
@@ -246,15 +246,15 @@ export const PANDUAN_LIST: Panduan[] = [
       {
         t: 'list',
         items: [
-          'Perbanyak talbiyah sampai mulai thawaf.',
+          'Perbanyak talbiyah sampai mulai tawaf.',
           'Larangan ihram berlaku sejak niat sampai tahallul.',
-          'Perempuan yang haid tetap boleh berihram dan berniat, lalu menunda thawaf sampai suci.',
+          'Perempuan yang haid tetap boleh berihram dan berniat, lalu menunda tawaf sampai suci.',
         ],
       },
     ],
     faq: [
       {
-        q: 'Apakah niat umroh perempuan berbeda?',
+        q: 'Apakah niat umrah perempuan berbeda?',
         a: 'Tidak. Lafaznya sama: “Labbaika ‘umratan”. Perbedaannya ada pada pakaian ihram, bukan pada niat.',
       },
       {
@@ -262,14 +262,14 @@ export const PANDUAN_LIST: Panduan[] = [
         a: 'Niat tempatnya di hati; yang dicontohkan adalah mengucapkan talbiyah yang menyebut ibadahnya, yaitu “Labbaika ‘umratan”.',
       },
       {
-        q: 'Bolehkah umroh untuk orang tua yang sudah meninggal?',
-        a: 'Boleh dengan badal umroh, oleh orang yang sudah berumroh untuk dirinya sendiri, dengan niat “Labbaika ‘an [nama]”.',
+        q: 'Bolehkah umrah untuk orang tua yang sudah meninggal?',
+        a: 'Boleh dengan badal umrah, oleh orang yang sudah berumrah untuk dirinya sendiri, dengan niat “Labbaika ‘an [nama]”.',
       },
     ],
     related: [
-      { to: '/belajar/umrah', label: 'Tata cara umroh lengkap' },
-      { to: '/doa/haji-umrah', label: 'Talbiyah dan doa umroh' },
-      { to: '/panduan/doa-thawaf-dan-sai', label: 'Doa thawaf & sa’i' },
+      { to: '/belajar/umrah', label: 'Tata cara umrah lengkap' },
+      { to: '/doa/haji-umrah', label: 'Talbiyah dan doa umrah' },
+      { to: '/panduan/doa-thawaf-dan-sai', label: 'Doa tawaf & sai' },
     ],
   },
 
@@ -282,7 +282,7 @@ export const PANDUAN_LIST: Panduan[] = [
       'Langkah daftar dan booking izin (tasreh) masuk Raudhah di aplikasi Nusuk untuk jamaah pria dan wanita, aturan terbaru 2026, dan tips agar dapat jadwal.',
     updated: UPDATED,
     intro:
-      'Raudhah adalah area di Masjid Nabawi antara rumah Nabi ﷺ dan mimbar beliau. Untuk shalat di sana, setiap jamaah wajib memiliki izin (tasreh) dari aplikasi Nusuk. Sejak musim 1448 H (2026), izin ini diurus oleh jamaah sendiri melalui akun Nusuk atas namanya, bukan lagi didaftarkan kolektif oleh travel.',
+      'Raudhah adalah area di Masjid Nabawi antara rumah Nabi ﷺ dan mimbar beliau. Untuk salat di sana, setiap jamaah wajib memiliki izin (tasreh) dari aplikasi Nusuk. Sejak musim 1448 H (2026), izin ini diurus oleh jamaah sendiri melalui akun Nusuk atas namanya, bukan lagi didaftarkan kolektif oleh travel.',
     blocks: [
       {
         t: 'doa',
@@ -307,7 +307,7 @@ export const PANDUAN_LIST: Panduan[] = [
         t: 'steps',
         items: [
           'Masuk ke aplikasi Nusuk.',
-          'Pilih menu shalat di Raudhah, lalu kategori pria atau wanita.',
+          'Pilih menu salat di Raudhah, lalu kategori pria atau wanita.',
           'Pilih tanggal dan jam yang sesuai dengan jadwal Anda di Madinah.',
           'Tekan tombol untuk menerbitkan izin, lalu simpan kode QR (screenshot dan simpan di galeri).',
           'Datang ke pintu masuk sesuai jadwal dan tunjukkan kode QR ke petugas.',
@@ -367,7 +367,7 @@ export const PANDUAN_LIST: Panduan[] = [
         arabic: 'بِسْمِ اللَّهِ، وَالسَّلَامُ عَلَى رَسُولِ اللَّهِ',
         latin: 'Bismillāh, was-salāmu ‘alā rasūlillāh',
         arti: 'Dengan nama Allah, semoga keselamatan tercurah kepada Rasulullah.',
-        ref: 'HR. Ibnu Majah no. 771 (shahih)',
+        ref: 'HR. Ibnu Majah no. 771 (sahih)',
       },
       {
         t: 'doa',
@@ -383,7 +383,7 @@ export const PANDUAN_LIST: Panduan[] = [
         arabic: 'أَعُوذُ بِاللَّهِ الْعَظِيمِ، وَبِوَجْهِهِ الْكَرِيمِ، وَسُلْطَانِهِ الْقَدِيمِ، مِنَ الشَّيْطَانِ الرَّجِيمِ',
         latin: 'A‘ūdzu billāhil-‘aẓīm, wa biwajhihil-karīm, wa sulṭānihil-qadīm, minasy-syaiṭānir-rajīm',
         arti: 'Aku berlindung kepada Allah Yang Mahaagung, dengan wajah-Nya yang mulia dan kekuasaan-Nya yang abadi, dari setan yang terkutuk.',
-        ref: 'HR. Abu Dawud no. 466 (shahih)',
+        ref: 'HR. Abu Dawud no. 466 (sahih)',
       },
       {
         t: 'doa',
@@ -396,13 +396,13 @@ export const PANDUAN_LIST: Panduan[] = [
       { t: 'h', text: 'Doa saat pertama melihat Ka’bah' },
       {
         t: 'p',
-        text: 'Doa “Allahumma zid hadzal baita tasyrifan…” yang populer di buku saku diriwayatkan dengan sanad yang lemah, sehingga tidak ada doa khusus yang shahih saat melihat Ka’bah. Silakan berdoa dengan doa apa saja yang baik sesuai hajat Anda.',
+        text: 'Doa “Allahumma zid hadzal baita tasyrifan…” yang populer di buku saku diriwayatkan dengan sanad yang lemah, sehingga tidak ada doa khusus yang sahih saat melihat Ka’bah. Silakan berdoa dengan doa apa saja yang baik sesuai hajat Anda.',
       },
     ],
     faq: [
       {
         q: 'Apakah doa masuk Masjidil Haram berbeda dengan masjid lain?',
-        a: 'Tidak ada doa khusus yang shahih untuk Masjidil Haram; yang dibaca adalah doa masuk masjid yang umum.',
+        a: 'Tidak ada doa khusus yang sahih untuk Masjidil Haram; yang dibaca adalah doa masuk masjid yang umum.',
       },
       {
         q: 'Apakah ada doa khusus melihat Ka’bah?',
@@ -420,19 +420,19 @@ export const PANDUAN_LIST: Panduan[] = [
   {
     slug: 'perlengkapan-umroh',
     title: 'Perlengkapan Umroh 12 Hari untuk Pria & Wanita: Checklist Lengkap',
-    h1: 'Checklist Perlengkapan Umroh 12 Hari untuk Pria dan Wanita',
+    h1: 'Checklist Perlengkapan Umrah 12 Hari untuk Pria dan Wanita',
     description:
       'Daftar perlengkapan umroh 12 hari untuk laki-laki dan perempuan: dokumen, pakaian ihram, kesehatan, ibadah, elektronik, dan keuangan.',
     updated: UPDATED,
     intro:
-      'Bawalah secukupnya: perjalanan umroh banyak berjalan kaki dan bagasi terbatas. Daftar ini disusun untuk perjalanan sekitar 9 sampai 12 hari.',
+      'Bawalah secukupnya: perjalanan umrah banyak berjalan kaki dan bagasi terbatas. Daftar ini disusun untuk perjalanan sekitar 9 sampai 12 hari.',
     blocks: [
       { t: 'h', text: 'Dokumen (di tas kecil yang selalu dibawa)' },
       {
         t: 'list',
         items: [
           'Paspor (masa berlaku minimal 6 bulan) dan fotokopinya.',
-          'Visa umroh (cetak dan simpan di HP).',
+          'Visa umrah (cetak dan simpan di HP).',
           'Tiket pesawat dan itinerary dari travel.',
           'Kartu identitas jamaah dari travel.',
           'Sertifikat vaksin bila diminta.',
@@ -480,7 +480,7 @@ export const PANDUAN_LIST: Panduan[] = [
     ],
     faq: [
       {
-        q: 'Berapa baju yang dibawa untuk umroh 12 hari?',
+        q: 'Berapa baju yang dibawa untuk umrah 12 hari?',
         a: 'Cukup 3 sampai 5 stel baju harian; hotel biasanya menyediakan layanan laundry.',
       },
       {
@@ -490,7 +490,7 @@ export const PANDUAN_LIST: Panduan[] = [
     ],
     related: [
       { to: '/store', label: 'Haramain Store' },
-      { to: '/panduan/paket-roaming-umroh', label: 'Paket roaming umroh' },
+      { to: '/panduan/paket-roaming-umroh', label: 'Paket roaming umrah' },
       { to: '/cuaca', label: 'Cuaca Makkah & Madinah' },
     ],
   },
@@ -499,12 +499,12 @@ export const PANDUAN_LIST: Panduan[] = [
   {
     slug: 'doa-umroh-untuk-orang-tua-dan-keluarga',
     title: 'Doa Umroh untuk Orang Tua, Keluarga & Titipan Doa: Arab, Latin, Artinya',
-    h1: 'Doa untuk Orang Tua dan Keluarga Saat Umroh',
+    h1: 'Doa untuk Orang Tua dan Keluarga Saat Umrah',
     description:
       'Doa untuk orang tua dan keluarga yang bisa dibaca di Tanah Suci, doa melepas jamaah umroh, dan keutamaan umroh mabrur, berdasarkan Al-Qur’an dan hadits shahih.',
     updated: UPDATED,
     intro:
-      'Jamaah umroh sering membawa titipan doa dari keluarga dan sahabat. Mendoakan orang lain adalah amalan yang dianjurkan; berikut doa-doa dari Al-Qur’an dan hadits yang bisa dibaca.',
+      'Jamaah umrah sering membawa titipan doa dari keluarga dan sahabat. Mendoakan orang lain adalah amalan yang dianjurkan; berikut doa-doa dari Al-Qur’an dan hadis yang bisa dibaca.',
     blocks: [
       {
         t: 'doa',
@@ -536,30 +536,30 @@ export const PANDUAN_LIST: Panduan[] = [
         arti: RABBANA_ARTI,
         ref: 'QS. Al-Baqarah: 201',
       },
-      { t: 'h', text: 'Doa melepas keluarga yang berangkat umroh' },
+      { t: 'h', text: 'Doa melepas keluarga yang berangkat umrah' },
       {
         t: 'doa',
         title: 'Dibaca oleh yang ditinggal',
         arabic: 'أَسْتَوْدِعُ اللَّهَ دِينَكَ وَأَمَانَتَكَ وَخَوَاتِيمَ عَمَلِكَ',
         latin: 'Astaudi‘ullāha dīnaka wa amānataka wa khawātīma ‘amalik',
         arti: 'Aku titipkan kepada Allah agamamu, amanahmu, dan penutup amalmu.',
-        ref: 'HR. Tirmidzi no. 3443 (hasan shahih)',
+        ref: 'HR. Tirmidzi no. 3443 (hasan sahih)',
       },
-      { t: 'h', text: 'Keutamaan umroh' },
+      { t: 'h', text: 'Keutamaan umrah' },
       {
         t: 'doa',
-        title: 'Umroh menghapus dosa',
-        arti: 'Antara umroh yang satu dengan umroh berikutnya adalah penghapus dosa di antara keduanya, dan haji yang mabrur tidak ada balasan baginya selain surga.',
+        title: 'Umrah menghapus dosa',
+        arti: 'Antara umrah yang satu dengan umrah berikutnya adalah penghapus dosa di antara keduanya, dan haji yang mabrur tidak ada balasan baginya selain surga.',
         ref: 'HR. Bukhari no. 1773, Muslim no. 1349',
       },
       {
         t: 'p',
-        text: 'Tidak ada lafaz doa khusus “umroh mabrur” dari Nabi ﷺ. Mohonlah dengan bahasa sendiri agar ibadah diterima, misalnya memohon agar umroh menjadi penghapus dosa dan diberi kesempatan kembali.',
+        text: 'Tidak ada lafaz doa khusus “umrah mabrur” dari Nabi ﷺ. Mohonlah dengan bahasa sendiri agar ibadah diterima, misalnya memohon agar umrah menjadi penghapus dosa dan diberi kesempatan kembali.',
       },
     ],
     faq: [
       {
-        q: 'Bolehkah menitip doa kepada jamaah umroh?',
+        q: 'Bolehkah menitip doa kepada jamaah umrah?',
         a: 'Boleh. Mendoakan orang lain dianjurkan, dan doa untuk saudara tanpa sepengetahuannya dikabulkan (HR. Muslim no. 2733).',
       },
       {
@@ -568,9 +568,9 @@ export const PANDUAN_LIST: Panduan[] = [
       },
     ],
     related: [
-      { to: '/doa', label: 'Kumpulan doa & dzikir' },
-      { to: '/panduan/niat-umroh', label: 'Niat umroh & badal umroh' },
-      { to: '/belajar/umrah', label: 'Tata cara umroh' },
+      { to: '/doa', label: 'Kumpulan doa & zikir' },
+      { to: '/panduan/niat-umroh', label: 'Niat umrah & badal umrah' },
+      { to: '/belajar/umrah', label: 'Tata cara umrah' },
     ],
   },
 ];
