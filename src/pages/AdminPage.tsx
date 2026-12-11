@@ -7,7 +7,7 @@ import { Link, useSearchParams } from 'react-router';
 import { Activity, CheckCircle2, Download, KeyRound, Mail, MapPin, MessageCircle, Phone, RefreshCw, Search, ShieldAlert } from 'lucide-react';
 import { useAuth } from '../state/Auth';
 import { AST_TZ } from '../lib/prayer';
-import { downloadCsv, fetchDashboard, fetchEvents, fetchPageViews, fetchUserNames, fetchUsers, sendPasswordReset, LOG_PAGE, type AdminUser, type Dashboard, type EventRow, type KeyCount, type PageViewRow } from '../lib/admin';
+import { downloadCsv, fetchDashboard, fetchOrphanProofs, removeOrphanProofs, type OrphanProof, fetchEvents, fetchPageViews, fetchUserNames, fetchUsers, sendPasswordReset, LOG_PAGE, type AdminUser, type Dashboard, type EventRow, type KeyCount, type PageViewRow } from '../lib/admin';
 import { whatsappUrl } from '../lib/phone';
 import ContentAdmin from './admin/ContentAdmin';
 import SaranAdmin from './admin/SaranAdmin';
@@ -229,6 +229,56 @@ function Breakdown({ title, data }: { title: string; data: KeyCount[] }) {
   );
 }
 
+/** Berkas bukti transfer yang tidak dipakai pesanan mana pun (menghemat kuota Storage). */
+function OrphanProofs() {
+  const [items, setItems] = useState<OrphanProof[] | null>(null);
+  const [msg, setMsg] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  const check = () => {
+    setBusy(true);
+    setMsg(null);
+    fetchOrphanProofs(7)
+      .then(setItems)
+      .catch((e) => setMsg(`Gagal memeriksa: ${e.message ?? e}. Pastikan SQL 0012_batas_penyalahgunaan.sql sudah dijalankan.`))
+      .finally(() => setBusy(false));
+  };
+
+  const clean = () => {
+    if (!items?.length) return;
+    if (!window.confirm(`Hapus ${items.length} berkas bukti yang tidak dipakai pesanan mana pun? Berkas yang dihapus tidak bisa dikembalikan.`)) return;
+    setBusy(true);
+    removeOrphanProofs(items)
+      .then((n) => {
+        setMsg(`${nf.format(n)} berkas dihapus.`);
+        setItems([]);
+      })
+      .catch((e) => setMsg(`Gagal menghapus: ${e.message ?? e}`))
+      .finally(() => setBusy(false));
+  };
+
+  return (
+    <Card className="p-4">
+      <SectionTitle>Berkas bukti tak terpakai</SectionTitle>
+      <p className="m-0 text-xs text-muted">
+        Bukti transfer berumur lebih dari 7 hari yang tidak tercatat di pesanan mana pun. Menghapusnya menghemat kuota Storage.
+      </p>
+      {items && <p className="m-0 mt-2 text-sm font-semibold">{items.length ? `${nf.format(items.length)} berkas ditemukan.` : 'Tidak ada berkas tak terpakai.'}</p>}
+      {msg && <p className="m-0 mt-2 text-xs break-words text-muted">{msg}</p>}
+      <div className="mt-3 flex gap-2">
+        <button type="button" disabled={busy} onClick={check} className="h-10 cursor-pointer rounded-full border border-line bg-white px-4 text-xs font-bold disabled:opacity-50">
+          Periksa
+        </button>
+        {!!items?.length && (
+          <button type="button" disabled={busy} onClick={clean} className="h-10 cursor-pointer rounded-full border-0 bg-[#9B1C14] px-4 text-xs font-bold text-white disabled:opacity-50">
+            Hapus {nf.format(items.length)} berkas
+          </button>
+        )}
+      </div>
+    </Card>
+  );
+}
+
 function Overview() {
   const [days, setDays] = useState(30);
   const [data, setData] = useState<Dashboard | null>(null);
@@ -339,6 +389,7 @@ function Overview() {
           <Breakdown title="Bahasa" data={data.langs} />
           <Breakdown title="Kota pilihan" data={data.cities} />
           <Breakdown title="Sumber kunjungan" data={data.referrers} />
+          <OrphanProofs />
           <p className="m-0 px-1 text-[11px] text-muted">
             Diperbarui {fullTime(data.generated_at)} AST. Statistik hanya mencakup pengunjung yang tidak mematikan "Statistik anonim".
           </p>

@@ -153,7 +153,9 @@ export async function uploadStoreProof(order: StoreOrder, file: File): Promise<S
   const ext = (file.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 5) || 'jpg';
   const path = `${order.user_id}/${order.code}-${Date.now()}.${ext}`;
   const up = await supabase.storage.from('store-bukti').upload(path, file, { contentType: file.type || undefined, upsert: false });
-  if (up.error) throw err(up.error);
+  if (up.error) throw /row-level security|violates|unauthorized|403/i.test(up.error.message ?? '')
+    ? new Error('Batas unggah bukti hari ini tercapai (10 berkas). Coba lagi besok, atau hubungi admin.')
+    : err(up.error);
   const { data, error } = await supabase.rpc('submit_store_proof', { p_order: order.id, p_path: path });
   if (error) throw err(error);
   return data as StoreOrder;
