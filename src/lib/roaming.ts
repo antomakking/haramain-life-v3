@@ -115,7 +115,9 @@ export async function uploadProof(order: RoamingOrder, file: File): Promise<Roam
   const ext = (file.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 5) || 'jpg';
   const path = `${order.user_id}/${order.code}-${Date.now()}.${ext}`;
   const up = await supabase.storage.from('roaming-bukti').upload(path, file, { contentType: file.type || undefined, upsert: false });
-  if (up.error) throw rpcError(up.error);
+  if (up.error) throw /row-level security|violates|unauthorized|403/i.test(up.error.message ?? '')
+    ? new Error('Batas unggah bukti hari ini tercapai (10 berkas). Coba lagi besok, atau hubungi admin.')
+    : rpcError(up.error);
   const { data, error } = await supabase.rpc('submit_roaming_proof', { p_order: order.id, p_path: path });
   if (error) throw rpcError(error);
   return data as RoamingOrder;

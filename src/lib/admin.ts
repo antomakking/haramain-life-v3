@@ -142,3 +142,30 @@ export function downloadCsv(filename: string, rows: Record<string, unknown>[]) {
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
+
+export interface OrphanProof {
+  bucket: 'roaming-bukti' | 'store-bukti';
+  name: string;
+  created_at: string;
+}
+
+/** Berkas bukti transfer yang tidak dipakai pesanan mana pun dan sudah lebih dari `days` hari. */
+export async function fetchOrphanProofs(days = 7): Promise<OrphanProof[]> {
+  const { data, error } = await supabase.rpc('admin_bukti_tak_terpakai', { p_days: days });
+  if (error) throw error;
+  return (data ?? []) as OrphanProof[];
+}
+
+/** Hapus berkas bukti lewat Storage API (kebijakan hanya mengizinkan admin). Mengembalikan jumlah yang terhapus. */
+export async function removeOrphanProofs(items: OrphanProof[]): Promise<number> {
+  let removed = 0;
+  for (const bucket of ['roaming-bukti', 'store-bukti'] as const) {
+    const names = items.filter((i) => i.bucket === bucket).map((i) => i.name);
+    for (let i = 0; i < names.length; i += 100) {
+      const { data, error } = await supabase.storage.from(bucket).remove(names.slice(i, i + 100));
+      if (error) throw error;
+      removed += data?.length ?? 0;
+    }
+  }
+  return removed;
+}
