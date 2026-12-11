@@ -96,6 +96,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         writeLoginDay(today());
         const method = (s?.user.app_metadata?.provider as string | undefined) ?? 'email';
         window.setTimeout(() => trackEvent('sign_in', { method }), 0);
+        // Akun Google yang baru dibuat (≤ 5 menit lalu) juga dihitung sebagai pendaftaran.
+        // Pendaftaran email sudah dicatat di LoginPage saat formulir berhasil dikirim.
+        const created = s?.user.created_at ? Date.parse(s.user.created_at) : NaN;
+        if (method !== 'email' && Date.now() - created < 5 * 60 * 1000) {
+          window.setTimeout(() => trackEvent('sign_up', { method }), 0);
+        }
       }
       if (event === 'PASSWORD_RECOVERY') setRecovering(true);
       if (event === 'SIGNED_OUT') {

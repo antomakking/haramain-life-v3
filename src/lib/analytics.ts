@@ -148,7 +148,14 @@ export type EventName =
   | 'store_proof'
   | 'ebook_download';
 
+/** Event internal yang juga dikirim ke Meta Pixel sebagai event standar (untuk optimasi iklan). */
+const META_EVENTS: Partial<Record<EventName, string>> = {
+  sign_up: 'CompleteRegistration',
+};
+
 export function trackEvent(name: EventName, props: Record<string, string | number | boolean> = {}, path?: string) {
+  const metaName = META_EVENTS[name];
+  if (metaName) metaPixel('track', metaName, typeof props.method === 'string' ? { method: props.method } : {});
   if (!analyticsEnabled()) return;
   supabase
     .rpc('track_event', {
