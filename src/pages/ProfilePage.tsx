@@ -1,6 +1,6 @@
-import { useState, type FormEvent, type ReactNode } from 'react';
+import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import { Link } from 'react-router';
-import { BarChart3, Bell, LayoutDashboard, Pencil, Phone as PhoneIcon, ChevronRight, Download, Info, Languages, LogOut, MapPin, Shield, User, type LucideIcon } from 'lucide-react';
+import { BarChart3, Bell, LayoutDashboard, Wallet, Pencil, Phone as PhoneIcon, ChevronRight, Download, Info, Languages, LogOut, MapPin, Shield, User, type LucideIcon } from 'lucide-react';
 import { useI18n } from '../i18n';
 import { useAppState } from '../state/AppState';
 import { usePwaInstall } from '../lib/pwa';
@@ -11,6 +11,7 @@ import { PageHeader } from '../components/PageHeader';
 import { Page } from '../components/ui';
 import { LocationPicker } from '../components/LocationPicker';
 import { SaranForm } from '../components/SaranForm';
+import { fetchMyAgent, rupiah, type MyAgent } from '../lib/roaming';
 
 function Row({ Icon, label, children }: { Icon: LucideIcon; label: string; children?: ReactNode }) {
   return (
@@ -217,6 +218,7 @@ export default function ProfilePage() {
 
       <Page>
         {auth.user && <AccountDetails />}
+        {auth.user && <AgentCard />}
         {auth.isAdmin && (
           <Link to="/admin" className="flex min-h-14 items-center gap-3 rounded-[20px] bg-cream px-4 font-extrabold">
             <LayoutDashboard aria-hidden size={20} className="text-pine" />
@@ -300,5 +302,26 @@ export default function ProfilePage() {
         <p className="m-0 text-center text-xs text-muted">{t('version', { v: __APP_VERSION__ })}</p>
       </Page>
     </>
+  );
+}
+
+/** Pintasan ke Dasbor Agen, hanya untuk akun yang terdaftar sebagai agen roaming. */
+function AgentCard() {
+  const [agent, setAgent] = useState<MyAgent | null>(null);
+  useEffect(() => {
+    fetchMyAgent()
+      .then(setAgent)
+      .catch(() => setAgent(null));
+  }, []);
+  if (!agent) return null;
+  return (
+    <Link to="/dasbor-agen" className="flex min-h-14 items-center gap-3 rounded-[20px] bg-cream px-4 font-extrabold">
+      <Wallet aria-hidden size={20} className="text-pine" />
+      <span className="flex flex-1 flex-col text-sm">
+        Dasbor Agen
+        <span className="text-[11px] font-semibold text-muted">Komisi belum dibayar {rupiah(agent.commission_unpaid)}</span>
+      </span>
+      <ChevronRight aria-hidden size={18} />
+    </Link>
   );
 }

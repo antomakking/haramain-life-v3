@@ -1,11 +1,12 @@
 /**
  * Dasbor Admin → Roaming: verifikasi bukti transfer, tandai paket aktif, batalkan,
- * serta tambah paket dan atur kuota, masa aktif, harga & ketersediaan paket.
+ * tambah paket dan atur kuota, masa aktif, harga & ketersediaan paket, serta agen & komisi.
  */
 import { ahad } from '../../lib/hari';
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { Check, FileText, Loader2, MessageCircle, Plus, RefreshCw } from 'lucide-react';
 import { Card, Chips } from '../../components/ui';
+import RoamingAgentAdmin from './RoamingAgentAdmin';
 import {
   STATUS_LABEL,
   adminFetchOrders,
@@ -78,6 +79,14 @@ function OrderCard({ o, onChange }: { o: RoamingOrder; onChange: (o: RoamingOrde
         <span className="text-right font-bold text-[#8A5A00]">
           {rupiah(o.amount)} · {o.bank === 'qris' ? 'QRIS' : o.bank.toUpperCase()}
         </span>
+        {o.agent_code && (
+          <>
+            <span className="text-muted">Agen</span>
+            <span className="text-right font-mono font-bold">
+              {o.agent_code} · komisi {rupiah(o.commission ?? 0)}
+            </span>
+          </>
+        )}
         <span className="text-muted">Dipesan</span>
         <span className="text-right">{when(o.created_at)}</span>
         {o.paid_at && (
@@ -337,6 +346,7 @@ export default function RoamingAdmin() {
   const [orders, setOrders] = useState<RoamingOrder[] | null>(null);
   const [err, setErr] = useState<string | null>(null);
   const [showPkg, setShowPkg] = useState(false);
+  const [showAgents, setShowAgents] = useState(false);
 
   const load = useCallback(() => {
     setErr(null);
@@ -392,6 +402,14 @@ export default function RoamingAdmin() {
         {showPkg ? 'Sembunyikan' : 'Atur'} harga & paket
       </button>
       {showPkg && <PackagesEditor />}
+      <button
+        type="button"
+        onClick={() => setShowAgents((v) => !v)}
+        className="flex h-11 cursor-pointer items-center justify-center gap-1.5 rounded-2xl border border-ink bg-white text-sm font-bold"
+      >
+        {showAgents ? 'Sembunyikan' : 'Lihat'} agen & komisi
+      </button>
+      {showAgents && <RoamingAgentAdmin />}
       <p className="m-0 px-1 text-[11px] leading-snug text-muted">
         Alur: pengguna bayar (QRIS/transfer) & unggah bukti → <b>Verifikasi bayar</b> (status: pembayaran diterima) → suntik paket ke nomor pengguna → <b>Tandai aktif</b>. Semua
         perubahan langsung terlihat di aplikasi pengguna.

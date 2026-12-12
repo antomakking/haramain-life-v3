@@ -44,7 +44,92 @@ export interface RoamingOrder {
   verified_at: string | null;
   activated_at: string | null;
   cancelled_at: string | null;
+  /** Kode agen yang dipakai pembeli (null = tanpa agen). Lihat migrasi 0016_agen_roaming.sql. */
+  agent_code?: string | null;
+  /** Komisi agen untuk pesanan ini (Rp; 0 = tanpa agen). Dihitung setelah bayar diverifikasi. */
+  commission?: number;
+  commission_paid_at?: string | null;
 }
+
+/** Agen penjualan roaming (dikelola admin Roaming). */
+export interface RoamingAgent {
+  id: string;
+  code: string;
+  name: string;
+  phone: string | null;
+  commission: number;
+  active: boolean;
+  note: string | null;
+}
+
+/** Baris rekap komisi per agen (fungsi admin_roaming_commissions). */
+export interface AgentCommission {
+  agent_id: string;
+  code: string;
+  name: string;
+  phone: string | null;
+  commission: number;
+  active: boolean;
+  note: string | null;
+  /** Email akun Haramain Life agen (untuk Dasbor Agen); null = belum dihubungkan. */
+  user_email: string | null;
+  orders_all: number;
+  numbers_paid: number;
+  commission_total: number;
+  commission_paid: number;
+  commission_unpaid: number;
+}
+
+/** Komisi bawaan agen per nomor. */
+export const DEFAULT_AGENT_COMMISSION = 20000;
+
+/** Kode agen: huruf besar & angka, 3–20 karakter. */
+export const normalizeAgentCode = (v: string) => v.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 20);
+export const agentCodeOk = (v: string) => /^[A-Z0-9]{3,20}$/.test(v);
+
+/**
+ * Kode agen yang diingat di perangkat. Dari tautan agen (/agen/KODE atau /roaming?agen=KODE)
+ * kodenya dikunci: pembeli tidak perlu mengetik, dan pesanannya otomatis tercatat ke agen itu.
+ * Berlaku 30 hari sejak tautan terakhir dibuka.
+ */
+const AGENT_KEY = 'hl-agen';
+const AGENT_TTL = 30 * 24 * 60 * 60 * 1000;
+export interface SavedAgent {
+  code: string;
+  fromLink: boolean;
+}
+export function rememberAgentCode(code: string, fromLink = false) {
+  try {
+    if (!code) return localStorage.removeItem(AGENT_KEY);
+    // Kode dari tautan tidak ditimpa ketikan manual.
+    const cur = savedAgent();
+    if (!fromLink && cur.fromLink) return;
+    localStorage.setItem(AGENT_KEY, JSON.stringify({ code, fromLink, at: Date.now() }));
+  } catch {
+    /* penyimpanan tidak tersedia */
+  }
+}
+export function forgetAgentCode() {
+  try {
+    localStorage.removeItem(AGENT_KEY);
+  } catch {
+    /* penyimpanan tidak tersedia */
+  }
+}
+export function savedAgent(): SavedAgent {
+  try {
+    const raw = localStorage.getItem(AGENT_KEY) ?? '';
+    if (!raw.startsWith('{')) return { code: normalizeAgentCode(raw), fromLink: false };
+    const v = JSON.parse(raw) as { code?: string; fromLink?: boolean; at?: number };
+    if (!v.at || Date.now() - v.at > AGENT_TTL) return { code: '', fromLink: false };
+    return { code: normalizeAgentCode(v.code ?? ''), fromLink: !!v.fromLink };
+  } catch {
+    return { code: '', fromLink: false };
+  }
+}
+
+/** Tautan agen: siapa pun yang memesan lewat tautan ini otomatis tercatat ke agen tersebut. */
+export const agentLink = (code: string) => `${typeof window !== 'undefined' ? window.location.origin : ''}/agen/${encodeURIComponent(code)}`;
 
 /** Rekening resmi Haramain Connect (sama dengan portal pulsa.haramainlife.com). */
 export const BANKS: Record<BankKey, { name: string; acc: string; owner: string }> = {
@@ -104,14 +189,18 @@ export async function createOrder(input: {
   phone: string;
   activeDate: string;
   bank: PayMethod;
+  agentCode?: string;
 }): Promise<RoamingOrder> {
-  const { data, error } = await supabase.rpc('create_roaming_order', {
+  const args: Record<string, string> = {
     p_package: input.packageId,
     p_name: input.name,
     p_phone: input.phone,
     p_active_date: input.activeDate,
     p_bank: input.bank,
-  });
+  };
+  // Hanya dikirim bila diisi, agar tetap jalan di database yang belum menjalankan 0016.
+  if (input.agentCode) args.p_agent = input.agentCode;
+  const { data, error } = await supabase.rpc('create_roaming_order', args);
   if (error) throw rpcError(error);
   return data as RoamingOrder;
 }
@@ -205,6 +294,136 @@ export async function adminCreatePackage(
     .single();
   if (error) throw rpcError(error);
   return data as RoamingPackage;
+}
+
+/** Cek kode agen (aktif). Mengembalikan nama agen, atau null bila tidak dikenal. */
+export async function checkAgentCode(code: string): Promise<string | null> {
+  const { data, error } = await supabase.rpc('check_roaming_agent', { p_code: code });
+  if (error) throw rpcError(error);
+  const row = (data as { code: string; name: string }[] | null)?.[0];
+  return row ? row.name : null;
+}
+
+/* ---------- Admin: agen & komisi ---------- */
+export async function adminFetchCommissions(): Promise<AgentCommission[]> {
+  const { data, error } = await supabase.rpc('admin_roaming_commissions');
+  if (error) throw rpcError(error);
+  return ((data ?? []) as AgentCommission[]).map((r) => ({
+    ...r,
+    orders_all: Number(r.orders_all),
+    numbers_paid: Number(r.numbers_paid),
+    commission_total: Number(r.commission_total),
+    commission_paid: Number(r.commission_paid),
+    commission_unpaid: Number(r.commission_unpaid),
+  }));
+}
+
+export async function adminSaveAgent(
+  input: Pick<RoamingAgent, 'code' | 'name' | 'phone' | 'commission' | 'active' | 'note'> & { id?: string },
+): Promise<string> {
+  const row = {
+    code: normalizeAgentCode(input.code),
+    name: input.name.trim(),
+    phone: input.phone || null,
+    commission: input.commission,
+    active: input.active,
+    note: input.note?.trim() || null,
+  };
+  const { data, error } = input.id
+    ? await supabase.from('roaming_agents').update(row).eq('id', input.id).select('id').single()
+    : await supabase.from('roaming_agents').insert(row).select('id').single();
+  if (error) throw /duplicate|unique/i.test(error.message ?? '') ? new Error(`Kode ${row.code} sudah dipakai agen lain.`) : rpcError(error);
+  return (data as { id: string }).id;
+}
+
+/** Hubungkan agen dengan akun Haramain Life lewat email (kosong = lepaskan). */
+export async function adminSetAgentUser(agentId: string, email: string): Promise<void> {
+  const { error } = await supabase.rpc('admin_set_agent_user', { p_agent: agentId, p_email: email.trim() });
+  if (error) throw rpcError(error);
+}
+
+/* ---------- Dasbor Agen (migrasi 0017_dasbor_agen.sql) ---------- */
+export interface MyAgent {
+  code: string;
+  name: string;
+  commission: number;
+  active: boolean;
+  orders_all: number;
+  orders_waiting: number;
+  numbers_paid: number;
+  commission_total: number;
+  commission_paid: number;
+  commission_unpaid: number;
+}
+
+export interface AgentOrder {
+  id: string;
+  code: string;
+  operator: Operator;
+  quota: string;
+  days: number;
+  price: number;
+  status: OrderStatus;
+  /** Nama depan pembeli saja. */
+  buyer: string;
+  /** 4 digit akhir nomor HP. */
+  phone_tail: string;
+  created_at: string;
+  verified_at: string | null;
+  commission: number;
+  /** true = pembayaran terverifikasi, komisi dihitung. */
+  counted: boolean;
+  commission_paid_at: string | null;
+}
+
+/** Data agen milik akun yang sedang masuk (null = akun ini bukan agen). */
+export async function fetchMyAgent(): Promise<MyAgent | null> {
+  const { data, error } = await supabase.rpc('my_roaming_agent');
+  if (error) throw rpcError(error);
+  const r = (data as MyAgent[] | null)?.[0];
+  if (!r) return null;
+  return {
+    ...r,
+    orders_all: Number(r.orders_all),
+    orders_waiting: Number(r.orders_waiting),
+    numbers_paid: Number(r.numbers_paid),
+    commission_total: Number(r.commission_total),
+    commission_paid: Number(r.commission_paid),
+    commission_unpaid: Number(r.commission_unpaid),
+  };
+}
+
+export async function fetchMyAgentOrders(): Promise<AgentOrder[]> {
+  const { data, error } = await supabase.rpc('my_agent_orders', { p_limit: 200 });
+  if (error) throw rpcError(error);
+  return (data ?? []) as AgentOrder[];
+}
+
+/** Tandai komisi agen yang belum dibayar sebagai sudah dibayar (hanya pencatatan). */
+export async function adminMarkCommissionPaid(agentId: string): Promise<number> {
+  const { data, error } = await supabase.rpc('admin_mark_commission_paid', { p_agent: agentId });
+  if (error) throw rpcError(error);
+  return Number(data ?? 0);
+}
+
+/** Pesanan terverifikasi milik satu agen (untuk rincian rekap). */
+export async function adminFetchAgentOrders(agentId: string): Promise<RoamingOrder[]> {
+  const { data, error } = await supabase
+    .from('roaming_orders')
+    .select('*')
+    .eq('agent_id', agentId)
+    .in('status', ['diproses', 'aktif'])
+    .order('created_at', { ascending: false })
+    .limit(200);
+  if (error) throw rpcError(error);
+  return (data ?? []) as RoamingOrder[];
+}
+
+/** Nomor HP ke format 628… (null bila kosong/tidak valid). */
+export function toIntlPhone(v: string): string | null {
+  let d = v.replace(/\D/g, '');
+  if (d.startsWith('0')) d = `62${d.slice(1)}`;
+  return /^628[1-9]\d{7,11}$/.test(d) ? d : null;
 }
 
 /** Tanggal lokal YYYY-MM-DD + n hari. */
