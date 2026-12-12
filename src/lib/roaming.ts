@@ -61,7 +61,11 @@ export const QRIS = {
   image: '/qris-haramain-celluler.jpg',
 } as const;
 
-export const PAY_METHODS: PayMethod[] = ['qris', ...(Object.keys(BANKS) as BankKey[])];
+/** Bank yang bisa dipilih pembeli roaming. Kosong = transfer bank disembunyikan (hanya QRIS).
+ *  Untuk menyalakan lagi: ganti dengan (Object.keys(BANKS) as BankKey[]). */
+export const ROAMING_BANKS: BankKey[] = [];
+
+export const PAY_METHODS: PayMethod[] = ['qris', ...ROAMING_BANKS];
 
 export const payMethodName = (m: PayMethod) => (m === 'qris' ? `QRIS · ${QRIS.merchant}` : BANKS[m].name);
 

@@ -60,7 +60,7 @@ const L = {
   steps: { id: 'Cara pesan', en: 'How it works' },
   s1: { id: 'Pilih paket sesuai operator & lama perjalanan.', en: 'Pick a package for your operator and trip length.' },
   s2: { id: 'Isi nama, nomor HP yang dibawa ke Tanah Suci, dan tanggal aktif.', en: 'Enter your name, the phone number you are taking, and the activation date.' },
-  s3: { id: 'Bayar lewat QRIS atau transfer sesuai nominal (termasuk 3 digit kode unik), lalu unggah bukti.', en: 'Pay by QRIS or bank transfer for the exact amount (including the 3-digit unique code), then upload the receipt.' },
+  s3: { id: 'Bayar lewat QRIS sesuai nominal (termasuk 3 digit kode unik), lalu unggah bukti.', en: 'Pay by QRIS for the exact amount (including the 3-digit unique code), then upload the receipt.' },
   s4: { id: 'Admin memverifikasi & mengaktifkan paket. Status terlihat di aplikasi.', en: 'An admin verifies and activates the package. Track the status in the app.' },
   formTitle: { id: 'Data pesanan', en: 'Order details' },
   name: { id: 'Nama pemesan', en: 'Your name' },

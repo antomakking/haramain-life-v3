@@ -817,7 +817,7 @@ const dict = {
   rm_h3_d: { id: 'OTP m-Banking aman', en: 'Secure banking OTPs' },
   rm_h4: { id: 'Harga agen resmi', en: 'Official agent rates' },
   rm_h4_d: { id: 'Hemat hingga puluhan ribu', en: 'Save up to tens of thousands' },
-  rm_note: { id: 'Paket disediakan Haramain Connect (agen resmi). Pembayaran ke rekening resmi a.n. Amalia Paramitha; admin memverifikasi lalu mengaktifkan paket ke nomor Anda.', en: 'Packages by Haramain Connect (official agent). Pay to the official account in the name of Amalia Paramitha; an admin verifies and activates the package on your number.' },
+  rm_note: { id: 'Paket disediakan Haramain Connect (agen resmi). Pembayaran lewat QRIS HARAMAIN CELLULER; admin memverifikasi lalu mengaktifkan paket ke nomor Anda.', en: 'Packages by Haramain Connect (official agent). Pay by QRIS to HARAMAIN CELLULER; an admin verifies and activates the package on your number.' },
 
   // Tahap 2: akun, privasi, jurnal
   email: { id: 'Email', en: 'Email' },
