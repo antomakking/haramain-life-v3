@@ -48,6 +48,7 @@ const L = {
   active: { id: 'Tanggal aktif', en: 'Activation date' },
   name: { id: 'Nama', en: 'Name' },
   price: { id: 'Harga paket', en: 'Package price' },
+  agent: { id: 'Kode agen', en: 'Agent code' },
   progress: { id: 'Status pesanan', en: 'Order status' },
   t1: { id: 'Pesanan dibuat', en: 'Order placed' },
   t2: { id: 'Bukti pembayaran dikirim', en: 'Receipt sent' },
@@ -317,6 +318,7 @@ function OrderView() {
               [L.name, order.customer_name],
               [L.number, `0${order.phone.slice(2)}`],
               [L.active, fmt(order.active_date, lang, false)],
+              ...(order.agent_code ? [[L.agent, order.agent_code]] : []),
             ].map(([k, v]) => (
               <div key={pick(k as typeof L.pkg, lang)} className="flex justify-between gap-3 border-b border-line-soft py-2.5 last:border-b-0">
                 <span className="text-muted">{pick(k as typeof L.pkg, lang)}</span>
