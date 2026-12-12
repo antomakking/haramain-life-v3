@@ -75,6 +75,10 @@ docs/SUPABASE.md           Panduan penyiapan Supabase
 
 ## Riwayat perubahan
 
+### Nama terbaru langsung tampil saat dimuat ulang
+
+- Akun yang pernah mengganti nama tidak lagi sempat menampilkan nama lama saat halaman dimuat ulang: nama terakhir diingat di perangkat (dihapus saat keluar), dan nama di data akun ikut diperbarui saat profil disimpan.
+
 ### Dasbor admin: paket roaming & peran admin
 
 - Tab **Roaming → Atur harga & paket**: tambah paket baru (operator, kuota, masa aktif, harga), ubah kuota & masa aktif, tandai "Terbaik", dikelompokkan per operator. Paket tidak dihapus agar riwayat pesanan utuh.
