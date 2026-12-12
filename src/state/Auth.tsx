@@ -81,6 +81,29 @@ function writeLoginDay(v: string | null) {
     /* abaikan */
   }
 }
+/**
+ * Nama tampilan terakhir yang dimuat dari profil, disimpan di perangkat agar saat
+ * halaman dimuat ulang langsung tampil nama terbaru, bukan nama dari data akun
+ * saat daftar (user_metadata) sambil menunggu profil termuat.
+ */
+const NAME_KEY = 'hl-nama';
+function readCachedName(userId: string): string | null {
+  try {
+    const v = JSON.parse(localStorage.getItem(NAME_KEY) || 'null') as { id?: string; name?: string | null } | null;
+    return v && v.id === userId ? (v.name ?? null) : null;
+  } catch {
+    return null;
+  }
+}
+function writeCachedName(userId: string | null, name: string | null) {
+  try {
+    if (userId && name) localStorage.setItem(NAME_KEY, JSON.stringify({ id: userId, name }));
+    else localStorage.removeItem(NAME_KEY);
+  } catch {
+    /* abaikan */
+  }
+}
+
 /** Keluarkan pengguna bila hari sudah berganti sejak ia masuk. Mengembalikan true bila sesi diakhiri. */
 async function expireIfNewDay(session: Session | null): Promise<boolean> {
   if (!session) return false;
@@ -121,6 +144,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (event === 'SIGNED_OUT') {
         setRecovering(false);
         writeLoginDay(null);
+        writeCachedName(null, null);
       }
     });
     // Periksa lagi saat aplikasi dibuka kembali dan setiap menit (melewati tengah malam).
@@ -163,7 +187,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       .select('id, full_name, phone, location')
       .eq('id', userId)
       .maybeSingle()
-      .then(({ data }) => alive && setProfile(data));
+      .then(({ data, error }) => {
+        if (!alive) return;
+        setProfile(data);
+        if (!error) writeCachedName(userId, data?.full_name ?? null);
+      });
     // select('*'): sebelum SQL 0013 dijalankan kolom role belum ada, dan admin dianggap Super Admin
     supabase
       .from('admins')
@@ -229,6 +257,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         .single();
       if (error) return error.message;
       setProfile(data);
+      writeCachedName(userId, data.full_name);
+      // Samakan nama di data akun, yang dipakai sebelum profil termuat
+      if ('full_name' in fields) {
+        supabase.auth.updateUser({ data: { full_name: data.full_name } }).catch(() => undefined);
+      }
       return null;
     },
     [userId],
@@ -241,8 +274,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const user = session?.user ?? null;
+  const ownProfile = profile && profile.id === userId ? profile : null;
+  const cachedName = useMemo(() => (userId ? readCachedName(userId) : null), [userId]);
   const displayName =
-    profile?.full_name ||
+    ownProfile?.full_name ||
+    (!ownProfile ? cachedName : null) ||
     (user?.user_metadata?.full_name as string | undefined) ||
     (user?.user_metadata?.name as string | undefined) ||
     user?.email?.split('@')[0] ||
@@ -260,7 +296,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       loading,
       session,
       user,
-      profile,
+      profile: ownProfile,
       displayName,
       isAdmin,
       isSuperAdmin,
@@ -274,7 +310,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       updatePassword,
       signOut,
     }),
-    [loading, session, user, profile, displayName, isAdmin, isSuperAdmin, adminCan, recovering, signIn, signUp, updateProfile, signInWithGoogle, sendReset, updatePassword, signOut],
+    [loading, session, user, ownProfile, displayName, isAdmin, isSuperAdmin, adminCan, recovering, signIn, signUp, updateProfile, signInWithGoogle, sendReset, updatePassword, signOut],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
