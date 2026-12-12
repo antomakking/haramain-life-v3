@@ -4,10 +4,10 @@
  */
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
-import { Activity, CheckCircle2, Download, KeyRound, Mail, MapPin, MessageCircle, Phone, RefreshCw, Search, ShieldAlert } from 'lucide-react';
+import { Activity, CheckCircle2, Download, KeyRound, Mail, MapPin, MessageCircle, Phone, RefreshCw, Search, ShieldAlert, ShieldCheck, ShieldOff } from 'lucide-react';
 import { useAuth } from '../state/Auth';
 import { AST_TZ } from '../lib/prayer';
-import { downloadCsv, fetchDashboard, fetchOrphanProofs, removeOrphanProofs, type OrphanProof, fetchEvents, fetchPageViews, fetchUserNames, fetchUsers, sendPasswordReset, LOG_PAGE, type AdminUser, type Dashboard, type EventRow, type KeyCount, type PageViewRow } from '../lib/admin';
+import { downloadCsv, fetchDashboard, fetchOrphanProofs, removeOrphanProofs, type OrphanProof, fetchEvents, fetchPageViews, fetchUserNames, fetchUsers, sendPasswordReset, setAdmin, LOG_PAGE, type AdminUser, type Dashboard, type EventRow, type KeyCount, type PageViewRow } from '../lib/admin';
 import { whatsappUrl } from '../lib/phone';
 import ContentAdmin from './admin/ContentAdmin';
 import SaranAdmin from './admin/SaranAdmin';
@@ -520,9 +520,32 @@ function Logs() {
   );
 }
 
-function UserCard({ u, onActivity }: { u: AdminUser; onActivity: () => void }) {
+function UserCard({ u, onActivity, onChange }: { u: AdminUser; onActivity: () => void; onChange: (u: AdminUser) => void }) {
+  const { user: me } = useAuth();
   const [state, setState] = useState<'idle' | 'busy' | 'sent' | 'error'>('idle');
   const [err, setErr] = useState('');
+  const [adminBusy, setAdminBusy] = useState(false);
+  const [adminErr, setAdminErr] = useState('');
+  const isMe = me?.id === u.id;
+  const toggleAdmin = async () => {
+    const make = !u.is_admin;
+    const who = u.full_name ? `${u.full_name} (${u.email})` : u.email;
+    const msg = make
+      ? `Jadikan ${who} admin? Akun ini akan bisa melihat semua data pengguna, pesanan, bukti transfer, dan mengubah produk serta paket.`
+      : `Cabut status admin ${who}?`;
+    if (!window.confirm(msg)) return;
+    setAdminBusy(true);
+    setAdminErr('');
+    try {
+      await setAdmin(u.id, make);
+      onChange({ ...u, is_admin: make });
+    } catch (e) {
+      const m = (e as Error).message;
+      setAdminErr(/admin_set_admin|schema cache|does not exist/i.test(m) ? 'Jalankan dulu supabase/migrations/0013_kelola_admin.sql di SQL Editor Supabase.' : m);
+    } finally {
+      setAdminBusy(false);
+    }
+  };
   const reset = async () => {
     if (!window.confirm(`Kirim email atur ulang kata sandi ke ${u.email}?`)) return;
     setState('busy');
@@ -595,7 +618,23 @@ function UserCard({ u, onActivity }: { u: AdminUser; onActivity: () => void }) {
             <KeyRound aria-hidden size={15} /> {state === 'busy' ? 'Mengirim…' : 'Kirim reset kata sandi'}
           </button>
         )}
+        {isMe ? (
+          u.is_admin && <span className="text-[11px] font-semibold text-muted">Akun Anda</span>
+        ) : (
+          <button
+            type="button"
+            onClick={toggleAdmin}
+            disabled={adminBusy}
+            className={`flex h-9 cursor-pointer items-center gap-1.5 rounded-xl border px-3 text-xs font-bold disabled:opacity-60 ${
+              u.is_admin ? 'border-[#E7B4AF] bg-white text-[#9B1C14]' : 'border-line bg-white'
+            }`}
+          >
+            {u.is_admin ? <ShieldOff aria-hidden size={15} /> : <ShieldCheck aria-hidden size={15} className="text-pine" />}
+            {adminBusy ? 'Menyimpan…' : u.is_admin ? 'Cabut admin' : 'Jadikan admin'}
+          </button>
+        )}
         {state === 'error' && <p className="m-0 w-full text-[11px] font-semibold text-[#9B1C14]">Gagal: {err}</p>}
+        {adminErr && <p className="m-0 w-full text-[11px] font-semibold text-[#9B1C14]">Gagal: {adminErr}</p>}
       </div>
     </li>
   );
@@ -702,7 +741,7 @@ function Users() {
         <Card className="overflow-hidden">
           <ul className="m-0 list-none p-0">
             {rows.map((u) => (
-              <UserCard key={u.id} u={u} onActivity={() => setActivityOf(u)} />
+              <UserCard key={u.id} u={u} onActivity={() => setActivityOf(u)} onChange={(n) => setRows((r) => r.map((x) => (x.id === n.id ? n : x)))} />
             ))}
           </ul>
         </Card>
@@ -720,7 +759,7 @@ function Users() {
         </button>
       )}
       <p className="m-0 px-1 text-[11px] leading-snug text-muted">
-        No. HP & lokasi diisi pengguna sendiri saat mendaftar atau di Profil. Tombol reset mengirim tautan ke email pengguna; kata sandi tidak pernah terlihat oleh admin.
+        No. HP & lokasi diisi pengguna sendiri saat mendaftar atau di Profil. Tombol reset mengirim tautan ke email pengguna; kata sandi tidak pernah terlihat oleh admin. Admin bisa menjadikan akun lain admin atau mencabutnya, tetapi tidak bisa mencabut dirinya sendiri.
       </p>
     </>
   );
@@ -772,7 +811,7 @@ export default function AdminPage() {
             <ShieldAlert aria-hidden size={36} className="text-gold-nav" />
             <p className="m-0 text-base font-extrabold">Khusus admin</p>
             <p className="m-0 text-sm text-muted">
-              {user ? 'Akun ini belum terdaftar sebagai admin. Tambahkan lewat SQL di Supabase (lihat docs/SUPABASE.md bagian 5).' : 'Masuk dengan akun admin untuk melihat dasbor.'}
+              {user ? 'Akun ini belum terdaftar sebagai admin. Minta admin lain menjadikan akun Anda admin di tab Pengguna, atau tambahkan lewat SQL (lihat docs/SUPABASE.md bagian 5).' : 'Masuk dengan akun admin untuk melihat dasbor.'}
             </p>
             {!user && (
               <Link to="/masuk?next=%2Fadmin" className="flex h-11 items-center rounded-full bg-gold px-5 text-sm font-extrabold text-ink">

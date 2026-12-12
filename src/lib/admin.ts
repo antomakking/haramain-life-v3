@@ -94,6 +94,12 @@ export async function fetchUserNames(): Promise<Map<string, { name: string; emai
   return map;
 }
 
+/** Jadikan akun admin atau cabut status admin (fungsi admin_set_admin, SQL 0013). */
+export async function setAdmin(userId: string, makeAdmin: boolean): Promise<void> {
+  const { error } = await supabase.rpc('admin_set_admin', { p_user: userId, p_admin: makeAdmin });
+  if (error) throw new Error(error.message);
+}
+
 /** Kirim email atur ulang kata sandi ke pengguna (lewat layanan email Supabase). */
 export async function sendPasswordReset(email: string): Promise<string | null> {
   const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: `${location.origin}/masuk?tab=sandi-baru` });

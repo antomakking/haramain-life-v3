@@ -1,21 +1,24 @@
 /**
  * Dasbor Admin → Roaming: verifikasi bukti transfer, tandai paket aktif, batalkan,
- * dan atur harga/ketersediaan paket.
+ * serta tambah paket dan atur kuota, masa aktif, harga & ketersediaan paket.
  */
 import { ahad } from '../../lib/hari';
-import { useCallback, useEffect, useState } from 'react';
-import { Check, FileText, Loader2, MessageCircle, RefreshCw } from 'lucide-react';
+import { useCallback, useEffect, useState, type FormEvent } from 'react';
+import { Check, FileText, Loader2, MessageCircle, Plus, RefreshCw } from 'lucide-react';
 import { Card, Chips } from '../../components/ui';
 import {
   STATUS_LABEL,
   adminFetchOrders,
   adminSetStatus,
+  adminCreatePackage,
   adminUpdatePackage,
   fetchPackages,
   proofUrl,
   rupiah,
   waLink,
   BANKS,
+  OPERATORS,
+  type Operator,
   type OrderStatus,
   type RoamingOrder,
   type RoamingPackage,
@@ -155,9 +158,132 @@ function OrderCard({ o, onChange }: { o: RoamingOrder; onChange: (o: RoamingOrde
   );
 }
 
+const inputCls = 'h-9 rounded-lg border border-line bg-white px-2 text-[12px]';
+
+/** Satu baris paket: kuota, masa aktif, harga, "Terbaik", "Jual". Disimpan saat kolom ditinggalkan. */
+function PackageRow({ p, onSave }: { p: RoamingPackage; onSave: (p: RoamingPackage, patch: Partial<RoamingPackage>) => void }) {
+  return (
+    <div className="flex flex-col gap-1.5 border-b border-line-soft px-3 py-2.5 text-[12px] last:border-b-0">
+      <p className={`m-0 font-bold ${p.active ? '' : 'text-muted line-through'}`}>
+        {p.operator} {p.quota} · {p.days} hari
+      </p>
+      <div className="flex flex-wrap items-center gap-2">
+        <input
+          defaultValue={p.quota}
+          maxLength={20}
+          aria-label={`Kuota ${p.operator} ${p.quota}`}
+          onBlur={(e) => {
+            const v = e.target.value.trim();
+            if (v && v !== p.quota) onSave(p, { quota: v });
+            else e.target.value = p.quota;
+          }}
+          className={`${inputCls} w-20`}
+        />
+        <label className="flex items-center gap-1">
+          <input
+            type="number"
+            defaultValue={p.days}
+            min={1}
+            max={365}
+            aria-label={`Masa aktif ${p.operator} ${p.quota} (hari)`}
+            onBlur={(e) => {
+              const v = Math.round(Number(e.target.value));
+              if (v >= 1 && v <= 365 && v !== p.days) onSave(p, { days: v });
+              else e.target.value = String(p.days);
+            }}
+            className={`${inputCls} w-14 text-right tabular-nums`}
+          />
+          hari
+        </label>
+        <input
+          type="number"
+          defaultValue={p.price}
+          step={1000}
+          min={1000}
+          aria-label={`Harga ${p.operator} ${p.quota}`}
+          onBlur={(e) => {
+            const v = Math.round(Number(e.target.value));
+            if (v >= 1000 && v !== p.price) onSave(p, { price: v });
+            else e.target.value = String(p.price);
+          }}
+          className={`${inputCls} w-24 text-right tabular-nums`}
+        />
+        <label className="flex items-center gap-1 text-[11px]">
+          <input type="checkbox" checked={p.best_value} onChange={(e) => onSave(p, { best_value: e.target.checked })} /> Terbaik
+        </label>
+        <label className="flex items-center gap-1 text-[11px]">
+          <input type="checkbox" checked={p.active} onChange={(e) => onSave(p, { active: e.target.checked })} /> Jual
+        </label>
+      </div>
+    </div>
+  );
+}
+
+/** Formulir paket baru. */
+function NewPackageForm({ list, onAdded }: { list: RoamingPackage[]; onAdded: (p: RoamingPackage) => void }) {
+  const [operator, setOperator] = useState<Operator>('Telkomsel');
+  const [quota, setQuota] = useState('');
+  const [days, setDays] = useState('');
+  const [price, setPrice] = useState('');
+  const [active, setActive] = useState(true);
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+
+  const submit = async (e: FormEvent) => {
+    e.preventDefault();
+    const d = Math.round(Number(days));
+    const pr = Math.round(Number(price));
+    if (quota.trim().length < 2) return setErr('Isi kuota, mis. 10 GB.');
+    if (!(d >= 1 && d <= 365)) return setErr('Masa aktif 1–365 hari.');
+    if (!(pr >= 1000)) return setErr('Harga minimal Rp 1.000.');
+    setBusy(true);
+    setErr(null);
+    try {
+      const p = await adminCreatePackage({ operator, quota, days: d, price: pr, best_value: false, active }, list);
+      onAdded(p);
+      setQuota('');
+      setDays('');
+      setPrice('');
+    } catch (x) {
+      setErr((x as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <form onSubmit={submit} className="flex flex-col gap-2 border-b border-line bg-cream/40 px-3 py-3 text-[12px]">
+      <p className="m-0 text-[13px] font-extrabold">Tambah paket baru</p>
+      <div className="flex flex-wrap items-center gap-2">
+        <select aria-label="Operator" value={operator} onChange={(e) => setOperator(e.target.value as Operator)} className={inputCls}>
+          {OPERATORS.map((o) => (
+            <option key={o} value={o}>
+              {o}
+            </option>
+          ))}
+        </select>
+        <input aria-label="Kuota" placeholder="Kuota, mis. 10 GB" value={quota} maxLength={20} onChange={(e) => setQuota(e.target.value)} className={`${inputCls} w-32`} />
+        <label className="flex items-center gap-1">
+          <input aria-label="Masa aktif (hari)" type="number" min={1} max={365} placeholder="12" value={days} onChange={(e) => setDays(e.target.value)} className={`${inputCls} w-14 text-right`} />
+          hari
+        </label>
+        <input aria-label="Harga (Rp)" type="number" min={1000} step={1000} placeholder="Harga (Rp)" value={price} onChange={(e) => setPrice(e.target.value)} className={`${inputCls} w-28 text-right`} />
+        <label className="flex items-center gap-1 text-[11px]">
+          <input type="checkbox" checked={active} onChange={(e) => setActive(e.target.checked)} /> Langsung dijual
+        </label>
+      </div>
+      {err && <p className="m-0 text-[11px] font-semibold text-[#9B1C14]">{err}</p>}
+      <button type="submit" disabled={busy} className="flex h-9 cursor-pointer items-center justify-center gap-1.5 self-start rounded-xl border-0 bg-ink px-4 text-xs font-bold text-white disabled:opacity-60">
+        {busy ? <Loader2 aria-hidden size={14} className="animate-spin" /> : <Plus aria-hidden size={14} />} Tambah paket
+      </button>
+    </form>
+  );
+}
+
 function PackagesEditor() {
   const [list, setList] = useState<RoamingPackage[] | null>(null);
   const [err, setErr] = useState<string | null>(null);
+  const [saved, setSaved] = useState<string | null>(null);
   useEffect(() => {
     fetchPackages(true)
       .then(setList)
@@ -165,9 +291,11 @@ function PackagesEditor() {
   }, []);
   const save = async (p: RoamingPackage, patch: Partial<RoamingPackage>) => {
     setErr(null);
+    setSaved(null);
     try {
       await adminUpdatePackage(p.id, patch);
       setList((l) => l?.map((x) => (x.id === p.id ? { ...x, ...patch } : x)) ?? null);
+      setSaved(`${p.operator} ${patch.quota ?? p.quota} tersimpan.`);
     } catch (x) {
       setErr((x as Error).message);
     }
@@ -175,29 +303,31 @@ function PackagesEditor() {
   if (!list) return <p className="m-0 p-3 text-sm text-muted">{err ?? 'Memuat paket…'}</p>;
   return (
     <Card className="overflow-hidden">
+      <NewPackageForm
+        list={list}
+        onAdded={(p) => {
+          setList((l) => [...(l ?? []), p].sort((a, b) => a.sort - b.sort));
+          setSaved(`Paket ${p.operator} ${p.quota} ditambahkan.`);
+        }}
+      />
       {err && <p className="m-0 px-3 pt-2 text-[11px] font-semibold text-[#9B1C14]">{err}</p>}
-      {list.map((p) => (
-        <div key={p.id} className="flex items-center gap-2 border-b border-line-soft px-3 py-2 text-[12px] last:border-b-0">
-          <span className={`min-w-0 flex-1 truncate font-bold ${p.active ? '' : 'text-muted line-through'}`}>
-            {p.operator} {p.quota} · {p.days}h
-          </span>
-          <input
-            type="number"
-            defaultValue={p.price}
-            step={1000}
-            min={1000}
-            aria-label={`Harga ${p.operator} ${p.quota}`}
-            onBlur={(e) => {
-              const v = Number(e.target.value);
-              if (v && v !== p.price) save(p, { price: v });
-            }}
-            className="h-8 w-24 rounded-lg border border-line px-2 text-right tabular-nums"
-          />
-          <label className="flex items-center gap-1 text-[11px]">
-            <input type="checkbox" checked={p.active} onChange={(e) => save(p, { active: e.target.checked })} /> Jual
-          </label>
-        </div>
-      ))}
+      {saved && !err && <p className="m-0 px-3 pt-2 text-[11px] font-semibold text-pine">{saved}</p>}
+      {OPERATORS.map((op) => {
+        const rows = list.filter((p) => p.operator === op);
+        if (rows.length === 0) return null;
+        return (
+          <div key={op}>
+            <p className="m-0 bg-line-soft px-3 py-1.5 text-[11px] font-extrabold uppercase tracking-wide text-muted">{op}</p>
+            {rows.map((p) => (
+              <PackageRow key={p.id} p={p} onSave={save} />
+            ))}
+          </div>
+        );
+      })}
+      <p className="m-0 px-3 py-2 text-[11px] leading-snug text-muted">
+        Paket tidak dihapus agar riwayat pesanan tetap utuh; hapus centang <b>Jual</b> untuk menyembunyikannya. Pesanan lama tetap memakai kuota, masa aktif,
+        dan harga saat dipesan.
+      </p>
     </Card>
   );
 }

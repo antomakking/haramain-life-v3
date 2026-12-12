@@ -160,9 +160,33 @@ export async function adminSetStatus(id: string, status: OrderStatus, note?: str
   return data as RoamingOrder;
 }
 
-export async function adminUpdatePackage(id: string, patch: Partial<Pick<RoamingPackage, 'price' | 'active' | 'best_value'>>): Promise<void> {
+export async function adminUpdatePackage(
+  id: string,
+  patch: Partial<Pick<RoamingPackage, 'quota' | 'days' | 'price' | 'active' | 'best_value'>>,
+): Promise<void> {
   const { error } = await supabase.from('roaming_packages').update(patch).eq('id', id);
   if (error) throw rpcError(error);
+}
+
+const OPERATOR_PREFIX: Record<Operator, string> = { Telkomsel: 'tsel', Indosat: 'isat', Tri: 'tri', XL: 'xl', 'by.U': 'byu' };
+const OPERATOR_SORT: Record<Operator, number> = { Telkomsel: 100, Indosat: 200, Tri: 300, XL: 400, 'by.U': 500 };
+
+/** Tambah paket baru (admin). Urutan: di akhir daftar operator yang sama. */
+export async function adminCreatePackage(
+  input: Pick<RoamingPackage, 'operator' | 'quota' | 'days' | 'price' | 'best_value' | 'active'>,
+  existing: RoamingPackage[],
+): Promise<RoamingPackage> {
+  const base = OPERATOR_SORT[input.operator];
+  const sameOp = existing.filter((p) => p.operator === input.operator).map((p) => p.sort);
+  const sort = (sameOp.length ? Math.max(...sameOp) : base) + 1;
+  const id = `${OPERATOR_PREFIX[input.operator]}-${Date.now().toString(36)}`;
+  const { data, error } = await supabase
+    .from('roaming_packages')
+    .insert({ ...input, quota: input.quota.trim(), id, sort })
+    .select('*')
+    .single();
+  if (error) throw rpcError(error);
+  return data as RoamingPackage;
 }
 
 /** Tanggal lokal YYYY-MM-DD + n hari. */
