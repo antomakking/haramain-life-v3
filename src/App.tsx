@@ -74,6 +74,7 @@ export default function App() {
         <Route path="doa" element={<Lazy><DuaPage /></Lazy>} />
         <Route path="doa/:cat" element={<Lazy><DuaPage /></Lazy>} />
         <Route path="roaming" element={<Lazy><RoamingPage /></Lazy>} />
+        <Route path="agen/:code" element={<Lazy><RoamingPage /></Lazy>} />
         <Route path="panduan" element={<Lazy><PanduanPage /></Lazy>} />
         <Route path="panduan/:slug" element={<Lazy><PanduanPage /></Lazy>} />
         <Route path="belajar/:jenis" element={<Lazy><BelajarPage /></Lazy>} />

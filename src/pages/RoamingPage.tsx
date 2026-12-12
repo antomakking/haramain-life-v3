@@ -3,7 +3,7 @@
  * dan daftar "Pesanan saya". Rincian & pembayaran di /roaming/pesanan/:id.
  */
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router';
 import {
   CalendarDays,
   CheckCircle2,
@@ -33,13 +33,14 @@ import {
   checkAgentCode,
   createOrder,
   fetchMyOrders,
+  forgetAgentCode,
   fetchPackages,
   isoDate,
   normalizeAgentCode,
   payMethodName,
   rememberAgentCode,
   rupiah,
-  savedAgentCode,
+  savedAgent,
   waLink,
   type Operator,
   type PayMethod,
@@ -80,6 +81,7 @@ const L = {
   agentChecking: { id: 'Memeriksa kode…', en: 'Checking code…' },
   agentOk: { id: 'Agen: {n}', en: 'Agent: {n}' },
   agentBad: { id: 'Kode agen tidak dikenal. Periksa lagi atau kosongkan.', en: 'Unknown agent code. Check it or leave it empty.' },
+  agentLinked: { id: 'Dipesan lewat agen', en: 'Ordered through agent' },
   submit: { id: 'Buat pesanan', en: 'Place order' },
   sending: { id: 'Membuat pesanan…', en: 'Placing order…' },
   close: { id: 'Tutup', en: 'Close' },
@@ -121,7 +123,10 @@ function OrderSheet({ pkg, onClose }: { pkg: RoamingPackage; onClose: () => void
   const [phone, setPhone] = useState(profile?.phone ?? '');
   const [date, setDate] = useState(isoDate(1));
   const [bank, setBank] = useState<PayMethod>('qris');
-  const [agent, setAgent] = useState(savedAgentCode);
+  const [saved] = useState(savedAgent);
+  const [agent, setAgent] = useState(saved.code);
+  /** Kode dari tautan agen: dikunci, tidak bisa diubah pembeli. */
+  const locked = saved.fromLink && saved.code !== '';
   /** Hasil cek kode agen: undefined = belum dicek/sedang dicek, null = tidak dikenal, string = nama agen. */
   const [agentName, setAgentName] = useState<string | null | undefined>(undefined);
   const [busy, setBusy] = useState(false);
@@ -135,7 +140,15 @@ function OrderSheet({ pkg, onClose }: { pkg: RoamingPackage; onClose: () => void
     let stop = false;
     const t = setTimeout(() => {
       checkAgentCode(agent)
-        .then((n) => !stop && setAgentName(n))
+        .then((n) => {
+          if (stop) return;
+          setAgentName(n);
+          // Agen dari tautan sudah tidak aktif: lepas kuncinya, pembeli memesan biasa.
+          if (n === null && locked) {
+            forgetAgentCode();
+            setAgent('');
+          }
+        })
         .catch(() => !stop && setAgentName(undefined));
     }, 400);
     return () => {
@@ -162,7 +175,7 @@ function OrderSheet({ pkg, onClose }: { pkg: RoamingPackage; onClose: () => void
     setErr(null);
     try {
       const o = await createOrder({ packageId: pkg.id, name: name.trim(), phone, activeDate: date, bank, agentCode: agent || undefined });
-      rememberAgentCode(agent);
+      if (!locked) rememberAgentCode(agent);
       trackEvent('roaming_order', { package: pkg.id, amount: o.amount, agent: agent ? 1 : 0 });
       navigate(`/roaming/pesanan/${o.id}`);
     } catch (x) {
@@ -222,6 +235,17 @@ function OrderSheet({ pkg, onClose }: { pkg: RoamingPackage; onClose: () => void
           <input className={input} type="date" value={date} min={isoDate(0)} max={isoDate(180)} onChange={(e) => setDate(e.target.value)} required />
         </label>
 
+        {locked ? (
+          <div className="flex items-center gap-3 rounded-xl border border-line bg-white px-3.5 py-3">
+            <CheckCircle2 aria-hidden size={18} className="shrink-0 text-pine" />
+            <span className="flex min-w-0 flex-col">
+              <span className="text-[11px] font-semibold text-muted">{pick(L.agentLinked, lang)}</span>
+              <span className="text-[13px] font-bold">
+                {agentName ?? '…'} <span className="font-mono text-muted">· {agent}</span>
+              </span>
+            </span>
+          </div>
+        ) : (
         <label className="flex flex-col gap-1.5 text-[13px] font-bold">
           {pick(L.agent, lang)}
           <input
@@ -247,6 +271,7 @@ function OrderSheet({ pkg, onClose }: { pkg: RoamingPackage; onClose: () => void
                   : pick(L.agentChecking, lang)}
           </span>
         </label>
+        )}
 
         <fieldset className="m-0 flex flex-col gap-2 border-0 p-0">
           <legend className="mb-1.5 p-0 text-[13px] font-bold">{pick(L.bank, lang)}</legend>
@@ -324,11 +349,15 @@ function ComingSoon() {
 export default function RoamingPage() {
   const { adminCan, loading } = useAuth();
   const [params] = useSearchParams();
-  // Tautan agen: /roaming?agen=KODE → kode diingat di perangkat dan terisi saat memesan.
+  const { code: pathCode } = useParams();
+  const navigate = useNavigate();
+  // Tautan agen: /agen/KODE atau /roaming?agen=KODE → kode dikunci di perangkat ini (30 hari),
+  // sehingga pesanan roaming dari perangkat ini otomatis tercatat ke agen tersebut.
   useEffect(() => {
-    const code = normalizeAgentCode(params.get('agen') ?? '');
-    if (agentCodeOk(code)) rememberAgentCode(code);
-  }, [params]);
+    const code = normalizeAgentCode(pathCode ?? params.get('agen') ?? '');
+    if (agentCodeOk(code)) rememberAgentCode(code, true);
+    if (pathCode !== undefined) navigate('/roaming', { replace: true });
+  }, [params, pathCode, navigate]);
   const isAdmin = adminCan('roaming');
   if (loading) return <PageHeader title="…" />;
   return isAdmin ? <RoamingShop /> : <ComingSoon />;

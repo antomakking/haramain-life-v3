@@ -85,26 +85,49 @@ export const DEFAULT_AGENT_COMMISSION = 20000;
 export const normalizeAgentCode = (v: string) => v.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 20);
 export const agentCodeOk = (v: string) => /^[A-Z0-9]{3,20}$/.test(v);
 
-/** Kode agen terakhir dari tautan ?agen=KODE (disimpan di perangkat agar tetap terisi). */
+/**
+ * Kode agen yang diingat di perangkat. Dari tautan agen (/agen/KODE atau /roaming?agen=KODE)
+ * kodenya dikunci: pembeli tidak perlu mengetik, dan pesanannya otomatis tercatat ke agen itu.
+ * Berlaku 30 hari sejak tautan terakhir dibuka.
+ */
 const AGENT_KEY = 'hl-agen';
-export function rememberAgentCode(code: string) {
+const AGENT_TTL = 30 * 24 * 60 * 60 * 1000;
+export interface SavedAgent {
+  code: string;
+  fromLink: boolean;
+}
+export function rememberAgentCode(code: string, fromLink = false) {
   try {
-    if (code) localStorage.setItem(AGENT_KEY, code);
-    else localStorage.removeItem(AGENT_KEY);
+    if (!code) return localStorage.removeItem(AGENT_KEY);
+    // Kode dari tautan tidak ditimpa ketikan manual.
+    const cur = savedAgent();
+    if (!fromLink && cur.fromLink) return;
+    localStorage.setItem(AGENT_KEY, JSON.stringify({ code, fromLink, at: Date.now() }));
   } catch {
     /* penyimpanan tidak tersedia */
   }
 }
-export function savedAgentCode(): string {
+export function forgetAgentCode() {
   try {
-    return normalizeAgentCode(localStorage.getItem(AGENT_KEY) ?? '');
+    localStorage.removeItem(AGENT_KEY);
   } catch {
-    return '';
+    /* penyimpanan tidak tersedia */
+  }
+}
+export function savedAgent(): SavedAgent {
+  try {
+    const raw = localStorage.getItem(AGENT_KEY) ?? '';
+    if (!raw.startsWith('{')) return { code: normalizeAgentCode(raw), fromLink: false };
+    const v = JSON.parse(raw) as { code?: string; fromLink?: boolean; at?: number };
+    if (!v.at || Date.now() - v.at > AGENT_TTL) return { code: '', fromLink: false };
+    return { code: normalizeAgentCode(v.code ?? ''), fromLink: !!v.fromLink };
+  } catch {
+    return { code: '', fromLink: false };
   }
 }
 
-/** Tautan pesan roaming dengan kode agen terisi otomatis. */
-export const agentLink = (code: string) => `${typeof window !== 'undefined' ? window.location.origin : ''}/roaming?agen=${encodeURIComponent(code)}`;
+/** Tautan agen: siapa pun yang memesan lewat tautan ini otomatis tercatat ke agen tersebut. */
+export const agentLink = (code: string) => `${typeof window !== 'undefined' ? window.location.origin : ''}/agen/${encodeURIComponent(code)}`;
 
 /** Rekening resmi Haramain Connect (sama dengan portal pulsa.haramainlife.com). */
 export const BANKS: Record<BankKey, { name: string; acc: string; owner: string }> = {
