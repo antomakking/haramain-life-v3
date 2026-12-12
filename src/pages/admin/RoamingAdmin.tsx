@@ -13,10 +13,10 @@ import {
   adminCreatePackage,
   adminUpdatePackage,
   fetchPackages,
+  payMethodName,
   proofUrl,
   rupiah,
   waLink,
-  BANKS,
   OPERATORS,
   type Operator,
   type OrderStatus,
@@ -74,9 +74,9 @@ function OrderCard({ o, onChange }: { o: RoamingOrder; onChange: (o: RoamingOrde
         <span className="text-right font-mono font-bold">{local}</span>
         <span className="text-muted">Tanggal aktif</span>
         <span className="text-right font-bold">{day(o.active_date)}</span>
-        <span className="text-muted">Transfer</span>
+        <span className="text-muted">Bayar</span>
         <span className="text-right font-bold text-[#8A5A00]">
-          {rupiah(o.amount)} · {o.bank.toUpperCase()}
+          {rupiah(o.amount)} · {o.bank === 'qris' ? 'QRIS' : o.bank.toUpperCase()}
         </span>
         <span className="text-muted">Dipesan</span>
         <span className="text-right">{when(o.created_at)}</span>
@@ -102,7 +102,7 @@ function OrderCard({ o, onChange }: { o: RoamingOrder; onChange: (o: RoamingOrde
             }}
             className={`${btn} border border-line bg-white`}
           >
-            <FileText aria-hidden size={14} /> Bukti transfer
+            <FileText aria-hidden size={14} /> Bukti bayar
           </button>
         )}
         <a
@@ -117,7 +117,7 @@ function OrderCard({ o, onChange }: { o: RoamingOrder; onChange: (o: RoamingOrde
           <button
             type="button"
             disabled={!!busy}
-            onClick={() => act('diproses', `Dana ${rupiah(o.amount)} sudah masuk ke ${BANKS[o.bank].name}?`)}
+            onClick={() => act('diproses', `Dana ${rupiah(o.amount)} sudah masuk ke ${payMethodName(o.bank)}?`)}
             className={`${btn} border-0 bg-pine text-white`}
           >
             {busy === 'diproses' ? <Loader2 aria-hidden size={14} className="animate-spin" /> : <Check aria-hidden size={14} />} Verifikasi bayar
@@ -393,7 +393,7 @@ export default function RoamingAdmin() {
       </button>
       {showPkg && <PackagesEditor />}
       <p className="m-0 px-1 text-[11px] leading-snug text-muted">
-        Alur: pengguna transfer & unggah bukti → <b>Verifikasi bayar</b> (status: pembayaran diterima) → suntik paket ke nomor pengguna → <b>Tandai aktif</b>. Semua
+        Alur: pengguna bayar (QRIS/transfer) & unggah bukti → <b>Verifikasi bayar</b> (status: pembayaran diterima) → suntik paket ke nomor pengguna → <b>Tandai aktif</b>. Semua
         perubahan langsung terlihat di aplikasi pengguna.
       </p>
     </div>
