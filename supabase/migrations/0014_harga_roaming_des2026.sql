@@ -10,10 +10,10 @@
 --   Indosat, Tri, XL, by.U: angka sama dengan daftar lama (ditulis ulang
 --   agar pasti cocok, dan diaktifkan bila sempat dinonaktifkan).
 --
--- Tidak ada paket yang dihapus atau dinonaktifkan. Paket yang tidak ada di
--- daftar baru (mis. Telkomsel 10 GB 17 hari Rp 375.000) tetap seperti
--- sekarang dan dipindah ke urutan akhir Telkomsel. Tanda "Terbaik" tidak
--- diubah. Pesanan lama tidak terpengaruh (pesanan menyimpan salinan harga).
+-- Hanya paket di daftar baru yang dijual. Paket lain (mis. Telkomsel 10 GB
+-- 17 hari Rp 375.000) disembunyikan (active = false), tidak dihapus, jadi
+-- bisa dijual lagi dari dasbor admin. Tanda "Terbaik" tidak diubah.
+-- Pesanan lama tidak terpengaruh (pesanan menyimpan salinan harga).
 --
 -- Cara pakai: SQL Editor → New query → tempel → Run. Aman dijalankan ulang.
 -- Hasil di bagian akhir: semua paket, dengan kolom di_daftar_baru.
@@ -71,8 +71,23 @@ select 'tsel-10', 'Telkomsel', '15 GB', 12, 340000, 105, true
     where operator = 'Telkomsel' and quota = '15 GB' and days = 12
  );
 
--- 3. Paket lama yang tidak ada di daftar baru: tetap, hanya pindah ke urutan akhir
+-- 3. Paket yang tidak ada di daftar baru: sembunyikan (tidak dihapus)
 update public.roaming_packages set sort = 110 where id = 'tsel-5';
+update public.roaming_packages
+   set active = false
+ where active
+   and (operator, quota, days, price) not in (
+     ('Telkomsel','1 GB',1,55000), ('Telkomsel','3 GB',3,100000), ('Telkomsel','5 GB',7,280000),
+     ('Telkomsel','10 GB',10,300000), ('Telkomsel','15 GB',12,340000), ('Telkomsel','20 GB',17,420000),
+     ('Telkomsel','50 GB',12,395000), ('Telkomsel','17 GB',20,490000), ('Telkomsel','25 GB',30,700000),
+     ('Indosat','7 GB',12,255000), ('Indosat','15 GB',12,350000), ('Indosat','51 GB',12,410000), ('Indosat','71 GB',15,510000),
+     ('Tri','7 GB',12,255000), ('Tri','15 GB',15,350000), ('Tri','20 GB',30,700000),
+     ('Tri','25 GB',45,800000), ('Tri','51 GB',12,410000), ('Tri','71 GB',15,510000),
+     ('XL','2 GB',45,180000), ('XL','5 GB',10,285000), ('XL','10 GB',15,365000),
+     ('XL','10 GB',20,385000), ('XL','20 GB',45,635000), ('XL','25 GB',60,775000),
+     ('by.U','5 GB',12,310000), ('by.U','10 GB',17,425000), ('by.U','15 GB',20,560000),
+     ('by.U','23 GB',30,800000), ('by.U','30 GB',45,960000)
+   );
 
 -- 4. Hasil
 select id, operator, quota, days, price, best_value, active,

@@ -94,7 +94,7 @@ Jalankan `supabase/migrations/0013_peran_admin.sql`. Admin yang sudah ada otomat
 
 ### Harga paket roaming Desember 2026
 
-Jalankan `supabase/migrations/0014_harga_roaming_des2026.sql` untuk menyamakan katalog paket roaming dengan daftar harga baru (Telkomsel 5 GB jadi 7 hari, 10 GB jadi 10 hari, paket baru 15 GB 12 hari Rp 340.000, 17 GB 20 hari, 25 GB 30 hari). Tidak ada paket yang dihapus atau dinonaktifkan; tabel hasil di akhir menandai paket yang tidak ada di daftar baru (`di_daftar_baru = false`).
+Jalankan `supabase/migrations/0014_harga_roaming_des2026.sql` untuk menyamakan katalog paket roaming dengan daftar harga baru (Telkomsel 5 GB jadi 7 hari, 10 GB jadi 10 hari, paket baru 15 GB 12 hari Rp 340.000, 17 GB 20 hari, 25 GB 30 hari). Paket yang tidak ada di daftar baru disembunyikan (`active = false`), tidak dihapus; tabel hasil di akhir menandainya dengan `di_daftar_baru = false`.
 
 ## Keamanan kunci
 
