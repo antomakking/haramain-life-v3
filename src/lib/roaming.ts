@@ -71,6 +71,8 @@ export interface AgentCommission {
   commission: number;
   active: boolean;
   note: string | null;
+  /** Email akun Haramain Life agen (untuk Dasbor Agen); null = belum dihubungkan. */
+  user_email: string | null;
   orders_all: number;
   numbers_paid: number;
   commission_total: number;
@@ -318,7 +320,7 @@ export async function adminFetchCommissions(): Promise<AgentCommission[]> {
 
 export async function adminSaveAgent(
   input: Pick<RoamingAgent, 'code' | 'name' | 'phone' | 'commission' | 'active' | 'note'> & { id?: string },
-): Promise<void> {
+): Promise<string> {
   const row = {
     code: normalizeAgentCode(input.code),
     name: input.name.trim(),
@@ -327,10 +329,74 @@ export async function adminSaveAgent(
     active: input.active,
     note: input.note?.trim() || null,
   };
-  const { error } = input.id
-    ? await supabase.from('roaming_agents').update(row).eq('id', input.id)
-    : await supabase.from('roaming_agents').insert(row);
+  const { data, error } = input.id
+    ? await supabase.from('roaming_agents').update(row).eq('id', input.id).select('id').single()
+    : await supabase.from('roaming_agents').insert(row).select('id').single();
   if (error) throw /duplicate|unique/i.test(error.message ?? '') ? new Error(`Kode ${row.code} sudah dipakai agen lain.`) : rpcError(error);
+  return (data as { id: string }).id;
+}
+
+/** Hubungkan agen dengan akun Haramain Life lewat email (kosong = lepaskan). */
+export async function adminSetAgentUser(agentId: string, email: string): Promise<void> {
+  const { error } = await supabase.rpc('admin_set_agent_user', { p_agent: agentId, p_email: email.trim() });
+  if (error) throw rpcError(error);
+}
+
+/* ---------- Dasbor Agen (migrasi 0017_dasbor_agen.sql) ---------- */
+export interface MyAgent {
+  code: string;
+  name: string;
+  commission: number;
+  active: boolean;
+  orders_all: number;
+  orders_waiting: number;
+  numbers_paid: number;
+  commission_total: number;
+  commission_paid: number;
+  commission_unpaid: number;
+}
+
+export interface AgentOrder {
+  id: string;
+  code: string;
+  operator: Operator;
+  quota: string;
+  days: number;
+  price: number;
+  status: OrderStatus;
+  /** Nama depan pembeli saja. */
+  buyer: string;
+  /** 4 digit akhir nomor HP. */
+  phone_tail: string;
+  created_at: string;
+  verified_at: string | null;
+  commission: number;
+  /** true = pembayaran terverifikasi, komisi dihitung. */
+  counted: boolean;
+  commission_paid_at: string | null;
+}
+
+/** Data agen milik akun yang sedang masuk (null = akun ini bukan agen). */
+export async function fetchMyAgent(): Promise<MyAgent | null> {
+  const { data, error } = await supabase.rpc('my_roaming_agent');
+  if (error) throw rpcError(error);
+  const r = (data as MyAgent[] | null)?.[0];
+  if (!r) return null;
+  return {
+    ...r,
+    orders_all: Number(r.orders_all),
+    orders_waiting: Number(r.orders_waiting),
+    numbers_paid: Number(r.numbers_paid),
+    commission_total: Number(r.commission_total),
+    commission_paid: Number(r.commission_paid),
+    commission_unpaid: Number(r.commission_unpaid),
+  };
+}
+
+export async function fetchMyAgentOrders(): Promise<AgentOrder[]> {
+  const { data, error } = await supabase.rpc('my_agent_orders', { p_limit: 200 });
+  if (error) throw rpcError(error);
+  return (data ?? []) as AgentOrder[];
 }
 
 /** Tandai komisi agen yang belum dibayar sebagai sudah dibayar (hanya pencatatan). */

@@ -13,6 +13,7 @@ import {
   adminFetchCommissions,
   adminMarkCommissionPaid,
   adminSaveAgent,
+  adminSetAgentUser,
   agentCodeOk,
   agentLink,
   normalizeAgentCode,
@@ -36,6 +37,7 @@ function AgentForm({ edit, onDone, onCancel }: { edit?: AgentCommission; onDone:
   const [commission, setCommission] = useState(String(edit?.commission ?? DEFAULT_AGENT_COMMISSION));
   const [active, setActive] = useState(edit?.active ?? true);
   const [note, setNote] = useState(edit?.note ?? '');
+  const [email, setEmail] = useState(edit?.user_email ?? '');
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
 
@@ -48,10 +50,19 @@ function AgentForm({ edit, onDone, onCancel }: { edit?: AgentCommission; onDone:
     if (name.trim().length < 2) return setErr('Isi nama agen.');
     if (phone.trim() && !ph) return setErr('Nomor WA belum valid (awali 08 atau 628).');
     if (!(cm >= 0 && cm <= 10_000_000)) return setErr('Komisi per nomor tidak valid.');
+    if (email.trim() && !/^\S+@\S+\.\S+$/.test(email.trim())) return setErr('Email akun agen belum valid.');
     setBusy(true);
     setErr(null);
     try {
-      await adminSaveAgent({ id: edit?.agent_id, code: c, name, phone: ph, commission: cm, active, note });
+      const id = await adminSaveAgent({ id: edit?.agent_id, code: c, name, phone: ph, commission: cm, active, note });
+      if (email.trim().toLowerCase() !== (edit?.user_email ?? '').toLowerCase()) {
+        try {
+          await adminSetAgentUser(id, email);
+        } catch (x) {
+          onDone(`Agen ${c} tersimpan, tetapi akun belum terhubung: ${(x as Error).message}`);
+          return;
+        }
+      }
       onDone(edit ? `Agen ${c} tersimpan.` : `Agen ${c} ditambahkan.`);
       if (!edit) {
         setCode('');
@@ -59,6 +70,7 @@ function AgentForm({ edit, onDone, onCancel }: { edit?: AgentCommission; onDone:
         setPhone('');
         setCommission(String(DEFAULT_AGENT_COMMISSION));
         setNote('');
+        setEmail('');
       }
     } catch (x) {
       setErr((x as Error).message);
@@ -97,6 +109,14 @@ function AgentForm({ edit, onDone, onCancel }: { edit?: AgentCommission; onDone:
           <input type="checkbox" checked={active} onChange={(e) => setActive(e.target.checked)} /> Aktif
         </label>
       </div>
+      <input
+        aria-label="Email akun agen"
+        type="email"
+        placeholder="Email akun Haramain Life agen (untuk Dasbor Agen)"
+        value={email}
+        onChange={(e) => setEmail(e.target.value)}
+        className={`${inputCls} w-full`}
+      />
       <input aria-label="Catatan" placeholder="Catatan (opsional), mis. rekening agen" value={note} maxLength={300} onChange={(e) => setNote(e.target.value)} className={`${inputCls} w-full`} />
       {err && <p className="m-0 text-[11px] font-semibold text-[#9B1C14]">{err}</p>}
       <div className="flex gap-2">
@@ -202,6 +222,9 @@ function AgentRow({ a, onChanged, onEdit }: { a: AgentCommission; onChanged: (ms
               {rupiah(a.commission)}/nomor{a.phone ? ` · 0${a.phone.slice(2)}` : ''}
               {a.note ? ` · ${a.note}` : ''}
             </p>
+            <p className={`m-0 text-[11px] ${a.user_email ? 'text-pine' : 'text-[#8A5A00]'}`}>
+              {a.user_email ? `Akun Dasbor Agen: ${a.user_email}` : 'Belum terhubung ke akun (Dasbor Agen belum bisa dibuka)'}
+            </p>
           </div>
           <div className="shrink-0 text-right">
             <p className="m-0 text-[11px] text-muted">Belum dibayar</p>
@@ -293,7 +316,7 @@ export default function RoamingAgentAdmin() {
       {err && (
         <p className="m-0 px-3 pt-2 text-[11px] font-semibold text-[#9B1C14]">
           {err}
-          {/roaming_agents|admin_roaming_commissions|does not exist|schema cache/i.test(err) && ' — jalankan supabase/migrations/0016_agen_roaming.sql di SQL Editor Supabase.'}
+          {/roaming_agents|admin_roaming_commissions|admin_set_agent_user|does not exist|schema cache|structure of query/i.test(err) && ' — jalankan supabase/migrations/0016_agen_roaming.sql lalu 0017_dasbor_agen.sql di SQL Editor Supabase.'}
         </p>
       )}
       {msg && !err && <p className="m-0 px-3 pt-2 text-[11px] font-semibold text-pine">{msg}</p>}
@@ -303,8 +326,9 @@ export default function RoamingAgentAdmin() {
         <AgentRow key={a.agent_id} a={a} onChanged={done} onEdit={() => setEditing(a.agent_id)} />
       ))}
       <p className="m-0 px-3 py-2 text-[11px] leading-snug text-muted">
-        Pembeli mengisi kode agen saat memesan (atau membuka tautan agen). Harga pembeli tetap. Komisi dihitung per nomor setelah Anda menekan <b>Verifikasi bayar</b>;
-        pesanan batal tidak dihitung. Aplikasi hanya mencatat komisi: bayar agen di luar aplikasi, lalu tekan <b>Tandai sudah dibayar</b>.
+        Komisi hanya tercatat bila pembeli memesan lewat tautan agen; tanpa tautan, keuntungan penuh untuk aplikasi. Harga pembeli tetap. Komisi dihitung per nomor setelah
+        Anda menekan <b>Verifikasi bayar</b>; pesanan batal tidak dihitung. Agen yang akunnya terhubung bisa memantau transaksi & komisinya di <b>/dasbor-agen</b>. Aplikasi hanya
+        mencatat komisi: bayar agen di luar aplikasi, lalu tekan <b>Tandai sudah dibayar</b>.
       </p>
     </Card>
   );
