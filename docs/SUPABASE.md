@@ -92,6 +92,10 @@ Jalankan `supabase/migrations/0013_peran_admin.sql`. Admin yang sudah ada otomat
 - **Admin**: hanya membuka menu yang dicentang Super Admin: Statistik & log, Pengguna, Roaming, Store, Konten, Saran. Batas ini juga dijaga aturan keamanan database, bukan hanya tampilan.
 - Peran akun sendiri tidak bisa diubah dari dasbor, jadi selalu tersisa minimal satu Super Admin. Akun yang ditambahkan lewat SQL di bagian 5 menjadi Super Admin.
 
+### Harga paket roaming Desember 2026
+
+Jalankan `supabase/migrations/0014_harga_roaming_des2026.sql` untuk menyamakan katalog paket roaming dengan daftar harga baru (Telkomsel 5 GB jadi 7 hari, 10 GB jadi 10 hari, paket baru 15 GB 12 hari Rp 340.000, 17 GB 20 hari, 25 GB 30 hari). Paket yang tidak ada di daftar baru disembunyikan (`active = false`), tidak dihapus; tabel hasil di akhir menandainya dengan `di_daftar_baru = false`.
+
 ## Keamanan kunci
 
 - **Publishable key** (`sb_publishable_…`) boleh ada di aplikasi.
