@@ -1,16 +1,16 @@
 /**
- * Rincian pesanan roaming: instruksi transfer (nominal + kode unik), unggah bukti,
+ * Rincian pesanan roaming: instruksi bayar QRIS / transfer (nominal + kode unik), unggah bukti,
  * dan linimasa status sampai paket aktif. Status diperbarui otomatis tiap 20 detik.
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, Navigate, useParams } from 'react-router';
 import { useAuth } from '../state/Auth';
-import { Check, Copy, FileText, Loader2, MessageCircle, Upload, XCircle } from 'lucide-react';
+import { Check, Copy, Download, FileText, Loader2, MessageCircle, Upload, XCircle } from 'lucide-react';
 import { useI18n, pick } from '../i18n';
 import { PageHeader } from '../components/PageHeader';
 import { Card, Page, SectionTitle } from '../components/ui';
 import { trackEvent } from '../lib/analytics';
-import { BANKS, cancelOrder, fetchOrder, proofUrl, rupiah, uploadProof, waLink, type RoamingOrder } from '../lib/roaming';
+import { BANKS, QRIS, cancelOrder, fetchOrder, proofUrl, rupiah, uploadProof, waLink, type RoamingOrder } from '../lib/roaming';
 import { StatusChip } from './RoamingPage';
 import { RoamingActivationGuide } from '../components/RoamingActivationGuide';
 
@@ -19,13 +19,24 @@ const L = {
   notFound: { id: 'Pesanan tidak ditemukan.', en: 'Order not found.' },
   back: { id: 'Kembali ke Paket Roaming', en: 'Back to Roaming' },
   pay: { id: 'Transfer tepat sejumlah', en: 'Transfer exactly' },
+  payQris: { id: 'Bayar tepat sejumlah', en: 'Pay exactly' },
+  qrisHow: {
+    id: 'Pindai QRIS ini dengan aplikasi bank atau e-wallet, lalu isi nominal tepat seperti di atas.',
+    en: 'Scan this QRIS with any banking or e-wallet app, then enter the exact amount above.',
+  },
+  qrisPhone: {
+    id: 'Membuka dari HP yang sama? Simpan gambar QRIS, lalu pilih dari galeri di aplikasi pembayaran.',
+    en: 'On the same phone? Save the QRIS image, then pick it from your gallery in the payment app.',
+  },
+  qrisSave: { id: 'Simpan gambar QRIS', en: 'Save QRIS image' },
+  qrisAlt: { id: 'Kode QRIS HARAMAIN CELLULER', en: 'QRIS code for HARAMAIN CELLULER' },
   uniq: { id: 'Termasuk kode unik {c} agar pembayaran mudah dikenali.', en: 'Includes unique code {c} so your payment is easy to match.' },
   to: { id: 'Ke rekening', en: 'To account' },
   owner: { id: 'a.n.', en: 'name:' },
   copy: { id: 'Salin', en: 'Copy' },
   copied: { id: 'Tersalin', en: 'Copied' },
-  upload: { id: 'Unggah bukti transfer', en: 'Upload transfer receipt' },
-  reupload: { id: 'Ganti bukti transfer', en: 'Replace receipt' },
+  upload: { id: 'Unggah bukti pembayaran', en: 'Upload payment receipt' },
+  reupload: { id: 'Ganti bukti pembayaran', en: 'Replace receipt' },
   uploading: { id: 'Mengunggah…', en: 'Uploading…' },
   uploadHelp: { id: 'Foto/tangkapan layar atau PDF, maks. 5 MB.', en: 'Photo/screenshot or PDF, max 5 MB.' },
   viewProof: { id: 'Lihat bukti', en: 'View receipt' },
@@ -39,7 +50,7 @@ const L = {
   price: { id: 'Harga paket', en: 'Package price' },
   progress: { id: 'Status pesanan', en: 'Order status' },
   t1: { id: 'Pesanan dibuat', en: 'Order placed' },
-  t2: { id: 'Bukti transfer dikirim', en: 'Receipt sent' },
+  t2: { id: 'Bukti pembayaran dikirim', en: 'Receipt sent' },
   t3: { id: 'Pembayaran diverifikasi', en: 'Payment verified' },
   t4: { id: 'Paket aktif di nomor Anda', en: 'Package active on your number' },
   cancelled: { id: 'Pesanan dibatalkan', en: 'Order cancelled' },
@@ -48,7 +59,7 @@ const L = {
     id: 'Paket sudah aktif. Ikuti panduan aktivasi di bawah setibanya di Arab Saudi.',
     en: 'Your package is active. Follow the activation guide below when you arrive in Saudi Arabia.',
   },
-  waiting: { id: 'Admin sedang memeriksa bukti transfer Anda. Status akan berubah otomatis.', en: 'An admin is checking your receipt. The status updates automatically.' },
+  waiting: { id: 'Admin sedang memeriksa bukti pembayaran Anda. Status akan berubah otomatis.', en: 'An admin is checking your receipt. The status updates automatically.' },
   processing: { id: 'Pembayaran diterima. Paket sedang disiapkan untuk tanggal aktif Anda.', en: 'Payment received. Your package is being prepared for your activation date.' },
   help: { id: 'Tanya admin via WhatsApp', en: 'Ask an admin on WhatsApp' },
 };
@@ -171,7 +182,8 @@ function OrderView() {
       </>
     );
 
-  const bank = BANKS[order.bank];
+  const isQris = order.bank === 'qris';
+  const bank = order.bank === 'qris' ? null : BANKS[order.bank];
   const canPay = order.status === 'menunggu_bayar' || order.status === 'menunggu_verifikasi';
   const steps = [
     { label: L.t1, at: order.created_at, done: true },
@@ -201,23 +213,47 @@ function OrderView() {
 
         {canPay && (
           <section className="flex flex-col gap-3 rounded-[22px] bg-ink p-5 text-white">
-            <p className="m-0 text-xs font-semibold text-sub">{pick(L.pay, lang)}</p>
+            <p className="m-0 text-xs font-semibold text-sub">{pick(isQris ? L.payQris : L.pay, lang)}</p>
             <div className="flex items-center justify-between gap-2">
               <p className="m-0 text-[28px] leading-none font-extrabold tracking-tight text-gold tabular-nums">{rupiah(order.amount)}</p>
               <CopyBtn text={String(order.amount)} lang={lang} />
             </div>
             <p className="m-0 text-[11px] text-sub">{pick(L.uniq, lang).replace('{c}', String(order.unique_code).padStart(3, '0'))}</p>
-            <div className="rounded-2xl bg-white/10 p-3.5">
-              <p className="m-0 text-[11px] text-sub">{pick(L.to, lang)}</p>
-              <p className="m-0 text-sm font-bold">{bank.name}</p>
-              <div className="mt-1 flex items-center justify-between gap-2">
-                <p className="m-0 font-mono text-lg font-bold tracking-wide">{bank.acc}</p>
-                <CopyBtn text={bank.acc} lang={lang} />
+            {bank ? (
+              <div className="rounded-2xl bg-white/10 p-3.5">
+                <p className="m-0 text-[11px] text-sub">{pick(L.to, lang)}</p>
+                <p className="m-0 text-sm font-bold">{bank.name}</p>
+                <div className="mt-1 flex items-center justify-between gap-2">
+                  <p className="m-0 font-mono text-lg font-bold tracking-wide">{bank.acc}</p>
+                  <CopyBtn text={bank.acc} lang={lang} />
+                </div>
+                <p className="m-0 text-xs text-sub">
+                  {pick(L.owner, lang)} {bank.owner}
+                </p>
               </div>
-              <p className="m-0 text-xs text-sub">
-                {pick(L.owner, lang)} {bank.owner}
-              </p>
-            </div>
+            ) : (
+              <div className="flex flex-col gap-2.5">
+                <p className="m-0 text-[13px] font-semibold">{pick(L.qrisHow, lang)}</p>
+                <img
+                  src={QRIS.image}
+                  alt={pick(L.qrisAlt, lang)}
+                  width={940}
+                  height={1088}
+                  className="mx-auto block h-auto w-full max-w-[340px] rounded-2xl bg-white"
+                />
+                <p className="m-0 text-center text-[11px] text-sub">
+                  {QRIS.merchant} · NMID {QRIS.nmid}
+                </p>
+                <a
+                  href={QRIS.image}
+                  download="QRIS-Haramain-Celluler.jpg"
+                  className="flex h-11 items-center justify-center gap-2 rounded-2xl border border-white/30 text-[13px] font-bold text-white no-underline"
+                >
+                  <Download aria-hidden size={16} /> {pick(L.qrisSave, lang)}
+                </a>
+                <p className="m-0 text-center text-[11px] text-sub">{pick(L.qrisPhone, lang)}</p>
+              </div>
+            )}
             <input
               ref={fileRef}
               type="file"

@@ -26,17 +26,18 @@ import { PageHeader } from '../components/PageHeader';
 import { Card, Chips, Page, SectionTitle } from '../components/ui';
 import { trackEvent } from '../lib/analytics';
 import {
-  BANKS,
   OPERATORS,
+  PAY_METHODS,
   STATUS_LABEL,
   createOrder,
   fetchMyOrders,
   fetchPackages,
   isoDate,
+  payMethodName,
   rupiah,
   waLink,
-  type BankKey,
   type Operator,
+  type PayMethod,
   type RoamingOrder,
   type RoamingPackage,
 } from '../lib/roaming';
@@ -59,7 +60,7 @@ const L = {
   steps: { id: 'Cara pesan', en: 'How it works' },
   s1: { id: 'Pilih paket sesuai operator & lama perjalanan.', en: 'Pick a package for your operator and trip length.' },
   s2: { id: 'Isi nama, nomor HP yang dibawa ke Tanah Suci, dan tanggal aktif.', en: 'Enter your name, the phone number you are taking, and the activation date.' },
-  s3: { id: 'Transfer sesuai nominal (termasuk 3 digit kode unik), lalu unggah bukti.', en: 'Transfer the exact amount (including the 3-digit unique code) and upload the receipt.' },
+  s3: { id: 'Bayar lewat QRIS atau transfer sesuai nominal (termasuk 3 digit kode unik), lalu unggah bukti.', en: 'Pay by QRIS or bank transfer for the exact amount (including the 3-digit unique code), then upload the receipt.' },
   s4: { id: 'Admin memverifikasi & mengaktifkan paket. Status terlihat di aplikasi.', en: 'An admin verifies and activates the package. Track the status in the app.' },
   formTitle: { id: 'Data pesanan', en: 'Order details' },
   name: { id: 'Nama pemesan', en: 'Your name' },
@@ -67,7 +68,8 @@ const L = {
   phoneHelp: { id: 'Nomor Indonesia aktif, mis. 0812 3456 7890', en: 'Active Indonesian number, e.g. 0812 3456 7890' },
   phoneBad: { id: 'Nomor belum valid (awali 08 atau 628, 10–14 digit).', en: 'Invalid number (start with 08 or 628, 10–14 digits).' },
   date: { id: 'Tanggal paket aktif (berangkat)', en: 'Activation (departure) date' },
-  bank: { id: 'Bayar ke rekening', en: 'Pay to account' },
+  bank: { id: 'Cara bayar', en: 'Payment method' },
+  qrisHint: { id: 'Scan dari GoPay, OVO, DANA, ShopeePay, LinkAja atau m-banking', en: 'Scan with GoPay, OVO, DANA, ShopeePay, LinkAja or any banking app' },
   submit: { id: 'Buat pesanan', en: 'Place order' },
   sending: { id: 'Membuat pesanan…', en: 'Placing order…' },
   close: { id: 'Tutup', en: 'Close' },
@@ -108,7 +110,7 @@ function OrderSheet({ pkg, onClose }: { pkg: RoamingPackage; onClose: () => void
   const [name, setName] = useState(profile?.full_name ?? '');
   const [phone, setPhone] = useState(profile?.phone ?? '');
   const [date, setDate] = useState(isoDate(1));
-  const [bank, setBank] = useState<BankKey>('bsi');
+  const [bank, setBank] = useState<PayMethod>('qris');
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const phoneValid = phoneOk(phone);
@@ -192,13 +194,16 @@ function OrderSheet({ pkg, onClose }: { pkg: RoamingPackage; onClose: () => void
 
         <fieldset className="m-0 flex flex-col gap-2 border-0 p-0">
           <legend className="mb-1.5 p-0 text-[13px] font-bold">{pick(L.bank, lang)}</legend>
-          {(Object.keys(BANKS) as BankKey[]).map((k) => (
+          {PAY_METHODS.map((k) => (
             <label
               key={k}
               className={`flex cursor-pointer items-center gap-3 rounded-xl border px-3.5 py-3 ${bank === k ? 'border-ink bg-white' : 'border-line bg-white/60'}`}
             >
               <input type="radio" name="bank" value={k} checked={bank === k} onChange={() => setBank(k)} className="size-4 accent-[#13261D]" />
-              <span className="text-[13px] font-bold">{BANKS[k].name}</span>
+              <span className="flex min-w-0 flex-col">
+                <span className="text-[13px] font-bold">{k === 'qris' ? 'QRIS' : payMethodName(k)}</span>
+                {k === 'qris' && <span className="text-[11px] font-semibold text-muted">{pick(L.qrisHint, lang)}</span>}
+              </span>
             </label>
           ))}
         </fieldset>

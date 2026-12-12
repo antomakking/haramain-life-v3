@@ -6,6 +6,8 @@ import { supabase } from './supabase';
 
 export type Operator = 'Telkomsel' | 'Indosat' | 'Tri' | 'XL' | 'by.U';
 export type BankKey = 'bsi' | 'mandiri' | 'bni';
+/** Cara bayar pesanan roaming: QRIS statis Haramain Celluler atau transfer bank. */
+export type PayMethod = 'qris' | BankKey;
 export type OrderStatus = 'menunggu_bayar' | 'menunggu_verifikasi' | 'diproses' | 'aktif' | 'dibatalkan';
 
 export interface RoamingPackage {
@@ -33,7 +35,7 @@ export interface RoamingOrder {
   customer_name: string;
   phone: string;
   active_date: string;
-  bank: BankKey;
+  bank: PayMethod;
   proof_path: string | null;
   status: OrderStatus;
   admin_note: string | null;
@@ -50,6 +52,18 @@ export const BANKS: Record<BankKey, { name: string; acc: string; owner: string }
   mandiri: { name: 'Bank Mandiri', acc: '1520013627977', owner: 'Amalia Paramitha' },
   bni: { name: 'Bank BNI', acc: '0313492033', owner: 'Amalia Paramitha' },
 };
+
+/** QRIS statis (GoPay Merchant). Pembeli memindai lalu mengisi nominal sendiri. */
+export const QRIS = {
+  name: 'QRIS',
+  merchant: 'HARAMAIN CELLULER',
+  nmid: 'ID1026658011659',
+  image: '/qris-haramain-celluler.jpg',
+} as const;
+
+export const PAY_METHODS: PayMethod[] = ['qris', ...(Object.keys(BANKS) as BankKey[])];
+
+export const payMethodName = (m: PayMethod) => (m === 'qris' ? `QRIS · ${QRIS.merchant}` : BANKS[m].name);
 
 export const OPERATORS: Operator[] = ['Telkomsel', 'Indosat', 'Tri', 'XL', 'by.U'];
 
@@ -85,7 +99,7 @@ export async function createOrder(input: {
   name: string;
   phone: string;
   activeDate: string;
-  bank: BankKey;
+  bank: PayMethod;
 }): Promise<RoamingOrder> {
   const { data, error } = await supabase.rpc('create_roaming_order', {
     p_package: input.packageId,
