@@ -11,6 +11,22 @@ export interface Profile {
   location: string | null;
 }
 
+/** Menu Dasbor Admin yang bisa diberikan Super Admin ke Admin (SQL 0013). */
+export type AdminArea = 'statistik' | 'pengguna' | 'roaming' | 'store' | 'konten' | 'saran';
+export const ADMIN_AREAS: { key: AdminArea; label: string }[] = [
+  { key: 'statistik', label: 'Statistik & log' },
+  { key: 'pengguna', label: 'Pengguna' },
+  { key: 'roaming', label: 'Roaming' },
+  { key: 'store', label: 'Store' },
+  { key: 'konten', label: 'Konten' },
+  { key: 'saran', label: 'Saran' },
+];
+
+interface AdminAccess {
+  role: 'super' | 'admin';
+  permissions: AdminArea[];
+}
+
 export interface SignUpData {
   name: string;
   email: string;
@@ -26,7 +42,11 @@ interface AuthValue {
   user: User | null;
   profile: Profile | null;
   displayName: string | null;
+  /** Akun terdaftar sebagai admin (Super Admin atau Admin). */
   isAdmin: boolean;
+  isSuperAdmin: boolean;
+  /** Boleh membuka menu admin ini (Super Admin selalu boleh). */
+  adminCan: (area: AdminArea) => boolean;
   /** true saat pengguna membuka tautan "atur ulang kata sandi" dari email */
   recovering: boolean;
   signIn: (email: string, password: string) => Promise<string | null>;
@@ -80,7 +100,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(true);
   const [session, setSession] = useState<Session | null>(null);
   const [profile, setProfile] = useState<Profile | null>(null);
-  const [isAdmin, setIsAdmin] = useState(false);
+  const [admin, setAdmin] = useState<AdminAccess | null>(null);
   const [recovering, setRecovering] = useState(false);
 
   useEffect(() => {
@@ -133,7 +153,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (!userId) {
       setProfile(null);
-      setIsAdmin(false);
+      setAdmin(null);
       return;
     }
     let alive = true;
@@ -144,12 +164,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       .eq('id', userId)
       .maybeSingle()
       .then(({ data }) => alive && setProfile(data));
+    // select('*'): sebelum SQL 0013 dijalankan kolom role belum ada, dan admin dianggap Super Admin
     supabase
       .from('admins')
-      .select('user_id')
+      .select('*')
       .eq('user_id', userId)
       .maybeSingle()
-      .then(({ data }) => alive && setIsAdmin(!!data));
+      .then(({ data }) => {
+        if (!alive) return;
+        if (!data) return setAdmin(null);
+        const row = data as { role?: string; permissions?: string[] | null };
+        setAdmin(
+          row.role === 'admin'
+            ? { role: 'admin', permissions: (row.permissions ?? []) as AdminArea[] }
+            : { role: 'super', permissions: [] },
+        );
+      });
     return () => {
       alive = false;
     };
@@ -218,6 +248,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     user?.email?.split('@')[0] ||
     null;
 
+  const isAdmin = admin !== null;
+  const isSuperAdmin = admin?.role === 'super';
+  const adminCan = useCallback(
+    (area: AdminArea) => !!admin && (admin.role === 'super' || admin.permissions.includes(area)),
+    [admin],
+  );
+
   const value = useMemo(
     () => ({
       loading,
@@ -226,6 +263,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       profile,
       displayName,
       isAdmin,
+      isSuperAdmin,
+      adminCan,
       recovering,
       signIn,
       signUp,
@@ -235,7 +274,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       updatePassword,
       signOut,
     }),
-    [loading, session, user, profile, displayName, isAdmin, recovering, signIn, signUp, updateProfile, signInWithGoogle, sendReset, updatePassword, signOut],
+    [loading, session, user, profile, displayName, isAdmin, isSuperAdmin, adminCan, recovering, signIn, signUp, updateProfile, signInWithGoogle, sendReset, updatePassword, signOut],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

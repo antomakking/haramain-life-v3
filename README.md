@@ -75,6 +75,11 @@ docs/SUPABASE.md           Panduan penyiapan Supabase
 
 ## Riwayat perubahan
 
+### Dasbor admin: paket roaming & peran admin
+
+- Tab **Roaming → Atur harga & paket**: tambah paket baru (operator, kuota, masa aktif, harga), ubah kuota & masa aktif, tandai "Terbaik", dikelompokkan per operator. Paket tidak dihapus agar riwayat pesanan utuh.
+- Peran **Super Admin** & **Admin**: Super Admin mengatur peran dan menu tiap admin di tab **Pengguna** (Statistik & log, Pengguna, Roaming, Store, Konten, Saran); tab dasbor dan aturan keamanan database mengikuti hak tersebut. SQL: `0013_peran_admin.sql` (admin lama otomatis jadi Super Admin).
+
 ### Sejarah Kota Makkah & Madinah
 
 - `src/data/sejarahKota.ts`: Makkah 7 bagian (Ibrahim–Hajar–Ismail hingga masa kini), Madinah 6 bagian (Yatsrib hingga masa kini). Dalil Al-Qur'an & hadits shahih dengan nomor; peristiwa dari kitab sirah ditandai.

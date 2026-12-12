@@ -1,4 +1,5 @@
 import { supabase } from './supabase';
+import type { AdminArea } from '../state/Auth';
 
 export interface KeyCount {
   key: string;
@@ -69,6 +70,9 @@ export interface AdminUser {
   last_sign_in_at: string | null;
   email_confirmed_at: string | null;
   is_admin: boolean;
+  /** null sebelum SQL 0013 dijalankan */
+  admin_role?: 'super' | 'admin' | null;
+  admin_permissions?: AdminArea[] | null;
   journal_count: number;
   total_count: number;
 }
@@ -92,6 +96,12 @@ export async function fetchUserNames(): Promise<Map<string, { name: string; emai
     if (rows.length < LOG_PAGE) break;
   }
   return map;
+}
+
+/** Super Admin: atur peran akun ('super', 'admin' + menu, atau null = cabut). Fungsi admin_set_admin, SQL 0013. */
+export async function setAdminRole(userId: string, role: 'super' | 'admin' | null, permissions: AdminArea[] = []): Promise<void> {
+  const { error } = await supabase.rpc('admin_set_admin', { p_user: userId, p_role: role, p_permissions: permissions });
+  if (error) throw new Error(error.message);
 }
 
 /** Kirim email atur ulang kata sandi ke pengguna (lewat layanan email Supabase). */

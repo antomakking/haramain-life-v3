@@ -4,10 +4,10 @@
  */
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
-import { Activity, CheckCircle2, Download, KeyRound, Mail, MapPin, MessageCircle, Phone, RefreshCw, Search, ShieldAlert } from 'lucide-react';
-import { useAuth } from '../state/Auth';
+import { Activity, CheckCircle2, Download, KeyRound, Mail, MapPin, MessageCircle, Phone, RefreshCw, Search, ShieldAlert, ShieldCheck, ShieldOff } from 'lucide-react';
+import { ADMIN_AREAS, useAuth, type AdminArea } from '../state/Auth';
 import { AST_TZ } from '../lib/prayer';
-import { downloadCsv, fetchDashboard, fetchOrphanProofs, removeOrphanProofs, type OrphanProof, fetchEvents, fetchPageViews, fetchUserNames, fetchUsers, sendPasswordReset, LOG_PAGE, type AdminUser, type Dashboard, type EventRow, type KeyCount, type PageViewRow } from '../lib/admin';
+import { downloadCsv, fetchDashboard, fetchOrphanProofs, removeOrphanProofs, type OrphanProof, fetchEvents, fetchPageViews, fetchUserNames, fetchUsers, sendPasswordReset, setAdminRole, LOG_PAGE, type AdminUser, type Dashboard, type EventRow, type KeyCount, type PageViewRow } from '../lib/admin';
 import { whatsappUrl } from '../lib/phone';
 import ContentAdmin from './admin/ContentAdmin';
 import SaranAdmin from './admin/SaranAdmin';
@@ -280,6 +280,7 @@ function OrphanProofs() {
 }
 
 function Overview() {
+  const { isSuperAdmin } = useAuth();
   const [days, setDays] = useState(30);
   const [data, setData] = useState<Dashboard | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -389,7 +390,7 @@ function Overview() {
           <Breakdown title="Bahasa" data={data.langs} />
           <Breakdown title="Kota pilihan" data={data.cities} />
           <Breakdown title="Sumber kunjungan" data={data.referrers} />
-          <OrphanProofs />
+          {isSuperAdmin && <OrphanProofs />}
           <p className="m-0 px-1 text-[11px] text-muted">
             Diperbarui {fullTime(data.generated_at)} AST. Statistik hanya mencakup pengunjung yang tidak mematikan "Statistik anonim".
           </p>
@@ -520,9 +521,126 @@ function Logs() {
   );
 }
 
-function UserCard({ u, onActivity }: { u: AdminUser; onActivity: () => void }) {
+type RoleChoice = 'none' | 'admin' | 'super';
+const roleOf = (u: AdminUser): RoleChoice => (!u.is_admin ? 'none' : u.admin_role === 'admin' ? 'admin' : 'super');
+
+/** Super Admin: atur peran akun lain dan menu yang boleh dibuka Admin. */
+function RoleEditor({ u, onChange }: { u: AdminUser; onChange: (u: AdminUser) => void }) {
+  const [open, setOpen] = useState(false);
+  const [role, setRole] = useState<RoleChoice>(roleOf(u));
+  const [perms, setPerms] = useState<AdminArea[]>(u.admin_permissions ?? []);
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState('');
+  const current = roleOf(u);
+  const revoking = role === 'none' && current !== 'none';
+
+  const save = async () => {
+    if (role === 'admin' && perms.length === 0) return setErr('Pilih minimal satu menu.');
+    const who = u.full_name ? `${u.full_name} (${u.email})` : u.email;
+    const msg =
+      role === 'none'
+        ? `Cabut semua akses admin ${who}?`
+        : role === 'super'
+          ? `Jadikan ${who} Super Admin? Akun ini bisa membuka semua menu dan mengatur admin lain.`
+          : `Jadikan ${who} Admin dengan menu: ${ADMIN_AREAS.filter((a) => perms.includes(a.key))
+              .map((a) => a.label)
+              .join(', ')}?`;
+    if (!window.confirm(msg)) return;
+    setBusy(true);
+    setErr('');
+    try {
+      await setAdminRole(u.id, role === 'none' ? null : role, role === 'admin' ? perms : []);
+      onChange({
+        ...u,
+        is_admin: role !== 'none',
+        admin_role: role === 'none' ? null : role,
+        admin_permissions: role === 'admin' ? perms : [],
+      });
+      setOpen(false);
+    } catch (e) {
+      const m = (e as Error).message;
+      setErr(/admin_set_admin|schema cache|does not exist/i.test(m) ? 'Jalankan dulu supabase/migrations/0013_peran_admin.sql di SQL Editor Supabase.' : m);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  if (!open) {
+    return (
+      <button
+        type="button"
+        onClick={() => setOpen(true)}
+        className="flex h-9 cursor-pointer items-center gap-1.5 self-start rounded-xl border border-line bg-white px-3 text-xs font-bold"
+      >
+        <ShieldCheck aria-hidden size={15} className="text-pine" /> {current === 'none' ? 'Jadikan admin' : 'Atur peran admin'}
+      </button>
+    );
+  }
+  return (
+    <div className="flex flex-col gap-2 rounded-xl border border-line bg-cream/30 p-3 text-[12px]">
+      <p className="m-0 text-[13px] font-extrabold">Peran akun</p>
+      <div className="flex flex-wrap gap-3">
+        {(
+          [
+            ['none', 'Bukan admin'],
+            ['admin', 'Admin (menu tertentu)'],
+            ['super', 'Super Admin'],
+          ] as [RoleChoice, string][]
+        ).map(([v, l]) => (
+          <label key={v} className="flex items-center gap-1.5">
+            <input type="radio" name={`peran-${u.id}`} checked={role === v} onChange={() => setRole(v)} /> {l}
+          </label>
+        ))}
+      </div>
+      {role === 'admin' && (
+        <fieldset className="m-0 flex flex-wrap gap-x-4 gap-y-1.5 border-0 p-0">
+          <legend className="mb-1 text-[11px] font-semibold text-muted">Menu yang boleh dibuka</legend>
+          {ADMIN_AREAS.map((a) => (
+            <label key={a.key} className="flex items-center gap-1.5">
+              <input
+                type="checkbox"
+                checked={perms.includes(a.key)}
+                onChange={(e) => setPerms((p) => (e.target.checked ? [...p, a.key] : p.filter((x) => x !== a.key)))}
+              />
+              {a.label}
+            </label>
+          ))}
+        </fieldset>
+      )}
+      {role === 'super' && <p className="m-0 text-[11px] text-muted">Super Admin membuka semua menu dan bisa mengatur admin lain.</p>}
+      {err && <p className="m-0 text-[11px] font-semibold text-[#9B1C14]">Gagal: {err}</p>}
+      <div className="flex gap-2">
+        <button
+          type="button"
+          onClick={save}
+          disabled={busy}
+          className={`flex h-9 cursor-pointer items-center gap-1.5 rounded-xl border-0 px-4 text-xs font-bold text-white disabled:opacity-60 ${revoking ? 'bg-[#9B1C14]' : 'bg-ink'}`}
+        >
+          {revoking ? <ShieldOff aria-hidden size={15} /> : <ShieldCheck aria-hidden size={15} />}
+          {busy ? 'Menyimpan…' : 'Simpan peran'}
+        </button>
+        <button
+          type="button"
+          onClick={() => {
+            setOpen(false);
+            setRole(current);
+            setPerms(u.admin_permissions ?? []);
+            setErr('');
+          }}
+          className="h-9 cursor-pointer rounded-xl border border-line bg-white px-3 text-xs font-bold"
+        >
+          Batal
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function UserCard({ u, onActivity, onChange }: { u: AdminUser; onActivity: () => void; onChange: (u: AdminUser) => void }) {
+  const { user: me, isSuperAdmin } = useAuth();
   const [state, setState] = useState<'idle' | 'busy' | 'sent' | 'error'>('idle');
   const [err, setErr] = useState('');
+  const isMe = me?.id === u.id;
   const reset = async () => {
     if (!window.confirm(`Kirim email atur ulang kata sandi ke ${u.email}?`)) return;
     setState('busy');
@@ -539,7 +657,11 @@ function UserCard({ u, onActivity }: { u: AdminUser; onActivity: () => void }) {
         <div className="min-w-0">
           <p className="m-0 flex flex-wrap items-center gap-1.5 text-sm font-extrabold">
             {u.full_name || '(tanpa nama)'}
-            {u.is_admin && <span className="rounded-md bg-ink px-1.5 py-px text-[9px] font-extrabold text-white">ADMIN</span>}
+            {u.is_admin && (
+              <span className="rounded-md bg-ink px-1.5 py-px text-[9px] font-extrabold text-white">
+                {u.admin_role === 'admin' ? 'ADMIN' : 'SUPER ADMIN'}
+              </span>
+            )}
             {!u.email_confirmed_at && <span className="rounded-md bg-cream px-1.5 py-px text-[9px] font-extrabold text-[#6B4A0C]">BELUM KONFIRMASI</span>}
           </p>
           <p className="m-0 mt-1 flex items-center gap-1.5 text-[13px] break-all">
@@ -597,6 +719,8 @@ function UserCard({ u, onActivity }: { u: AdminUser; onActivity: () => void }) {
         )}
         {state === 'error' && <p className="m-0 w-full text-[11px] font-semibold text-[#9B1C14]">Gagal: {err}</p>}
       </div>
+      {isSuperAdmin && !isMe && <RoleEditor u={u} onChange={onChange} />}
+      {isSuperAdmin && isMe && <p className="m-0 text-[11px] font-semibold text-muted">Akun Anda (Super Admin). Peran akun sendiri tidak bisa diubah.</p>}
     </li>
   );
 }
@@ -702,7 +826,7 @@ function Users() {
         <Card className="overflow-hidden">
           <ul className="m-0 list-none p-0">
             {rows.map((u) => (
-              <UserCard key={u.id} u={u} onActivity={() => setActivityOf(u)} />
+              <UserCard key={u.id} u={u} onActivity={() => setActivityOf(u)} onChange={(n) => setRows((r) => r.map((x) => (x.id === n.id ? n : x)))} />
             ))}
           </ul>
         </Card>
@@ -720,7 +844,7 @@ function Users() {
         </button>
       )}
       <p className="m-0 px-1 text-[11px] leading-snug text-muted">
-        No. HP & lokasi diisi pengguna sendiri saat mendaftar atau di Profil. Tombol reset mengirim tautan ke email pengguna; kata sandi tidak pernah terlihat oleh admin.
+        No. HP & lokasi diisi pengguna sendiri saat mendaftar atau di Profil. Tombol reset mengirim tautan ke email pengguna; kata sandi tidak pernah terlihat oleh admin. Super Admin mengatur siapa yang menjadi admin dan menu apa saja yang boleh dibuka; peran akun sendiri tidak bisa diubah.
       </p>
     </>
   );
@@ -728,51 +852,69 @@ function Users() {
 
 type Tab = 'overview' | 'users' | 'logs' | 'roaming' | 'store' | 'content' | 'saran';
 const TABS: Tab[] = ['overview', 'users', 'logs', 'roaming', 'store', 'content', 'saran'];
+/** Menu (hak) yang dibutuhkan tiap tab. */
+const TAB_AREA: Record<Tab, AdminArea> = {
+  overview: 'statistik',
+  users: 'pengguna',
+  logs: 'statistik',
+  roaming: 'roaming',
+  store: 'store',
+  content: 'konten',
+  saran: 'saran',
+};
 
 export default function AdminPage() {
-  const { user, isAdmin, loading } = useAuth();
+  const { user, isAdmin, isSuperAdmin, adminCan, loading } = useAuth();
   const [params] = useSearchParams();
   const initial = params.get('tab') as Tab | null;
-  const [tab, setTab] = useState<Tab>(initial && TABS.includes(initial) ? initial : 'overview');
+  const [picked, setTab] = useState<Tab>(initial && TABS.includes(initial) ? initial : 'overview');
+  const allowed = TABS.filter((t) => adminCan(TAB_AREA[t]));
+  const tab: Tab = allowed.includes(picked) ? picked : (allowed[0] ?? 'overview');
   const [storePending, setStorePending] = useState(0);
   const [saranBaru, setSaranBaru] = useState(0);
   const [roamingPending, setRoamingPending] = useState(0);
   useEffect(() => {
     if (!isAdmin) return;
-    countSaranBaru().then(setSaranBaru);
-    adminCountPending().then(setRoamingPending);
-    adminCountStorePending().then(setStorePending);
-  }, [isAdmin, tab]);
+    if (adminCan('saran')) countSaranBaru().then(setSaranBaru);
+    if (adminCan('roaming')) adminCountPending().then(setRoamingPending);
+    if (adminCan('store')) adminCountStorePending().then(setStorePending);
+  }, [isAdmin, adminCan, tab]);
 
   return (
     <>
-      <PageHeader title="Dasbor Admin" subtitle="Statistik & log pengunjung Haramain Life">
+      <PageHeader title="Dasbor Admin" subtitle={isAdmin ? (isSuperAdmin ? 'Super Admin · Haramain Life' : 'Admin · Haramain Life') : 'Haramain Life'}>
         {isAdmin && (
           <DarkSegmented<Tab>
             label="Bagian dasbor"
             value={tab}
             onChange={setTab}
-            options={[
-              { value: 'overview', label: 'Ringkasan' },
-              { value: 'users', label: 'Pengguna' },
-              { value: 'logs', label: 'Log' },
-              { value: 'roaming', label: roamingPending ? `Roaming (${roamingPending})` : 'Roaming' },
-              { value: 'store', label: storePending ? `Store (${storePending})` : 'Store' },
-              { value: 'content', label: 'Konten' },
-              { value: 'saran', label: saranBaru ? `Saran (${saranBaru})` : 'Saran' },
-            ]}
+            options={(
+              [
+                { value: 'overview', label: 'Ringkasan' },
+                { value: 'users', label: 'Pengguna' },
+                { value: 'logs', label: 'Log' },
+                { value: 'roaming', label: roamingPending ? `Roaming (${roamingPending})` : 'Roaming' },
+                { value: 'store', label: storePending ? `Store (${storePending})` : 'Store' },
+                { value: 'content', label: 'Konten' },
+                { value: 'saran', label: saranBaru ? `Saran (${saranBaru})` : 'Saran' },
+              ] as { value: Tab; label: string }[]
+            ).filter((o) => allowed.includes(o.value))}
           />
         )}
       </PageHeader>
       <Page>
         {loading ? (
           <div className="h-40 animate-pulse rounded-[20px] bg-line" role="status" aria-label="Memuat" />
+        ) : user && isAdmin && allowed.length === 0 ? (
+          <Card className="p-6 text-center">
+            <p className="m-0 text-sm text-muted">Akun admin ini belum diberi menu. Minta Super Admin mengaturnya di tab Pengguna.</p>
+          </Card>
         ) : !user || !isAdmin ? (
           <Card className="flex flex-col items-center gap-3 p-6 text-center">
             <ShieldAlert aria-hidden size={36} className="text-gold-nav" />
             <p className="m-0 text-base font-extrabold">Khusus admin</p>
             <p className="m-0 text-sm text-muted">
-              {user ? 'Akun ini belum terdaftar sebagai admin. Tambahkan lewat SQL di Supabase (lihat docs/SUPABASE.md bagian 5).' : 'Masuk dengan akun admin untuk melihat dasbor.'}
+              {user ? 'Akun ini belum terdaftar sebagai admin. Minta Super Admin menjadikan akun Anda admin di tab Pengguna, atau tambahkan lewat SQL (lihat docs/SUPABASE.md bagian 5).' : 'Masuk dengan akun admin untuk melihat dasbor.'}
             </p>
             {!user && (
               <Link to="/masuk?next=%2Fadmin" className="flex h-11 items-center rounded-full bg-gold px-5 text-sm font-extrabold text-ink">
