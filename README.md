@@ -75,10 +75,10 @@ docs/SUPABASE.md           Panduan penyiapan Supabase
 
 ## Riwayat perubahan
 
-### Dasbor admin: paket roaming & kelola admin
+### Dasbor admin: paket roaming & peran admin
 
 - Tab **Roaming → Atur harga & paket**: tambah paket baru (operator, kuota, masa aktif, harga), ubah kuota & masa aktif, tandai "Terbaik", dikelompokkan per operator. Paket tidak dihapus agar riwayat pesanan utuh.
-- Tab **Pengguna**: tombol **Jadikan admin** / **Cabut admin** (tidak bisa mencabut diri sendiri). SQL: `0013_kelola_admin.sql`.
+- Peran **Super Admin** & **Admin**: Super Admin mengatur peran dan menu tiap admin di tab **Pengguna** (Statistik & log, Pengguna, Roaming, Store, Konten, Saran); tab dasbor dan aturan keamanan database mengikuti hak tersebut. SQL: `0013_peran_admin.sql` (admin lama otomatis jadi Super Admin).
 
 ### Sejarah Kota Makkah & Madinah
 

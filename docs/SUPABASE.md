@@ -84,9 +84,13 @@ Jalankan `supabase/migrations/0006_quran_tadarus.sql`. File ini membuat tabel `q
 
 Jalankan `supabase/migrations/0007_saran_pengembangan.sql`. File ini membuat tabel `saran`. Siapa pun (tamu maupun pengguna masuk) bisa mengirim saran dari halaman Profil, tetapi hanya admin yang bisa membaca, mengubah status, dan menghapusnya (dasbor admin → tab **Saran**). Batas kiriman: 5 saran per pengguna per hari, dan 60 saran tamu per jam secara keseluruhan.
 
-### Kelola admin dari dasbor
+### Peran admin: Super Admin & Admin
 
-Jalankan `supabase/migrations/0013_kelola_admin.sql`. File ini hanya menambah fungsi `admin_set_admin`, tidak mengubah data. Setelah itu admin bisa menjadikan akun lain admin atau mencabutnya di dasbor admin → tab **Pengguna**, tanpa SQL. Admin tidak bisa mencabut status admin akunnya sendiri, jadi selalu tersisa minimal satu admin. Admin pertama tetap ditambahkan lewat SQL di bagian 5.
+Jalankan `supabase/migrations/0013_peran_admin.sql`. Admin yang sudah ada otomatis menjadi **Super Admin**, jadi tidak ada yang kehilangan akses.
+
+- **Super Admin**: membuka semua menu dan mengatur admin lain di dasbor admin → tab **Pengguna** → **Atur peran admin**.
+- **Admin**: hanya membuka menu yang dicentang Super Admin: Statistik & log, Pengguna, Roaming, Store, Konten, Saran. Batas ini juga dijaga aturan keamanan database, bukan hanya tampilan.
+- Peran akun sendiri tidak bisa diubah dari dasbor, jadi selalu tersisa minimal satu Super Admin. Akun yang ditambahkan lewat SQL di bagian 5 menjadi Super Admin.
 
 ## Keamanan kunci
 

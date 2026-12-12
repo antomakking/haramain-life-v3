@@ -261,7 +261,8 @@ function ComingSoon() {
 }
 
 export default function RoamingPage() {
-  const { isAdmin, loading } = useAuth();
+  const { adminCan, loading } = useAuth();
+  const isAdmin = adminCan('roaming');
   if (loading) return <PageHeader title="…" />;
   return isAdmin ? <RoamingShop /> : <ComingSoon />;
 }

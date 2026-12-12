@@ -82,7 +82,8 @@ function CopyBtn({ text, lang }: { text: string; lang: 'id' | 'en' }) {
 }
 
 export default function RoamingOrderPage() {
-  const { isAdmin, loading } = useAuth();
+  const { adminCan, loading } = useAuth();
+  const isAdmin = adminCan('roaming');
   if (loading) return <PageHeader title="…" />;
   // Sementara hanya admin (fitur belum dirilis untuk umum)
   if (!isAdmin) return <Navigate to="/roaming" replace />;

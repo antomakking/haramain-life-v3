@@ -276,7 +276,7 @@ export default function HomePage() {
   const sirahDone = Math.min(new Set(sirahProg.done).size, SIRAH_TOTAL);
   const { t, lang, setLang } = useI18n();
   const { city } = useAppState();
-  const { user, displayName, isAdmin } = useAuth();
+  const { user, displayName, adminCan } = useAuth();
   const now = useNow(1000 * 15);
   const next = nextPrayer(city, now);
   const left = remaining(next.time, now);
@@ -372,7 +372,7 @@ export default function HomePage() {
       <nav aria-label="Menu" className="grid grid-cols-4 gap-x-2.5 gap-y-[22px] px-5 pt-[26px]">
         {menus.map(({ to, label, Icon, badge: base }) => {
           // Paket Roaming sementara hanya untuk admin; pengguna lain melihat label SEGERA.
-          const badge: Badge | undefined = to === '/roaming' ? (isAdmin ? 'new' : 'soon') : base;
+          const badge: Badge | undefined = to === '/roaming' ? (adminCan('roaming') ? 'new' : 'soon') : base;
           return (
           <Link key={to} to={to === '/live' ? `/live/${city}` : to} className="flex flex-col items-center gap-2">
             <span className="relative flex h-16 w-16 items-center justify-center rounded-[20px] border border-line bg-white">

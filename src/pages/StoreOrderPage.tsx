@@ -108,7 +108,8 @@ function CopyBtn({ text, lang, dark }: { text: string; lang: 'id' | 'en'; dark?:
 }
 
 export default function StoreOrderPage() {
-  const { isAdmin, loading } = useAuth();
+  const { adminCan, loading } = useAuth();
+  const isAdmin = adminCan('store');
   if (loading) return <PageHeader title="…" />;
   // Sementara hanya admin (fitur belum dirilis untuk umum)
   if (!isAdmin) return <Navigate to="/store" replace />;

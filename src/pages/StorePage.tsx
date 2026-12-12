@@ -108,7 +108,8 @@ export function ProductThumb({ p, className = 'h-[120px]', iconSize = 44 }: { p:
 }
 
 export default function StorePage() {
-  const { isAdmin, loading } = useAuth();
+  const { adminCan, loading } = useAuth();
+  const isAdmin = adminCan('store');
   const { t } = useI18n();
   if (loading) return <PageHeader title={t('store_title')} back={false} />;
   return isAdmin ? <StoreShop /> : <ComingSoon />;
