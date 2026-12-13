@@ -307,6 +307,7 @@ export default function ProfilePage() {
 
 /** Pintasan ke Dasbor Agen, hanya untuk akun yang terdaftar sebagai agen roaming. */
 function AgentCard() {
+  const { adminCan } = useAuth();
   const [agent, setAgent] = useState<MyAgent | null | undefined>(undefined);
   useEffect(() => {
     fetchMyAgent()
@@ -314,6 +315,7 @@ function AgentCard() {
       .catch(() => setAgent(undefined));
   }, []);
   if (agent === undefined) return null;
+  if (agent === null && !adminCan('roaming')) return null;
   if (agent === null)
     return (
       <Link to="/daftar-agen" className="flex min-h-14 items-center gap-3 rounded-[20px] bg-cream px-4 font-extrabold">
