@@ -9,6 +9,7 @@ import { Card, Chips } from '../../components/ui';
 import RoamingAgentAdmin from './RoamingAgentAdmin';
 import {
   STATUS_LABEL,
+  adminFetchApplications,
   adminFetchOrders,
   adminSetStatus,
   adminCreatePackage,
@@ -347,6 +348,12 @@ export default function RoamingAdmin() {
   const [err, setErr] = useState<string | null>(null);
   const [showPkg, setShowPkg] = useState(false);
   const [showAgents, setShowAgents] = useState(false);
+  const [pendingApps, setPendingApps] = useState(0);
+  useEffect(() => {
+    adminFetchApplications('menunggu')
+      .then((r) => setPendingApps(r.length))
+      .catch(() => setPendingApps(0));
+  }, [showAgents]);
 
   const load = useCallback(() => {
     setErr(null);
@@ -408,6 +415,7 @@ export default function RoamingAdmin() {
         className="flex h-11 cursor-pointer items-center justify-center gap-1.5 rounded-2xl border border-ink bg-white text-sm font-bold"
       >
         {showAgents ? 'Sembunyikan' : 'Lihat'} agen & komisi
+        {pendingApps > 0 && <span className="rounded-full bg-gold px-2 text-[11px] font-extrabold">{pendingApps} pendaftar baru</span>}
       </button>
       {showAgents && <RoamingAgentAdmin />}
       <p className="m-0 px-1 text-[11px] leading-snug text-muted">

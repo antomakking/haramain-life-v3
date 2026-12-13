@@ -436,3 +436,78 @@ export function isoDate(addDays = 0): string {
 export function waLink(text: string, to = CS_WHATSAPP) {
   return `https://wa.me/${to}?text=${encodeURIComponent(text)}`;
 }
+
+/* ---------- Pendaftaran agen (migrasi 0018_pendaftaran_agen.sql) ---------- */
+
+export type AgentBackground = 'jamaah' | 'pembimbing' | 'travel' | 'konter' | 'lainnya';
+export type ApplicationStatus = 'menunggu' | 'disetujui' | 'ditolak';
+
+export const AGENT_BACKGROUNDS: { value: AgentBackground; id: string; en: string }[] = [
+  { value: 'jamaah', id: 'Jamaah / alumni', en: 'Pilgrim / alumni' },
+  { value: 'pembimbing', id: 'Pembimbing / ustadz', en: 'Guide / teacher' },
+  { value: 'travel', id: 'Travel / biro', en: 'Travel agency' },
+  { value: 'konter', id: 'Toko / konter HP', en: 'Phone shop' },
+  { value: 'lainnya', id: 'Lainnya', en: 'Other' },
+];
+
+export interface AgentApplication {
+  id: string;
+  user_id: string;
+  user_email?: string | null;
+  name: string;
+  phone: string;
+  city: string;
+  background: AgentBackground;
+  plan: string | null;
+  wanted_code: string | null;
+  status: ApplicationStatus;
+  admin_note: string | null;
+  agent_id: string | null;
+  reviewed_at: string | null;
+  created_at: string;
+}
+
+/** Pendaftaran terbaru milik akun yang sedang masuk (null = belum pernah mendaftar). */
+export async function fetchMyApplication(): Promise<AgentApplication | null> {
+  const { data, error } = await supabase.from('agent_applications').select('*').order('created_at', { ascending: false }).limit(1);
+  if (error) throw rpcError(error);
+  return ((data ?? []) as AgentApplication[])[0] ?? null;
+}
+
+export async function submitAgentApplication(input: {
+  name: string;
+  phone: string;
+  city: string;
+  background: AgentBackground;
+  plan?: string;
+  wantedCode?: string;
+}): Promise<void> {
+  const { error } = await supabase.rpc('submit_agent_application', {
+    p_name: input.name.trim(),
+    p_phone: input.phone,
+    p_city: input.city.trim(),
+    p_background: input.background,
+    p_plan: input.plan?.trim() || null,
+    p_wanted_code: input.wantedCode ? normalizeAgentCode(input.wantedCode) : null,
+  });
+  if (error) throw rpcError(error);
+}
+
+export async function adminFetchApplications(status: ApplicationStatus | 'semua' = 'menunggu'): Promise<AgentApplication[]> {
+  const { data, error } = await supabase.rpc('admin_agent_applications', { p_status: status });
+  if (error) throw rpcError(error);
+  return (data ?? []) as AgentApplication[];
+}
+
+/** Setujui (buat kode agen & hubungkan akun) atau tolak pendaftaran. */
+export async function adminReviewApplication(input: { id: string; approve: boolean; code?: string; commission?: number; note?: string }): Promise<string | null> {
+  const { data, error } = await supabase.rpc('admin_review_agent_application', {
+    p_id: input.id,
+    p_approve: input.approve,
+    p_code: input.code ? normalizeAgentCode(input.code) : null,
+    p_commission: input.commission ?? DEFAULT_AGENT_COMMISSION,
+    p_note: input.note?.trim() || null,
+  });
+  if (error) throw rpcError(error);
+  return (data as string | null) ?? null;
+}

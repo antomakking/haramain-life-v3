@@ -30,6 +30,7 @@ const DuaPage = lazy(() => import('./pages/DuaPage'));
 const RoamingPage = lazy(() => import('./pages/RoamingPage'));
 const RoamingOrderPage = lazy(() => import('./pages/RoamingOrderPage'));
 const AgentDashboardPage = lazy(() => import('./pages/AgentDashboardPage'));
+const AgentRegisterPage = lazy(() => import('./pages/AgentRegisterPage'));
 const StoreOrderPage = lazy(() => import('./pages/StoreOrderPage'));
 const KajianPage = lazy(() => import('./pages/KajianPage'));
 const BelajarPage = lazy(() => import('./pages/BelajarPage'));
@@ -76,6 +77,7 @@ export default function App() {
         <Route path="doa/:cat" element={<Lazy><DuaPage /></Lazy>} />
         <Route path="roaming" element={<Lazy><RoamingPage /></Lazy>} />
         <Route path="agen/:code" element={<Lazy><RoamingPage /></Lazy>} />
+        <Route path="daftar-agen" element={<Lazy><AgentRegisterPage /></Lazy>} />
         <Route path="panduan" element={<Lazy><PanduanPage /></Lazy>} />
         <Route path="panduan/:slug" element={<Lazy><PanduanPage /></Lazy>} />
         <Route path="belajar/:jenis" element={<Lazy><BelajarPage /></Lazy>} />

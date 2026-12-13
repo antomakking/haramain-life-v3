@@ -5,21 +5,22 @@
  * Data pembeli diringkas (nama depan & 4 digit akhir nomor). Lihat 0017_dasbor_agen.sql.
  */
 import { useCallback, useEffect, useState } from 'react';
-import { Check, Copy, Loader2, MessageCircle, RefreshCw, Share2, Wallet } from 'lucide-react';
+import { Link } from 'react-router';
+import { Check, Copy, Loader2, RefreshCw, Share2, UserPlus, Wallet } from 'lucide-react';
 import { useI18n, pick } from '../i18n';
 import { PageHeader } from '../components/PageHeader';
 import { Card, Chips, Page, SectionTitle } from '../components/ui';
-import { STATUS_LABEL, agentLink, fetchMyAgent, fetchMyAgentOrders, rupiah, waLink, type AgentOrder, type MyAgent } from '../lib/roaming';
+import { STATUS_LABEL, agentLink, fetchMyAgent, fetchMyAgentOrders, rupiah, type AgentOrder, type MyAgent } from '../lib/roaming';
 
 const L = {
   title: { id: 'Dasbor Agen', en: 'Agent Dashboard' },
   sub: { id: 'Transaksi & komisi roaming lewat tautan Anda', en: 'Roaming sales & commission through your link' },
   notAgent: { id: 'Akun ini belum terdaftar sebagai agen', en: 'This account is not registered as an agent' },
   notAgentDesc: {
-    id: 'Untuk menjadi agen roaming Haramain Life, hubungi admin dan sebutkan email akun Anda.',
-    en: 'To become a Haramain Life roaming agent, contact an admin and share your account email.',
+    id: 'Daftar jadi agen Haramain Life: bagikan tautan pribadi Anda dan dapatkan komisi dari setiap transaksi lewat tautan itu.',
+    en: 'Apply to become a Haramain Life agent: share your personal link and earn commission on every purchase made through it.',
   },
-  contact: { id: 'Hubungi admin via WhatsApp', en: 'Contact an admin on WhatsApp' },
+  apply: { id: 'Daftar jadi agen', en: 'Apply to be an agent' },
   inactive: { id: 'Agen nonaktif: tautan Anda sementara tidak mencatat komisi. Hubungi admin.', en: 'Agent inactive: your link is not recording commission for now. Contact an admin.' },
   link: { id: 'Tautan agen Anda', en: 'Your agent link' },
   linkHelp: {
@@ -158,14 +159,9 @@ export default function AgentDashboardPage() {
             </span>
             <h2 className="m-0 text-lg leading-snug font-extrabold">{pick(L.notAgent, lang)}</h2>
             <p className="m-0 text-[13px] leading-relaxed text-sub">{pick(L.notAgentDesc, lang)}</p>
-            <a
-              href={waLink("Assalamu'alaikum, saya ingin menjadi agen roaming Haramain Life.")}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="mt-1 flex h-12 items-center justify-center gap-2 rounded-2xl bg-gold text-sm font-extrabold text-ink no-underline"
-            >
-              <MessageCircle aria-hidden size={18} /> {pick(L.contact, lang)}
-            </a>
+            <Link to="/daftar-agen" className="mt-1 flex h-12 items-center justify-center gap-2 rounded-2xl bg-gold text-sm font-extrabold text-ink no-underline">
+              <UserPlus aria-hidden size={18} /> {pick(L.apply, lang)}
+            </Link>
           </section>
         </Page>
       </>
