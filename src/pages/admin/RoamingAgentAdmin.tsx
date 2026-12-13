@@ -5,11 +5,14 @@
  * admin membayar agen sendiri lalu menandainya di sini. Lihat migrasi 0016_agen_roaming.sql.
  */
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
-import { Check, ChevronDown, ChevronUp, Copy, Loader2, MessageCircle, Pencil, Plus, RefreshCw } from 'lucide-react';
+import { Check, ChevronDown, ChevronUp, Copy, Loader2, MessageCircle, Pencil, Plus, RefreshCw, UserPlus, X } from 'lucide-react';
 import { Card } from '../../components/ui';
 import {
+  AGENT_BACKGROUNDS,
   DEFAULT_AGENT_COMMISSION,
   adminFetchAgentOrders,
+  adminFetchApplications,
+  adminReviewApplication,
   adminFetchCommissions,
   adminMarkCommissionPaid,
   adminSaveAgent,
@@ -20,6 +23,7 @@ import {
   rupiah,
   toIntlPhone,
   waLink,
+  type AgentApplication,
   type AgentCommission,
   type RoamingOrder,
 } from '../../lib/roaming';
@@ -276,6 +280,118 @@ function AgentRow({ a, onChanged, onEdit }: { a: AgentCommission; onChanged: (ms
   );
 }
 
+/** Satu pendaftaran agen yang menunggu: setujui (buat kode) atau tolak. */
+function ApplicationRow({ p, onDone }: { p: AgentApplication; onDone: (msg: string) => void }) {
+  const [code, setCode] = useState(normalizeAgentCode(p.wanted_code || p.name.split(' ')[0] || '').slice(0, 20));
+  const [commission, setCommission] = useState(String(DEFAULT_AGENT_COMMISSION));
+  const [note, setNote] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+  const bg = AGENT_BACKGROUNDS.find((b) => b.value === p.background)?.id ?? p.background;
+
+  const review = async (approve: boolean) => {
+    const cm = Math.round(Number(commission));
+    if (approve && !agentCodeOk(code)) return setErr('Kode agen 3–20 huruf/angka, tanpa spasi.');
+    if (approve && !(cm >= 0 && cm <= 10_000_000)) return setErr('Komisi per nomor tidak valid.');
+    if (!approve && !window.confirm(`Tolak pendaftaran ${p.name}?${note.trim() ? `\n\nCatatan untuk pendaftar: ${note.trim()}` : ''}`)) return;
+    setBusy(true);
+    setErr(null);
+    try {
+      const c = await adminReviewApplication({ id: p.id, approve, code, commission: cm, note });
+      onDone(approve ? `${p.name} disetujui sebagai agen ${c}. Dasbor Agen sudah terhubung ke akunnya.` : `Pendaftaran ${p.name} ditolak.`);
+    } catch (x) {
+      setErr((x as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const welcome =
+    `Assalamu'alaikum ${p.name}, pendaftaran agen Haramain Life Anda sudah disetujui. ` +
+    `Kode agen: ${code}. Tautan agen Anda: ${agentLink(code)}. Pantau transaksi & komisi di menu Profil → Dasbor Agen.`;
+
+  return (
+    <div className="flex flex-col gap-2 border-b border-line-soft px-3 py-2.5 text-[12px] last:border-b-0">
+      <div>
+        <p className="m-0 text-[13px] font-extrabold">{p.name}</p>
+        <p className="m-0 text-[11px] text-muted">
+          0{p.phone.slice(2)} · {p.city} · {bg} · daftar {when(p.created_at)}
+        </p>
+        <p className="m-0 text-[11px] text-muted">Akun: {p.user_email ?? '—'}</p>
+        {p.plan && <p className="m-0 mt-1 rounded-lg bg-sand px-2 py-1.5 text-[11px]">Rencana promosi: {p.plan}</p>}
+      </div>
+      <div className="flex flex-wrap items-center gap-2">
+        <input
+          aria-label="Kode agen baru"
+          value={code}
+          maxLength={20}
+          onChange={(e) => setCode(normalizeAgentCode(e.target.value))}
+          className={`${inputCls} w-32 font-mono uppercase`}
+        />
+        <label className="flex items-center gap-1">
+          Komisi/nomor
+          <input
+            aria-label="Komisi per nomor (Rp)"
+            type="number"
+            min={0}
+            step={1000}
+            value={commission}
+            onChange={(e) => setCommission(e.target.value)}
+            className={`${inputCls} w-24 text-right tabular-nums`}
+          />
+        </label>
+      </div>
+      <input aria-label="Catatan" placeholder="Catatan (opsional; tampil ke pendaftar bila ditolak)" value={note} maxLength={300} onChange={(e) => setNote(e.target.value)} className={`${inputCls} w-full`} />
+      {err && <p className="m-0 text-[11px] font-semibold text-[#9B1C14]">{err}</p>}
+      <div className="flex flex-wrap gap-1.5">
+        <button type="button" disabled={busy} onClick={() => review(true)} className={`${btn} border-0 bg-pine text-white`}>
+          {busy ? <Loader2 aria-hidden size={14} className="animate-spin" /> : <Check aria-hidden size={14} />} Setujui jadi agen
+        </button>
+        <button type="button" disabled={busy} onClick={() => review(false)} className={`${btn} border border-line bg-white`}>
+          <X aria-hidden size={14} /> Tolak
+        </button>
+        <a href={waLink(welcome, p.phone)} target="_blank" rel="noopener noreferrer" className={`${btn} border border-line bg-white text-ink no-underline`}>
+          <MessageCircle aria-hidden size={14} /> WA pendaftar
+        </a>
+      </div>
+    </div>
+  );
+}
+
+function ApplicationsPanel({ onChanged }: { onChanged: (msg: string) => void }) {
+  const [rows, setRows] = useState<AgentApplication[] | null>(null);
+  const [err, setErr] = useState<string | null>(null);
+  const load = useCallback(() => {
+    setErr(null);
+    adminFetchApplications('menunggu')
+      .then(setRows)
+      .catch((e: Error) => setErr(e.message));
+  }, []);
+  useEffect(load, [load]);
+  const done = (m: string) => {
+    load();
+    onChanged(m);
+  };
+  return (
+    <div className="border-b border-line">
+      <p className="m-0 flex items-center gap-1.5 px-3 pt-2.5 text-[13px] font-extrabold">
+        <UserPlus aria-hidden size={15} /> Pendaftaran agen {rows && rows.length > 0 && <span className="rounded-full bg-gold px-2 text-[11px]">{rows.length}</span>}
+      </p>
+      {err && (
+        <p className="m-0 px-3 pt-1 text-[11px] font-semibold text-[#9B1C14]">
+          {err}
+          {/agent_applications|admin_agent_applications|does not exist|schema cache/i.test(err) && ' — jalankan supabase/migrations/0018_pendaftaran_agen.sql di SQL Editor Supabase.'}
+        </p>
+      )}
+      {!rows && !err && <p className="m-0 px-3 py-2 text-[11px] text-muted">Memuat pendaftaran…</p>}
+      {rows && rows.length === 0 && <p className="m-0 px-3 pt-1 pb-2.5 text-[11px] text-muted">Tidak ada pendaftaran yang menunggu. Calon agen mendaftar di /daftar-agen.</p>}
+      {rows?.map((p) => (
+        <ApplicationRow key={p.id} p={p} onDone={done} />
+      ))}
+    </div>
+  );
+}
+
 export default function RoamingAgentAdmin() {
   const [rows, setRows] = useState<AgentCommission[] | null>(null);
   const [err, setErr] = useState<string | null>(null);
@@ -312,6 +428,7 @@ export default function RoamingAgentAdmin() {
           <RefreshCw aria-hidden size={14} />
         </button>
       </div>
+      <ApplicationsPanel onChanged={done} />
       {editRow ? <AgentForm key={editRow.agent_id} edit={editRow} onDone={done} onCancel={() => setEditing(null)} /> : <AgentForm onDone={done} />}
       {err && (
         <p className="m-0 px-3 pt-2 text-[11px] font-semibold text-[#9B1C14]">

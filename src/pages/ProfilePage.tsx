@@ -307,13 +307,24 @@ export default function ProfilePage() {
 
 /** Pintasan ke Dasbor Agen, hanya untuk akun yang terdaftar sebagai agen roaming. */
 function AgentCard() {
-  const [agent, setAgent] = useState<MyAgent | null>(null);
+  const [agent, setAgent] = useState<MyAgent | null | undefined>(undefined);
   useEffect(() => {
     fetchMyAgent()
       .then(setAgent)
-      .catch(() => setAgent(null));
+      .catch(() => setAgent(undefined));
   }, []);
-  if (!agent) return null;
+  if (agent === undefined) return null;
+  if (agent === null)
+    return (
+      <Link to="/daftar-agen" className="flex min-h-14 items-center gap-3 rounded-[20px] bg-cream px-4 font-extrabold">
+        <Wallet aria-hidden size={20} className="text-pine" />
+        <span className="flex flex-1 flex-col text-sm">
+          Jadi Agen Haramain Life
+          <span className="text-[11px] font-semibold text-muted">Bagikan tautan, dapatkan komisi</span>
+        </span>
+        <ChevronRight aria-hidden size={18} />
+      </Link>
+    );
   return (
     <Link to="/dasbor-agen" className="flex min-h-14 items-center gap-3 rounded-[20px] bg-cream px-4 font-extrabold">
       <Wallet aria-hidden size={20} className="text-pine" />
