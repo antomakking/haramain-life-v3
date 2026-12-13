@@ -407,9 +407,6 @@ export default function AgentRegisterPage() {
           </span>
           <h2 className="m-0 text-xl leading-snug font-extrabold">{pick(L.heroTitle, lang)}</h2>
           <p className="m-0 text-[13px] leading-relaxed text-sub">{pick(L.heroDesc, lang)}</p>
-          <p className="m-0 text-[13px] font-bold text-gold">
-            {rupiah(PROGRAM.roamingCommission)} {pick(L.perNumber, lang)} · Roaming
-          </p>
           <button
             type="button"
             onClick={() => formRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
