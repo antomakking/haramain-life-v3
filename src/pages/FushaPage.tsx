@@ -1,12 +1,12 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Link, Navigate, useParams } from 'react-router';
-import { Award, BookOpenText, Check, ChevronLeft, ChevronRight, GraduationCap, Info, MessagesSquare, Play, RotateCcw, Square, X } from 'lucide-react';
+import { Award, BookOpenText, Check, ChevronLeft, ChevronRight, GraduationCap, Info, Lock, MessagesSquare, Play, RotateCcw, Square, X } from 'lucide-react';
 import { pick, useI18n } from '../i18n';
 import { PageHeader } from '../components/PageHeader';
 import { Card, DarkSegmented, Page, SectionTitle } from '../components/ui';
 import { NoVoiceNote, SpeakButton, useSpeech, type Speech } from '../components/ArabicSpeech';
 import { findLevel, findUnit, LEVELS, levelExam, PASS_SCORE, shuffle, unitQuestions, type Level, type Question, type Unit } from '../data/fusha';
-import { levelDoneCount, markMaterialRead, resetLevel, saveExamScore, saveQuizScore, toggleCanDo, unitDone, useFusha } from '../lib/fushaProgress';
+import { examOpen, levelDoneCount, levelOpen, markMaterialRead, prevLevel, resetLevel, saveExamScore, saveQuizScore, toggleCanDo, unitDone, unitOpen, useFusha } from '../lib/fushaProgress';
 
 const S = {
   title: { id: 'Belajar Fusha A1–C2', en: 'Learn Fusha A1–C2' },
@@ -18,15 +18,21 @@ const S = {
   },
   howT: { id: 'Cara belajar', en: 'How to study' },
   how: {
-    id: 'Baca materi, ulangi kosakata di latihan kartu, lalu kerjakan kuis. Unit tuntas bila nilai kuis minimal 70. Setelah semua unit tuntas, ikuti ujian jenjang. Progres tersimpan di akun Anda.',
-    en: 'Read the lesson, review with flashcards, then take the quiz. A unit is complete at 70 or above. Then take the level exam. Progress is saved to your account.',
+    id: 'Belajar dimulai dari A1, unit 1. Baca materi, ulangi kosakata di latihan kartu, lalu kerjakan kuis. Unit berikutnya terbuka setelah kuis unit ini lulus dengan nilai minimal 70. Ujian jenjang terbuka setelah semua unit tuntas, dan jenjang berikutnya terbuka setelah ujian jenjang lulus dengan nilai minimal 70. Progres tersimpan di akun Anda.',
+    en: 'Start at A1, unit 1. Read the lesson, review with flashcards, then take the quiz. The next unit opens once this quiz scores 70 or above. The level exam opens after every unit is complete, and the next level opens once the exam scores 70 or above. Progress is saved to your account.',
   },
   units: { id: '{k}/{n} unit tuntas', en: '{k}/{n} units complete' },
   exam: { id: 'Ujian jenjang', en: 'Level exam' },
   examSub: { id: '20 soal dari semua unit · lulus ≥ 70', en: '20 questions from all units · pass ≥ 70' },
   examBest: { id: 'Nilai terbaik {s}', en: 'Best score {s}' },
   examPassed: { id: 'Lulus jenjang {c}', en: 'Passed {c}' },
-  examHint: { id: 'Sebaiknya tuntaskan semua unit dulu.', en: 'Best taken after finishing every unit.' },
+  examHint: { id: 'Terkunci. Tuntaskan semua unit dulu ({k}/{n}).', en: 'Locked. Finish every unit first ({k}/{n}).' },
+  levelLocked: { id: 'Terkunci. Lulus ujian {c} dulu (nilai 70 ke atas).', en: 'Locked. Pass the {c} exam first (70 or above).' },
+  unitLocked: { id: 'Terkunci. Lulus kuis unit {n} dulu (nilai 70 ke atas).', en: 'Locked. Pass the unit {n} quiz first (70 or above).' },
+  nextOpen: { id: 'Unit berikutnya sudah terbuka.', en: 'The next unit is now open.' },
+  examNowOpen: { id: 'Semua unit tuntas. Ujian jenjang sudah terbuka.', en: 'Every unit is complete. The level exam is now open.' },
+  levelNowOpen: { id: 'Jenjang {c} sudah terbuka.', en: 'Level {c} is now open.' },
+  topLevel: { id: 'Ini jenjang tertinggi. Bārakallāhu fīk!', en: 'This is the highest level. Well done!' },
   canDo: { id: 'Saya bisa…', en: 'I can…' },
   canDoSub: { id: 'Centang yang sudah Anda kuasai', en: 'Tick what you can already do' },
   unitList: { id: 'Unit', en: 'Units' },
@@ -75,6 +81,7 @@ const S = {
   backAll: { id: 'Kembali ke semua jenjang', en: 'Back to all levels' },
   reset: { id: 'Hapus progres jenjang ini', en: 'Reset this level' },
   resetAsk: { id: 'Hapus semua nilai dan centang di jenjang {c}?', en: 'Clear every score and tick in level {c}?' },
+  resetRelock: { id: ' Jenjang sesudahnya akan terkunci lagi sampai ujian ini lulus kembali.', en: ' Later levels will lock again until this exam is passed again.' },
   backArabic: { id: 'Kembali ke Bahasa Arab', en: 'Back to Arabic' },
 } satisfies Record<string, { id: string; en: string }>;
 
@@ -140,6 +147,23 @@ function FushaHome() {
             const done = levelDoneCount(p, ids);
             const exam = p.x[l.id];
             const passed = (exam ?? 0) >= PASS_SCORE;
+            if (!levelOpen(p, l.id)) {
+              return (
+                <div key={l.id} aria-disabled="true" className="flex items-center gap-3.5 rounded-[20px] border border-line bg-white opacity-60 p-3.5">
+                  <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-[16px] bg-line text-[18px] font-extrabold text-muted">{l.code}</span>
+                  <span className="min-w-0 flex-1">
+                    <span className="flex items-baseline justify-between gap-2">
+                      <span className="text-[15px] font-extrabold text-muted">{l.name}</span>
+                      <span dir="rtl" lang="ar" className="truncate font-arabic text-[15px] text-muted">
+                        {l.nameAr}
+                      </span>
+                    </span>
+                    <span className="mt-0.5 block text-xs leading-snug text-muted">{fill(pick(S.levelLocked, lang), { c: prevLevel(l.id)?.code ?? '' })}</span>
+                  </span>
+                  <Lock aria-label="Terkunci" size={18} className="shrink-0 text-muted" />
+                </div>
+              );
+            }
             return (
               <Link key={l.id} to={`/bahasa-arab/fusha/${l.id}`} className="flex items-center gap-3.5 rounded-[20px] border border-line bg-white p-3.5 text-inherit no-underline">
                 <span className={`flex h-14 w-14 shrink-0 flex-col items-center justify-center rounded-[16px] ${passed ? 'bg-gold text-ink' : 'bg-ink text-white'}`}>
@@ -199,6 +223,18 @@ function LevelView({ level }: { level: Level }) {
             {level.units.map((u, i) => {
               const st = p.u[u.id];
               const ok = unitDone(p, u.id);
+              if (!unitOpen(p, level.id, u.id)) {
+                return (
+                  <div key={u.id} aria-disabled="true" className="flex items-center gap-3.5 rounded-[20px] border border-line bg-white opacity-60 p-3.5">
+                    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[13px] bg-line text-[15px] font-extrabold text-muted">{i + 1}</span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-[14px] font-extrabold text-muted">{u.title}</span>
+                      <span className="block text-[11px] font-semibold text-muted">{fill(pick(S.unitLocked, lang), { n: i })}</span>
+                    </span>
+                    <Lock aria-label="Terkunci" size={18} className="shrink-0 text-muted" />
+                  </div>
+                );
+              }
               return (
                 <Link key={u.id} to={`/bahasa-arab/fusha/${level.id}/${u.id}`} className="flex items-center gap-3.5 rounded-[20px] border border-line bg-white p-3.5 text-inherit no-underline">
                   <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-[13px] text-[15px] font-extrabold ${ok ? 'bg-pine text-white' : 'bg-mint text-pine'}`}>
@@ -220,6 +256,18 @@ function LevelView({ level }: { level: Level }) {
           </div>
         </section>
 
+        {!examOpen(p, level.id) ? (
+          <div aria-disabled="true" className="flex items-center gap-3.5 rounded-[22px] border border-line bg-white opacity-60 p-4">
+            <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-[18px] bg-line text-muted">
+              <GraduationCap aria-hidden size={28} />
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block text-[15px] font-extrabold text-muted">{pick(S.exam, lang)}</span>
+              <span className="block text-xs text-muted">{fill(pick(S.examHint, lang), { k: done, n: level.units.length })}</span>
+            </span>
+            <Lock aria-label="Terkunci" size={20} className="shrink-0 text-muted" />
+          </div>
+        ) : (
         <Link to={`/bahasa-arab/fusha/${level.id}/ujian`} className="flex items-center gap-3.5 rounded-[22px] bg-ink p-4 text-white no-underline">
           <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-[18px] bg-gold text-ink">
             <GraduationCap aria-hidden size={28} />
@@ -231,10 +279,10 @@ function LevelView({ level }: { level: Level }) {
                 ? (exam >= PASS_SCORE ? fill(pick(S.examPassed, lang), { c: level.code }) + ' · ' : '') + fill(pick(S.examBest, lang), { s: exam })
                 : pick(S.examSub, lang)}
             </span>
-            {done < level.units.length && exam == null && <span className="mt-1 block text-[11px] text-sub">{pick(S.examHint, lang)}</span>}
           </span>
           <ChevronRight aria-hidden size={20} className="shrink-0 text-gold" />
         </Link>
+        )}
 
         <section>
           <SectionTitle right={<span className="text-xs font-bold text-muted">{`${ticked.length}/${level.canDo.length}`}</span>}>{pick(S.canDo, lang)}</SectionTitle>
@@ -267,7 +315,8 @@ function LevelView({ level }: { level: Level }) {
           <button
             type="button"
             onClick={() => {
-              if (window.confirm(fill(pick(S.resetAsk, lang), { c: level.code }))) resetLevel(level.id, ids);
+              const relock = (exam ?? -1) >= PASS_SCORE && level.id !== 'c2' ? pick(S.resetRelock, lang) : '';
+              if (window.confirm(fill(pick(S.resetAsk, lang), { c: level.code }) + relock)) resetLevel(level.id, ids);
             }}
             className="flex cursor-pointer items-center justify-center gap-1.5 border-0 bg-transparent py-2 text-sm font-bold text-muted"
           >
@@ -587,7 +636,7 @@ function DarkSegmentedLight<T extends string>({ label, value, onChange, options 
 }
 
 /* ---------- Kuis & ujian ---------- */
-function QuizRunner({ make, onScore, best }: { make: () => Question[]; onScore: (s: number) => void; best?: number }) {
+function QuizRunner({ make, onScore, best, passNote }: { make: () => Question[]; onScore: (s: number) => void; best?: number; passNote?: string }) {
   const { lang } = useI18n();
   const build = () => make().map((q) => ({ q, opts: shuffle(q.opts) }));
   const [qs, setQs] = useState(build);
@@ -607,6 +656,7 @@ function QuizRunner({ make, onScore, best }: { make: () => Question[]; onScore: 
         <span className={`flex h-16 w-16 items-center justify-center rounded-full ${pass ? 'bg-gold text-ink' : 'bg-sand text-ink'}`}>{pass ? <Award aria-hidden size={30} /> : <RotateCcw aria-hidden size={26} />}</span>
         <p className="m-0 text-[22px] font-extrabold">{fill(pick(S.score, lang), { s: result })}</p>
         <p className="m-0 text-[13px] leading-snug">{pick(pass ? S.passed : S.failed, lang)}</p>
+        {pass && passNote && <p className="m-0 text-[13px] font-bold leading-snug text-pine">{passNote}</p>}
         {best != null && <p className="m-0 text-xs text-muted">{fill(pick(S.best, lang), { s: Math.max(best, result) })}</p>}
         <button
           type="button"
@@ -739,7 +789,14 @@ function UnitView({ level, unit }: { level: Level; unit: Unit }) {
         <NoVoiceNote sp={sp} lang={lang} />
         {tab === 'm' && <MaterialTab unit={unit} sp={sp} onDone={() => switchTab('p')} />}
         {tab === 'p' && <PracticeTab unit={unit} sp={sp} onQuiz={() => switchTab('q')} />}
-        {tab === 'q' && <QuizRunner make={() => unitQuestions(unit)} onScore={(s) => saveQuizScore(unit.id, s)} best={p.u[unit.id]?.q} />}
+        {tab === 'q' && (
+          <QuizRunner
+            make={() => unitQuestions(unit)}
+            onScore={(s) => saveQuizScore(unit.id, s)}
+            best={p.u[unit.id]?.q}
+            passNote={next ? pick(S.nextOpen, lang) : examOpen(p, level.id) ? pick(S.examNowOpen, lang) : undefined}
+          />
+        )}
 
         <div className="grid grid-cols-2 gap-2.5">
           {prev ? (
@@ -749,7 +806,15 @@ function UnitView({ level, unit }: { level: Level; unit: Unit }) {
           ) : (
             <span />
           )}
-          {next ? (
+          {next && !unitOpen(p, level.id, next.id) ? (
+            <span aria-disabled="true" className="flex h-12 items-center justify-center gap-1 rounded-2xl border border-line bg-white opacity-60 text-[13px] font-extrabold text-muted">
+              <Lock aria-hidden size={15} /> {pick(S.nextUnit, lang)}
+            </span>
+          ) : !next && !examOpen(p, level.id) ? (
+            <span aria-disabled="true" className="flex h-12 items-center justify-center gap-1 rounded-2xl border border-line bg-white opacity-60 text-[13px] font-extrabold text-muted">
+              <Lock aria-hidden size={15} /> {pick(S.exam, lang)}
+            </span>
+          ) : next ? (
             <Link to={`/bahasa-arab/fusha/${level.id}/${next.id}`} className="flex h-12 items-center justify-center gap-1 rounded-2xl border border-line bg-white text-[13px] font-extrabold text-ink no-underline">
               {pick(S.nextUnit, lang)} <ChevronRight aria-hidden size={16} />
             </Link>
@@ -771,11 +836,17 @@ function ExamView({ level }: { level: Level }) {
   const { lang } = useI18n();
   const p = useFusha();
   const make = useMemo(() => () => levelExam(level), [level]);
+  const nextLevel = LEVELS[LEVELS.indexOf(level) + 1];
   return (
     <>
       <PageHeader title={`${pick(S.exam, lang)} ${level.code}`} subtitle={pick(S.examSub, lang)} />
       <Page>
-        <QuizRunner make={make} onScore={(s) => saveExamScore(level.id, s)} best={p.x[level.id]} />
+        <QuizRunner
+          make={make}
+          onScore={(s) => saveExamScore(level.id, s)}
+          best={p.x[level.id]}
+          passNote={nextLevel ? fill(pick(S.levelNowOpen, lang), { c: nextLevel.code }) : pick(S.topLevel, lang)}
+        />
         <Link to={`/bahasa-arab/fusha/${level.id}`} className="flex items-center justify-center gap-1 py-2 text-sm font-bold text-pine no-underline">
           {fill(pick(S.backLevel, lang), { c: level.code })} <ChevronRight aria-hidden size={16} />
         </Link>
@@ -789,10 +860,20 @@ export default function FushaPage() {
   if (!lv) return <FushaHome />;
   const level = findLevel(lv);
   if (!level) return <Navigate to="/bahasa-arab/fusha" replace />;
+  return <Guarded level={level} un={un} />;
+}
+
+/** Hanya membuka jenjang, unit, dan ujian yang sudah terbuka; selain itu kembali ke halaman di atasnya. */
+function Guarded({ level, un }: { level: Level; un?: string }) {
+  const p = useFusha();
+  if (!levelOpen(p, level.id)) return <Navigate to="/bahasa-arab/fusha" replace />;
   if (!un) return <LevelView level={level} />;
-  if (un === 'ujian') return <ExamView key={level.id} level={level} />;
+  if (un === 'ujian') {
+    if (!examOpen(p, level.id)) return <Navigate to={`/bahasa-arab/fusha/${level.id}`} replace />;
+    return <ExamView key={level.id} level={level} />;
+  }
   const unit = findUnit(level, un);
-  if (!unit) return <Navigate to={`/bahasa-arab/fusha/${level.id}`} replace />;
+  if (!unit || !unitOpen(p, level.id, unit.id)) return <Navigate to={`/bahasa-arab/fusha/${level.id}`} replace />;
   return <UnitView key={unit.id} level={level} unit={unit} />;
 }
 
