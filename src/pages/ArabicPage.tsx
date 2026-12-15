@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import { useMemo, useState, useSyncExternalStore } from 'react';
 import { Link, Navigate, useParams } from 'react-router';
 import {
   BedDouble,
@@ -7,6 +7,7 @@ import {
   Check,
   ChevronRight,
   Ear,
+  GraduationCap,
   Hash,
   HeartPulse,
   Info,
@@ -22,7 +23,6 @@ import {
   Sparkles,
   Square,
   UtensilsCrossed,
-  Volume2,
   X,
   type LucideIcon,
 } from 'lucide-react';
@@ -30,6 +30,7 @@ import { pick, useI18n, type Lang } from '../i18n';
 import { ALL_PHRASES, CATEGORIES, DIALOGS, HEARD, type ArabMode, type Phrase, type Variant } from '../data/bahasaArab';
 import { PageHeader } from '../components/PageHeader';
 import { Card, DarkSegmented, Page, SectionTitle } from '../components/ui';
+import { NoVoiceNote, SpeakButton, useSpeech, type Speech } from '../components/ArabicSpeech';
 
 type T = { id: string; en: string };
 const S = {
@@ -70,6 +71,8 @@ const S = {
   done: { id: 'Semua frasa di set ini sudah hafal. Mā syā Allāh!', en: 'You know every phrase in this set!' },
   reset: { id: 'Ulangi dari awal', en: 'Start over' },
   progress: { id: '{k}/{n} hafal', en: '{k}/{n} learnt' },
+  fushaT: { id: 'Belajar Fusha A1–C2', en: 'Learn Fusha A1–C2' },
+  fushaSub: { id: 'Kursus bahasa Arab baku berjenjang: kosakata, nahwu-sharaf, bacaan, kuis', en: 'Graded standard Arabic course: vocabulary, grammar, reading, quizzes' },
 } satisfies Record<string, T>;
 
 const fill = (s: string, v: Record<string, string | number>) => s.replace(/\{(\w+)\}/g, (_, k) => String(v[k] ?? ''));
@@ -154,115 +157,6 @@ function useKnown(): Set<string> {
       return new Set<string>();
     }
   }, [raw]);
-}
-
-/* ---------- Suara (Text-to-Speech peramban) ---------- */
-const canSpeak = typeof window !== 'undefined' && 'speechSynthesis' in window;
-
-/** Nama suara Arab laki-laki yang umum di Windows/Edge, macOS/iOS & Android. */
-const MALE_VOICE = /hamed|naayf|shakir|fahed|zayed|omar|taim|hamdan|moaz|maged|tarik|bassel|rami|majed|male|ard-|arz-/i;
-
-function arabicVoice(): SpeechSynthesisVoice | undefined {
-  const ar = window.speechSynthesis.getVoices().filter((v) => v.lang.toLowerCase().startsWith('ar'));
-  return ar.find((v) => MALE_VOICE.test(v.name) || MALE_VOICE.test(v.voiceURI)) ?? ar.find((v) => v.lang === 'ar-SA') ?? ar[0];
-}
-
-/** Audio suara laki-laki dari server (Gemini TTS, di-cache). */
-const ttsUrl = (text: string) => `/api/tts?t=${encodeURIComponent(text.trim())}`;
-
-function useSpeech() {
-  const [playing, setPlaying] = useState<string | null>(null);
-  const [noVoice, setNoVoice] = useState(false);
-  const queue = useRef<{ id: string; text: string }[]>([]);
-  const audio = useRef<HTMLAudioElement | null>(null);
-  // Bila server suara gagal (mis. kuota habis), pakai suara perangkat untuk sisa sesi.
-  const serverDown = useRef(false);
-
-  const stop = useCallback(() => {
-    queue.current = [];
-    if (audio.current) {
-      audio.current.onended = audio.current.onerror = null;
-      audio.current.pause();
-    }
-    if (canSpeak) window.speechSynthesis.cancel();
-    setPlaying(null);
-  }, []);
-
-  const speakDevice = useCallback((item: { id: string; text: string }, next: () => void) => {
-    if (!canSpeak) {
-      setNoVoice(true);
-      queue.current = [];
-      setPlaying(null);
-      return;
-    }
-    const u = new SpeechSynthesisUtterance(item.text);
-    u.lang = 'ar-SA';
-    const v = arabicVoice();
-    if (v) u.voice = v;
-    else if (window.speechSynthesis.getVoices().length > 0) setNoVoice(true);
-    u.rate = 0.85;
-    u.pitch = 0.9;
-    u.onend = () => next();
-    u.onerror = () => {
-      queue.current = [];
-      setPlaying(null);
-    };
-    window.speechSynthesis.speak(u);
-  }, []);
-
-  const next = useCallback(() => {
-    const item = queue.current.shift();
-    if (!item) {
-      setPlaying(null);
-      return;
-    }
-    setPlaying(item.id);
-    if (serverDown.current) return speakDevice(item, next);
-    const a = audio.current ?? (audio.current = new Audio());
-    a.onended = () => next();
-    a.onerror = () => {
-      serverDown.current = true;
-      speakDevice(item, next);
-    };
-    a.src = ttsUrl(item.text);
-    a.play().catch(() => {
-      a.onerror = null;
-      serverDown.current = true;
-      speakDevice(item, next);
-    });
-  }, [speakDevice]);
-
-  const play = useCallback(
-    (items: { id: string; text: string }[]) => {
-      stop();
-      queue.current = [...items];
-      next();
-    },
-    [next, stop],
-  );
-
-  useEffect(() => () => stop(), [stop]);
-  return { playing, play, stop, noVoice };
-}
-type Speech = ReturnType<typeof useSpeech>;
-
-function SpeakButton({ id, text, sp, lang }: { id: string; text: string; sp: Speech; lang: Lang }) {
-  const on = sp.playing === id;
-  return (
-    <button
-      type="button"
-      onClick={() => (on ? sp.stop() : sp.play([{ id, text }]))}
-      aria-label={pick(on ? S.stop : S.listen, lang)}
-      className={`flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full border-0 ${on ? 'bg-gold text-ink' : 'bg-mint text-pine'}`}
-    >
-      {on ? <Square aria-hidden size={16} fill="currentColor" /> : <Volume2 aria-hidden size={18} />}
-    </button>
-  );
-}
-
-function NoVoiceNote({ sp, lang }: { sp: Speech; lang: Lang }) {
-  if (!sp.noVoice) return null;
-  return <p className="m-0 rounded-2xl bg-sand px-3.5 py-2.5 text-xs leading-snug text-ink">{pick(S.noVoice, lang)}</p>;
 }
 
 function ModeToggle() {
@@ -392,6 +286,17 @@ function Home() {
                 </span>
               </span>
               <ChevronRight aria-hidden size={20} className="shrink-0 text-gold" />
+            </Link>
+
+            <Link to="/bahasa-arab/fusha" className="flex items-center gap-3.5 rounded-[22px] border border-line bg-white p-4 text-inherit no-underline">
+              <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-[18px] bg-mint text-pine">
+                <GraduationCap aria-hidden size={28} />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block text-[15px] font-extrabold">{pick(S.fushaT, lang)}</span>
+                <span className="block text-xs leading-snug text-muted">{pick(S.fushaSub, lang)}</span>
+              </span>
+              <ChevronRight aria-hidden size={20} className="shrink-0 text-muted" />
             </Link>
 
             <section>

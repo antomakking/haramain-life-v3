@@ -11,6 +11,7 @@ export const PROGRESS_KEYS = {
   pendamping_haji: 'haramain_pendamping_haji',
   pendamping_umrah: 'haramain_pendamping_umrah',
   baca_sirah: 'haramain_baca_sirah',
+  belajar_fusha: 'haramain_belajar_fusha',
 } as const;
 export type ProgressKey = keyof typeof PROGRESS_KEYS;
 
@@ -58,6 +59,7 @@ function announce() {
   // Pemberitahuan khusus yang sudah didengar hook masing-masing
   window.dispatchEvent(new CustomEvent('haramain-pendamping'));
   window.dispatchEvent(new CustomEvent('haramain-read-progress', { detail: 'sirah' }));
+  window.dispatchEvent(new Event('haramain-fusha'));
 }
 
 async function push(keys: ProgressKey[]): Promise<void> {
