@@ -31,6 +31,7 @@ import { ALL_PHRASES, CATEGORIES, DIALOGS, HEARD, type ArabMode, type Phrase, ty
 import { PageHeader } from '../components/PageHeader';
 import { Card, DarkSegmented, Page, SectionTitle } from '../components/ui';
 import { NoVoiceNote, SpeakButton, useSpeech, type Speech } from '../components/ArabicSpeech';
+import { useAuth } from '../state/Auth';
 
 type T = { id: string; en: string };
 const S = {
@@ -72,6 +73,7 @@ const S = {
   reset: { id: 'Ulangi dari awal', en: 'Start over' },
   progress: { id: '{k}/{n} hafal', en: '{k}/{n} learnt' },
   fushaT: { id: 'Belajar Fusha A1–C2', en: 'Learn Fusha A1–C2' },
+  fushaSoon: { id: 'Segera', en: 'Soon' },
   fushaSub: { id: 'Kursus bahasa Arab baku berjenjang: kosakata, nahwu-sharaf, bacaan, kuis', en: 'Graded standard Arabic course: vocabulary, grammar, reading, quizzes' },
 } satisfies Record<string, T>;
 
@@ -222,6 +224,7 @@ const norm = (s: string) =>
 /* ---------- Halaman utama ---------- */
 function Home() {
   const { lang } = useI18n();
+  const { isAdmin } = useAuth();
   const sp = useSpeech();
   const known = useKnown();
   const [q, setQ] = useState('');
@@ -293,7 +296,10 @@ function Home() {
                 <GraduationCap aria-hidden size={28} />
               </span>
               <span className="min-w-0 flex-1">
-                <span className="block text-[15px] font-extrabold">{pick(S.fushaT, lang)}</span>
+                <span className="flex items-center gap-2 text-[15px] font-extrabold">
+                  {pick(S.fushaT, lang)}
+                  {!isAdmin && <span className="rounded-lg bg-[#FFF1D6] px-2 py-0.5 text-[10px] font-extrabold text-[#8A5A00]">{pick(S.fushaSoon, lang)}</span>}
+                </span>
                 <span className="block text-xs leading-snug text-muted">{pick(S.fushaSub, lang)}</span>
               </span>
               <ChevronRight aria-hidden size={20} className="shrink-0 text-muted" />

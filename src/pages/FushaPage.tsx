@@ -64,6 +64,11 @@ const S = {
   pLogin: { id: 'Masuk dulu untuk mengajukan ujian praktik, karena penguji perlu menghubungi Anda.', en: 'Sign in to request the practical exam, so the examiner can reach you.' },
   pLoginBtn: { id: 'Masuk', en: 'Sign in' },
   loading: { id: 'Memuat…', en: 'Loading…' },
+  soon: { id: 'Segera hadir', en: 'Coming soon' },
+  soonDesc: {
+    id: 'Kursus bahasa Arab fusha berjenjang A1–C2 sedang kami siapkan: materi per unit, kuis, ujian tertulis, dan ujian praktik bersama penguji. Insya Allah segera dibuka untuk umum.',
+    en: 'A graded A1–C2 standard Arabic course is on its way: lessons, quizzes, a written exam and a practical exam with an examiner. It will open to everyone soon, in shā\' Allāh.',
+  },
   examHint: { id: 'Terkunci. Tuntaskan semua unit dulu ({k}/{n}).', en: 'Locked. Finish every unit first ({k}/{n}).' },
   levelLocked: { id: 'Terkunci. Lulus ujian tertulis dan ujian praktik {c} dulu.', en: 'Locked. Pass the {c} written and practical exams first.' },
   unitLocked: { id: 'Terkunci. Lulus kuis unit {n} dulu (nilai 70 ke atas).', en: 'Locked. Pass the unit {n} quiz first (70 or above).' },
@@ -1158,8 +1163,37 @@ function ExamView({ level }: { level: Level }) {
   );
 }
 
+/** Belajar Fusha masih "Segera hadir" untuk umum; hanya admin yang bisa membuka. */
+function FushaSoon() {
+  const { lang } = useI18n();
+  return (
+    <>
+      <PageHeader title={pick(S.title, lang)} subtitle={pick(S.sub, lang)} />
+      <Page>
+        <section className="flex flex-col gap-3 rounded-[22px] bg-ink p-5 text-white">
+          <div className="flex items-center justify-between">
+            <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gold">
+              <GraduationCap aria-hidden size={24} className="text-ink" />
+            </span>
+            <span className="rounded-lg border border-gold/60 px-2.5 py-1 text-[11px] font-extrabold tracking-wider text-gold">{pick(S.soon, lang)}</span>
+          </div>
+          <h2 className="m-0 text-xl leading-snug font-extrabold">{pick(S.title, lang)}</h2>
+          <p className="m-0 text-[13px] leading-relaxed text-sub">{pick(S.soonDesc, lang)}</p>
+        </section>
+        <Link to="/bahasa-arab" className="flex items-center justify-center gap-1 py-2 text-sm font-bold text-pine no-underline">
+          {pick(S.backArabic, lang)} <ChevronRight aria-hidden size={16} />
+        </Link>
+      </Page>
+    </>
+  );
+}
+
 export default function FushaPage() {
   const { level: lv, unit: un } = useParams();
+  const { isAdmin, loading } = useAuth();
+  const { lang } = useI18n();
+  if (loading) return <PageHeader title={pick(S.title, lang)} subtitle={pick(S.sub, lang)} />;
+  if (!isAdmin) return <FushaSoon />;
   if (!lv) return <FushaHome />;
   const level = findLevel(lv);
   if (!level) return <Navigate to="/bahasa-arab/fusha" replace />;
