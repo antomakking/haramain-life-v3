@@ -35,6 +35,7 @@ const StoreOrderPage = lazy(() => import('./pages/StoreOrderPage'));
 const KajianPage = lazy(() => import('./pages/KajianPage'));
 const BelajarPage = lazy(() => import('./pages/BelajarPage'));
 const ArabicPage = lazy(() => import('./pages/ArabicPage'));
+const FushaPage = lazy(() => import('./pages/FushaPage'));
 const BeritaPage = lazy(() => import('./pages/BeritaPage'));
 const FawaidPage = lazy(() => import('./pages/FawaidPage'));
 const VideoKajianPage = lazy(() => import('./pages/VideoKajianPage'));
@@ -103,6 +104,9 @@ export default function App() {
           <Route path="dasbor-agen" element={<Lazy><AgentDashboardPage /></Lazy>} />
           <Route path="store/pesanan/:id" element={<Lazy><StoreOrderPage /></Lazy>} />
           <Route path="kajian" element={<Lazy><KajianPage /></Lazy>} />
+          <Route path="bahasa-arab/fusha" element={<Lazy><FushaPage /></Lazy>} />
+          <Route path="bahasa-arab/fusha/:level" element={<Lazy><FushaPage /></Lazy>} />
+          <Route path="bahasa-arab/fusha/:level/:unit" element={<Lazy><FushaPage /></Lazy>} />
           <Route path="bahasa-arab" element={<Lazy><ArabicPage /></Lazy>} />
           <Route path="bahasa-arab/:section" element={<Lazy><ArabicPage /></Lazy>} />
           <Route path="bahasa-arab/:section/:id" element={<Lazy><ArabicPage /></Lazy>} />

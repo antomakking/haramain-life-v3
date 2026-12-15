@@ -1,10 +1,16 @@
 /**
  * GET /api/tts?t=<teks Arab>
  * Suara laki-laki untuk frasa Bahasa Arab, dibuat dengan Gemini TTS (GEMINI_API_KEY).
- * Hanya menerima teks yang ada di data frasa aplikasi (mencegah penyalahgunaan kuota).
+ * Hanya menerima teks yang ada di data frasa aplikasi dan materi Belajar Fusha (mencegah penyalahgunaan kuota).
  * Hasil WAV di-cache CDN & perangkat selama setahun, jadi tiap frasa cukup dibuat sekali.
  */
 import * as data from '../src/data/bahasaArab.js';
+import { A1 } from '../src/data/fusha/a1.js';
+import { A2 } from '../src/data/fusha/a2.js';
+import { B1 } from '../src/data/fusha/b1.js';
+import { B2 } from '../src/data/fusha/b2.js';
+import { C1 } from '../src/data/fusha/c1.js';
+import { C2 } from '../src/data/fusha/c2.js';
 
 declare const process: { env: Record<string, string | undefined> };
 
@@ -23,6 +29,16 @@ function allowedTexts(): Set<string> {
     Object.values(r).forEach(walk);
   };
   walk(data);
+  // Belajar Fusha: kosakata, contoh, baris percakapan ({ ar }) dan paragraf bacaan ({ ar: [...] })
+  const walkFusha = (o: unknown) => {
+    if (!o || typeof o !== 'object') return;
+    if (Array.isArray(o)) return o.forEach(walkFusha);
+    const r = o as Record<string, unknown>;
+    if (typeof r.ar === 'string') set.add(r.ar.trim());
+    else if (Array.isArray(r.ar)) r.ar.forEach((x) => typeof x === 'string' && set.add(x.trim()));
+    Object.values(r).forEach(walkFusha);
+  };
+  walkFusha([A1, A2, B1, B2, C1, C2]);
   allowed = set;
   return set;
 }

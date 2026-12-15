@@ -7,6 +7,8 @@ import { BELAJAR_STEP_IDS } from '../data/belajarMeta';
 import { loadBelajarDone } from '../lib/belajarProgress';
 import { EVT_PROGRESS_SYNCED } from '../lib/progressSync';
 import { SIRAH_TOTAL } from '../data/sirahMeta';
+import { FUSHA_META, FUSHA_UNIT_TOTAL } from '../data/fushaMeta';
+import { unitDone, useFusha } from '../lib/fushaProgress';
 import { useReadProgress } from '../lib/readProgress';
 import { usePendamping, type PendampingStore } from '../lib/pendamping';
 import { useI18n, type TKey } from '../i18n';
@@ -274,6 +276,8 @@ export default function HomePage() {
   const { store: umrah } = usePendamping('umrah');
   const { store: haji } = usePendamping('haji');
   const sirahDone = Math.min(new Set(sirahProg.done).size, SIRAH_TOTAL);
+  const fusha = useFusha();
+  const fushaDone = FUSHA_META.reduce((n, l) => n + l.units.filter((id) => unitDone(fusha, id)).length, 0);
   const { t, lang, setLang } = useI18n();
   const { city } = useAppState();
   const { user, displayName, adminCan } = useAuth();
@@ -408,6 +412,15 @@ export default function HomePage() {
         <CompanionCard to="/pendamping-umrah" tone={TONES.pine} Icon={Footprints} title={t('pu_title')} store={umrah} idle={t('comp_umrah_desc')} />
       </section>
       <FeatureCard to="/bahasa-arab" tone={TONES.gold} Icon={Languages} title={t('ar_home_title')} desc={t('ar_home_desc')} badge={t('badge_new')} />
+      <FeatureCard
+        to="/bahasa-arab/fusha"
+        tone={TONES.ink}
+        Icon={GraduationCap}
+        title={t('fusha_home_title')}
+        desc={fushaDone > 0 ? t('fusha_home_done', { n: fushaDone, total: FUSHA_UNIT_TOTAL }) : t('fusha_home_desc')}
+        badge={fushaDone > 0 ? undefined : t('badge_new')}
+        progress={fushaDone > 0 ? { n: fushaDone, total: FUSHA_UNIT_TOTAL } : undefined}
+      />
       <FeatureCard to="/ziyarah" tone={TONES.pine} Icon={MapPinned} title={t('ziy_title')} desc={t('ziy_home_desc')} />
       <FeatureCard
         to="/sirah"

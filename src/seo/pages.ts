@@ -126,6 +126,10 @@ export const STATIC_PAGES: Record<string, PageMeta> = {
     title: 'Latihan Bahasa Arab untuk Jamaah',
     description: 'Latih hafalan frasa bahasa Arab sehari-hari sebelum berangkat umroh atau haji.',
   },
+  '/bahasa-arab/fusha': {
+    title: 'Belajar Bahasa Arab Fusha A1 sampai C2',
+    description: 'Kursus bahasa Arab baku berjenjang A1–C2: kosakata berharakat, nahwu dan sharaf, bacaan, percakapan, latihan, dan kuis.',
+  },
   '/kajian': {
     title: 'Jadwal Kajian di Masjidil Haram & Masjid Nabawi',
     description: 'Jadwal majelis ilmu para ulama di Masjidil Haram dan Masjid Nabawi.',
@@ -237,6 +241,7 @@ const PATTERNS: [RegExp, (m: RegExpMatchArray) => PageMeta][] = [
   [/^\/ziyarah\/sejarah\/(makkah|madinah|taif)\/[\w-]+$/, (m) => STATIC_PAGES[`/ziyarah/sejarah/${m[1]}`]],
   [/^\/ziyarah\/[\w-]+$/, () => STATIC_PAGES['/ziyarah']],
   [/^\/sirah\/[\w-]+$/, () => STATIC_PAGES['/sirah']],
+  [/^\/bahasa-arab\/fusha\/[\w-]+(\/[\w-]+)?$/, () => STATIC_PAGES['/bahasa-arab/fusha']],
   [/^\/bahasa-arab\/(frasa|dialog)\/[\w-]+$/, () => STATIC_PAGES['/bahasa-arab']],
   [/^\/berita\/[^/]+$/, () => STATIC_PAGES['/berita']],
   [
