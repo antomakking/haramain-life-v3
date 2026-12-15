@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from 'react';
 import { notifyProgressChanged } from './progressSync';
 import { FUSHA_META } from '../data/fushaMeta';
+import { praktikPassed } from './fushaPraktik';
 
 /**
  * Progres Belajar Fusha A1–C2, disimpan di perangkat dan di akun (user_progress, kunci belajar_fusha).
@@ -141,7 +142,8 @@ export const levelDoneCount = (p: FushaProgress, unitIds: string[]) => unitIds.f
 
 /* ---------- Kunci berjenjang ----------
  * Belajar dibuka berurutan dari dasar:
- * - A1 selalu terbuka; jenjang berikutnya terbuka setelah ujian jenjang sebelumnya lulus (examPassed).
+ * - A1 selalu terbuka; jenjang berikutnya terbuka setelah jenjang sebelumnya lulus (levelPassed):
+ *   ujian tertulis lulus (examPassed) dan ujian praktik dinilai lulus oleh penguji admin.
  * - Di dalam jenjang, unit 1 terbuka; unit berikutnya terbuka setelah kuis unit sebelumnya tuntas (≥ PASS).
  * - Ujian jenjang terbuka setelah semua unit di jenjang itu tuntas.
  */
@@ -153,11 +155,16 @@ export function prevLevel(levelId: string) {
   return i > 0 ? FUSHA_META[i - 1] : undefined;
 }
 
+/** Jenjang lulus penuh: ujian tertulis lulus dan ujian praktik lulus. */
+export function levelPassed(p: FushaProgress, levelId: string): boolean {
+  return examPassed(p.e[levelId]) && praktikPassed(levelId);
+}
+
 export function levelOpen(p: FushaProgress, levelId: string): boolean {
   const i = levelIndex(levelId);
   if (i < 0) return false;
   if (i === 0) return true;
-  return examPassed(p.e[FUSHA_META[i - 1].id]);
+  return levelPassed(p, FUSHA_META[i - 1].id);
 }
 
 export function unitOpen(p: FushaProgress, levelId: string, unitId: string): boolean {

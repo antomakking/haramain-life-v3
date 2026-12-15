@@ -11,8 +11,8 @@ export interface Profile {
   location: string | null;
 }
 
-/** Menu Dasbor Admin yang bisa diberikan Super Admin ke Admin (SQL 0013). */
-export type AdminArea = 'statistik' | 'pengguna' | 'roaming' | 'store' | 'konten' | 'saran';
+/** Menu Dasbor Admin yang bisa diberikan Super Admin ke Admin (SQL 0013; 'fusha' dari SQL 0020). */
+export type AdminArea = 'statistik' | 'pengguna' | 'roaming' | 'store' | 'konten' | 'saran' | 'fusha';
 export const ADMIN_AREAS: { key: AdminArea; label: string }[] = [
   { key: 'statistik', label: 'Statistik & log' },
   { key: 'pengguna', label: 'Pengguna' },
@@ -20,6 +20,7 @@ export const ADMIN_AREAS: { key: AdminArea; label: string }[] = [
   { key: 'store', label: 'Store' },
   { key: 'konten', label: 'Konten' },
   { key: 'saran', label: 'Saran' },
+  { key: 'fusha', label: 'Ujian Fusha' },
 ];
 
 interface AdminAccess {

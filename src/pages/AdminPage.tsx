@@ -11,12 +11,14 @@ import { downloadCsv, fetchDashboard, fetchOrphanProofs, removeOrphanProofs, typ
 import { whatsappUrl } from '../lib/phone';
 import ContentAdmin from './admin/ContentAdmin';
 import SaranAdmin from './admin/SaranAdmin';
+import FushaAdmin from './admin/FushaAdmin';
 import UserActivity from './admin/UserActivity';
 import RoamingAdmin from './admin/RoamingAdmin';
 import StoreAdmin from './admin/StoreAdmin';
 import { adminCountStorePending } from '../lib/store';
 import { adminCountPending } from '../lib/roaming';
 import { countSaranBaru } from '../lib/saran';
+import { adminCountPraktikMenunggu } from '../lib/fushaPraktik';
 import { PageHeader } from '../components/PageHeader';
 import { Card, Chips, DarkSegmented, Page, SectionTitle } from '../components/ui';
 
@@ -850,8 +852,8 @@ function Users() {
   );
 }
 
-type Tab = 'overview' | 'users' | 'logs' | 'roaming' | 'store' | 'content' | 'saran';
-const TABS: Tab[] = ['overview', 'users', 'logs', 'roaming', 'store', 'content', 'saran'];
+type Tab = 'overview' | 'users' | 'logs' | 'roaming' | 'store' | 'content' | 'saran' | 'fusha';
+const TABS: Tab[] = ['overview', 'users', 'logs', 'roaming', 'store', 'content', 'saran', 'fusha'];
 /** Menu (hak) yang dibutuhkan tiap tab. */
 const TAB_AREA: Record<Tab, AdminArea> = {
   overview: 'statistik',
@@ -861,6 +863,7 @@ const TAB_AREA: Record<Tab, AdminArea> = {
   store: 'store',
   content: 'konten',
   saran: 'saran',
+  fusha: 'fusha',
 };
 
 export default function AdminPage() {
@@ -873,11 +876,13 @@ export default function AdminPage() {
   const [storePending, setStorePending] = useState(0);
   const [saranBaru, setSaranBaru] = useState(0);
   const [roamingPending, setRoamingPending] = useState(0);
+  const [fushaMenunggu, setFushaMenunggu] = useState(0);
   useEffect(() => {
     if (!isAdmin) return;
     if (adminCan('saran')) countSaranBaru().then(setSaranBaru);
     if (adminCan('roaming')) adminCountPending().then(setRoamingPending);
     if (adminCan('store')) adminCountStorePending().then(setStorePending);
+    if (adminCan('fusha')) adminCountPraktikMenunggu().then(setFushaMenunggu);
   }, [isAdmin, adminCan, tab]);
 
   return (
@@ -897,6 +902,7 @@ export default function AdminPage() {
                 { value: 'store', label: storePending ? `Store (${storePending})` : 'Store' },
                 { value: 'content', label: 'Konten' },
                 { value: 'saran', label: saranBaru ? `Saran (${saranBaru})` : 'Saran' },
+                { value: 'fusha', label: fushaMenunggu ? `Ujian Fusha (${fushaMenunggu})` : 'Ujian Fusha' },
               ] as { value: Tab; label: string }[]
             ).filter((o) => allowed.includes(o.value))}
           />
@@ -930,6 +936,8 @@ export default function AdminPage() {
           <ContentAdmin />
         ) : tab === 'saran' ? (
           <SaranAdmin />
+        ) : tab === 'fusha' ? (
+          <FushaAdmin />
         ) : tab === 'roaming' ? (
           <RoamingAdmin />
         ) : tab === 'store' ? (

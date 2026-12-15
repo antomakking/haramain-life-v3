@@ -1,12 +1,15 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Link, Navigate, useParams } from 'react-router';
-import { Award, BookOpenText, Check, ChevronLeft, ChevronRight, GraduationCap, Info, Lock, MessagesSquare, Play, RotateCcw, Square, X } from 'lucide-react';
+import { Award, BookOpenText, Check, ChevronLeft, ChevronRight, Clock, GraduationCap, Info, Lock, MessagesSquare, Mic, Play, RotateCcw, Square, X } from 'lucide-react';
 import { pick, useI18n } from '../i18n';
 import { PageHeader } from '../components/PageHeader';
 import { Card, DarkSegmented, Page, SectionTitle } from '../components/ui';
+import { useAuth } from '../state/Auth';
+import { isValidPhone, normalizePhone } from '../lib/phone';
+import { countWords, PRAKTIK_MIN, PRAKTIK_TUGAS, refreshPraktik, submitPraktik, usePraktik, type Praktik } from '../lib/fushaPraktik';
 import { NoVoiceNote, SpeakButton, useSpeech, type Speech } from '../components/ArabicSpeech';
 import { EXAM_SKILLS, findLevel, findUnit, LEVELS, levelExam, PASS_SCORE, shuffle, unitQuestions, type Level, type Question, type Unit } from '../data/fusha';
-import { EXAM_PASS, examOpen, examPassed, levelDoneCount, levelOpen, markMaterialRead, prevLevel, resetLevel, saveExamResult, saveQuizScore, SKILL_MIN, toggleCanDo, unitDone, unitOpen, useFusha, type ExamResult } from '../lib/fushaProgress';
+import { EXAM_PASS, examOpen, examPassed, levelDoneCount, levelOpen, levelPassed, markMaterialRead, prevLevel, resetLevel, saveExamResult, saveQuizScore, SKILL_MIN, toggleCanDo, unitDone, unitOpen, useFusha, type ExamResult } from '../lib/fushaProgress';
 
 const S = {
   title: { id: 'Belajar Fusha A1–C2', en: 'Learn Fusha A1–C2' },
@@ -18,8 +21,8 @@ const S = {
   },
   howT: { id: 'Cara belajar', en: 'How to study' },
   how: {
-    id: 'Belajar dimulai dari A1, unit 1. Baca materi, ulangi kosakata di latihan kartu, lalu kerjakan kuis. Unit berikutnya terbuka setelah kuis unit ini lulus dengan nilai minimal 70. Ujian jenjang terbuka setelah semua unit tuntas. Ujian jenjang menguji istima\' (menyimak), qira\'ah (membaca), dan kitabah (menulis); lulus bila nilai total minimal 75 dan tidak ada keterampilan di bawah 60. Setelah lulus, jenjang berikutnya terbuka. Progres tersimpan di akun Anda.',
-    en: 'Start at A1, unit 1. Read the lesson, review with flashcards, then take the quiz. The next unit opens once this quiz scores 70 or above. The level exam opens after every unit is complete. It tests listening, reading and writing; you pass with a total of 75 or above and no skill below 60. Then the next level opens. Progress is saved to your account.',
+    id: 'Belajar dimulai dari A1, unit 1. Baca materi, ulangi kosakata di latihan kartu, lalu kerjakan kuis. Unit berikutnya terbuka setelah kuis unit ini lulus dengan nilai minimal 70. Ujian jenjang terbuka setelah semua unit tuntas. Ujian jenjang punya dua bagian. Ujian tertulis menguji istima\' (menyimak), qira\'ah (membaca), dan kitabah (menulis); lulus bila nilai total minimal 75 dan tidak ada keterampilan di bawah 60. Ujian praktik terdiri dari esai sesuai jenjang dan wawancara lisan 10–15 menit bersama penguji; lulus bila nilai kalam dan esai masing-masing minimal 60. Jenjang berikutnya terbuka setelah keduanya lulus. Progres tersimpan di akun Anda.',
+    en: 'Start at A1, unit 1. Read the lesson, review with flashcards, then take the quiz. The next unit opens once this quiz scores 70 or above. The level exam opens after every unit is complete. It has two parts. The written exam tests listening, reading and writing; you pass with a total of 75 or above and no skill below 60. The practical exam is an essay for the level plus a 10–15 minute oral interview with an examiner; you pass with 60 or above for both speaking and the essay. The next level opens once both are passed. Progress is saved to your account.',
   },
   units: { id: '{k}/{n} unit tuntas', en: '{k}/{n} units complete' },
   exam: { id: 'Ujian jenjang', en: 'Level exam' },
@@ -33,9 +36,36 @@ const S = {
   examFailSkill: { id: 'Belum lulus: {k} masih di bawah 60, walau nilai totalnya cukup.', en: 'Not passed yet: {k} is below 60, even though the total is enough.' },
   examFailBoth: { id: 'Belum lulus: nilai total perlu minimal 75 dan {k} masih di bawah 60.', en: 'Not passed yet: the total must be 75 or above and {k} is below 60.' },
   examBest: { id: 'Nilai terbaik {s}', en: 'Best score {s}' },
-  examPassed: { id: 'Lulus jenjang {c}', en: 'Passed {c}' },
+  examPassed: { id: 'Lulus ujian tertulis {c}', en: 'Passed the {c} written exam' },
+  praktikNext: { id: 'Ujian tertulis lulus. Lanjutkan ke ujian praktik (esai dan wawancara) di halaman jenjang.', en: 'Written exam passed. Continue to the practical exam (essay and interview) on the level page.' },
+  pT: { id: 'Ujian praktik', en: 'Practical exam' },
+  pLocked: { id: 'Terkunci. Lulus ujian tertulis dulu.', en: 'Locked. Pass the written exam first.' },
+  pIntro: { id: 'Tulis esai di bawah, lalu kirim. Penguji akan menghubungi Anda untuk wawancara lisan sekitar {m} menit. Lulus bila nilai kalam (wawancara) dan nilai esai masing-masing minimal 60.', en: 'Write the essay below and send it. An examiner will contact you for an oral interview of about {m} minutes. You pass with 60 or above for both speaking and the essay.' },
+  pSub: { id: 'Esai {a}–{b} kata · wawancara ±{m} menit', en: 'Essay {a}–{b} words · ±{m}-minute interview' },
+  pEssayLbl: { id: 'Esai', en: 'Essay' },
+  pEdit: { id: 'Ubah esai', en: 'Edit essay' },
+  pTask: { id: 'Tugas esai', en: 'Essay task' },
+  pWords: { id: '{k} kata (diminta {a}–{b} kata)', en: '{k} words ({a}–{b} requested)' },
+  pTooShort: { id: 'Esai minimal {a} kata.', en: 'The essay needs at least {a} words.' },
+  pTooLong: { id: 'Esai maksimal {b} kata.', en: 'The essay can be at most {b} words.' },
+  pEssayPh: { id: 'اُكْتُبْ هُنَا…', en: 'اُكْتُبْ هُنَا…' },
+  pContact: { id: 'No. WhatsApp untuk dihubungi penguji', en: 'WhatsApp number for the examiner' },
+  pContactBad: { id: 'Isi nomor WhatsApp yang bisa dihubungi.', en: 'Enter a WhatsApp number we can reach.' },
+  pSend: { id: 'Kirim esai dan minta wawancara', en: 'Send essay and request interview' },
+  pResend: { id: 'Kirim ulang esai', en: 'Send the essay again' },
+  pSending: { id: 'Mengirim…', en: 'Sending…' },
+  pWait: { id: 'Esai terkirim. Penguji akan menghubungi {k} untuk wawancara lisan.', en: 'Essay sent. An examiner will contact {k} for the oral interview.' },
+  pPass: { id: 'Ujian praktik lulus. Jenjang {c} lulus penuh.', en: 'Practical exam passed. Level {c} is fully passed.' },
+  pPassTop: { id: 'Ujian praktik lulus. Anda lulus jenjang tertinggi, bārakallāhu fīk!', en: 'Practical exam passed. You passed the highest level. Well done!' },
+  pFail: { id: 'Belum lulus. Perbaiki esai lalu kirim ulang untuk dinilai lagi.', en: 'Not passed yet. Improve the essay and send it again.' },
+  pScores: { id: 'Kalam {k} · Esai {e}', en: 'Speaking {k} · Essay {e}' },
+  pNote: { id: 'Catatan penguji: {n}', en: 'Examiner note: {n}' },
+  pYourEssay: { id: 'Esai Anda', en: 'Your essay' },
+  pLogin: { id: 'Masuk dulu untuk mengajukan ujian praktik, karena penguji perlu menghubungi Anda.', en: 'Sign in to request the practical exam, so the examiner can reach you.' },
+  pLoginBtn: { id: 'Masuk', en: 'Sign in' },
+  loading: { id: 'Memuat…', en: 'Loading…' },
   examHint: { id: 'Terkunci. Tuntaskan semua unit dulu ({k}/{n}).', en: 'Locked. Finish every unit first ({k}/{n}).' },
-  levelLocked: { id: 'Terkunci. Lulus ujian {c} dulu (total 75, tiap keterampilan 60).', en: 'Locked. Pass the {c} exam first (total 75, each skill 60).' },
+  levelLocked: { id: 'Terkunci. Lulus ujian tertulis dan ujian praktik {c} dulu.', en: 'Locked. Pass the {c} written and practical exams first.' },
   unitLocked: { id: 'Terkunci. Lulus kuis unit {n} dulu (nilai 70 ke atas).', en: 'Locked. Pass the unit {n} quiz first (70 or above).' },
   nextOpen: { id: 'Unit berikutnya sudah terbuka.', en: 'The next unit is now open.' },
   examNowOpen: { id: 'Semua unit tuntas. Ujian jenjang sudah terbuka.', en: 'Every unit is complete. The level exam is now open.' },
@@ -89,7 +119,7 @@ const S = {
   backAll: { id: 'Kembali ke semua jenjang', en: 'Back to all levels' },
   reset: { id: 'Hapus progres jenjang ini', en: 'Reset this level' },
   resetAsk: { id: 'Hapus semua nilai dan centang di jenjang {c}?', en: 'Clear every score and tick in level {c}?' },
-  resetRelock: { id: ' Jenjang sesudahnya akan terkunci lagi sampai ujian ini lulus kembali.', en: ' Later levels will lock again until this exam is passed again.' },
+  resetRelock: { id: ' Jenjang sesudahnya akan terkunci lagi sampai ujian tertulis ini lulus kembali. Hasil ujian praktik tetap tersimpan.', en: ' Later levels will lock again until this written exam is passed again. The practical exam result stays saved.' },
   backArabic: { id: 'Kembali ke Bahasa Arab', en: 'Back to Arabic' },
 } satisfies Record<string, { id: string; en: string }>;
 
@@ -142,9 +172,16 @@ function Bar({ value, max, dark = false }: { value: number; max: number; dark?: 
 }
 
 /* ---------- Beranda Fusha ---------- */
+/** Id akun untuk memuat ujian praktik: undefined selama sesi masih dibaca. */
+function useUid() {
+  const { user, loading } = useAuth();
+  return loading ? undefined : (user?.id ?? null);
+}
+
 function FushaHome() {
   const { lang } = useI18n();
   const p = useFusha();
+  usePraktik(useUid());
   return (
     <>
       <PageHeader title={pick(S.title, lang)} subtitle={pick(S.sub, lang)} />
@@ -160,7 +197,7 @@ function FushaHome() {
           {LEVELS.map((l) => {
             const ids = l.units.map((u) => u.id);
             const done = levelDoneCount(p, ids);
-            const passed = examPassed(p.e[l.id]);
+            const passed = levelPassed(p, l.id);
             if (!levelOpen(p, l.id)) {
               return (
                 <div key={l.id} aria-disabled="true" className="flex items-center gap-3.5 rounded-[20px] border border-line bg-white opacity-60 p-3.5">
@@ -301,6 +338,8 @@ function LevelView({ level }: { level: Level }) {
         </Link>
         )}
 
+        <PraktikSection level={level} writtenPassed={passedExam} writtenScore={result?.t} />
+
         <section>
           <SectionTitle right={<span className="text-xs font-bold text-muted">{`${ticked.length}/${level.canDo.length}`}</span>}>{pick(S.canDo, lang)}</SectionTitle>
           <Card className="flex flex-col divide-y divide-line">
@@ -349,6 +388,190 @@ function LevelView({ level }: { level: Level }) {
 }
 
 /* ---------- Materi ---------- */
+/* ---------- Ujian praktik (esai + wawancara, dinilai penguji admin) ---------- */
+function PraktikSection({ level, writtenPassed, writtenScore }: { level: Level; writtenPassed: boolean; writtenScore?: number }) {
+  const { lang } = useI18n();
+  const { user, profile, displayName, loading } = useAuth();
+  const uid = loading ? undefined : (user?.id ?? null);
+  const pr = usePraktik(uid);
+  const row: Praktik | undefined = pr.rows[level.id];
+  const task = PRAKTIK_TUGAS[level.id];
+  const [esai, setEsai] = useState('');
+  const [kontak, setKontak] = useState('');
+  const [editing, setEditing] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState('');
+  const isTop = level.id === 'c2';
+
+  // Muat ulang saat halaman jenjang dibuka, agar nilai dari penguji langsung terlihat.
+  useEffect(() => {
+    if (uid) refreshPraktik(uid, true);
+  }, [uid]);
+  useEffect(() => {
+    if (row?.esai) setEsai((v) => v || row.esai);
+    const k = row?.kontak || profile?.phone || '';
+    if (k) setKontak((v) => v || k);
+  }, [row?.esai, row?.kontak, profile?.phone]);
+
+  if (!task) return null;
+  const words = countWords(esai);
+  const header = (
+    <div className="flex items-center gap-3">
+      <span className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-[16px] ${row?.status === 'lulus' ? 'bg-gold text-ink' : writtenPassed || row ? 'bg-mint text-pine' : 'bg-line text-muted'}`}>
+        {row?.status === 'lulus' ? <Award aria-hidden size={24} /> : <Mic aria-hidden size={24} />}
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className={`block text-[15px] font-extrabold ${writtenPassed || row ? '' : 'text-muted'}`}>{pick(S.pT, lang)}</span>
+        <span className="block text-xs text-muted">{fill(pick(S.pSub, lang), { a: task.min, b: task.max, m: task.menit })}</span>
+      </span>
+      {!writtenPassed && !row && <Lock aria-label="Terkunci" size={20} className="shrink-0 text-muted" />}
+    </div>
+  );
+
+  if (!writtenPassed && !row) {
+    return (
+      <div aria-disabled="true" className="flex flex-col gap-2 rounded-[22px] border border-line bg-white p-4 opacity-60">
+        {header}
+        <p className="m-0 text-xs text-muted">{pick(S.pLocked, lang)}</p>
+      </div>
+    );
+  }
+
+  if (uid === undefined || (uid && !pr.loaded)) {
+    return (
+      <Card className="flex flex-col gap-2 p-4">
+        {header}
+        <div className="h-16 animate-pulse rounded-xl bg-line" role="status" aria-label={pick(S.loading, lang)} />
+      </Card>
+    );
+  }
+
+  if (!uid) {
+    return (
+      <Card className="flex flex-col gap-3 p-4">
+        {header}
+        <p className="m-0 text-[13px] leading-relaxed">{pick(S.pLogin, lang)}</p>
+        <Link
+          to={`/masuk?next=${encodeURIComponent(`/bahasa-arab/fusha/${level.id}`)}`}
+          className="flex h-11 items-center justify-center rounded-full bg-gold px-5 text-sm font-extrabold text-ink no-underline"
+        >
+          {pick(S.pLoginBtn, lang)}
+        </Link>
+      </Card>
+    );
+  }
+
+  const send = async () => {
+    setErr('');
+    if (words < task.min) return setErr(fill(pick(S.pTooShort, lang), { a: task.min }));
+    if (words > Math.ceil(task.max * 1.2)) return setErr(fill(pick(S.pTooLong, lang), { b: task.max }));
+    if (!isValidPhone(kontak)) return setErr(pick(S.pContactBad, lang));
+    setBusy(true);
+    const e = await submitPraktik({ level: level.id, esai, kontak: normalizePhone(kontak), nama: profile?.full_name ?? displayName, skorTulis: writtenScore ?? null });
+    setBusy(false);
+    if (e) setErr(e);
+    else setEditing(false);
+  };
+
+  const showForm = writtenPassed && (!row || row.status === 'belum_lulus' || editing);
+  const scored = row && row.kalam != null && row.nilai_esai != null;
+
+  return (
+    <Card className={`flex flex-col gap-3 p-4 ${row?.status === 'lulus' ? 'border-gold' : ''}`}>
+      {header}
+
+      {row?.status === 'lulus' && (
+        <p className="m-0 text-[13px] font-bold leading-snug text-pine">{isTop ? pick(S.pPassTop, lang) : fill(pick(S.pPass, lang), { c: level.code })}</p>
+      )}
+      {row?.status === 'menunggu' && !editing && (
+        <p className="m-0 flex items-start gap-2 rounded-xl bg-sand px-3 py-2 text-[13px] leading-snug">
+          <Clock aria-hidden size={16} className="mt-0.5 shrink-0 text-gold-deep" />
+          <span>{fill(pick(S.pWait, lang), { k: row.kontak })}</span>
+        </p>
+      )}
+      {row?.status === 'belum_lulus' && <p className="m-0 text-[13px] font-bold leading-snug text-red-700">{pick(S.pFail, lang)}</p>}
+      {scored && (
+        <div className="grid grid-cols-2 gap-2">
+          {(
+            [
+              ['Kalam', row.kalam as number],
+              [pick(S.pEssayLbl, lang), row.nilai_esai as number],
+            ] as [string, number][]
+          ).map(([k, v]) => (
+            <div key={k} className="rounded-xl bg-sand px-3 py-2 text-center">
+              <span className="block text-[11px] font-bold text-muted">{k}</span>
+              <span className={`block text-xl font-extrabold ${v < PRAKTIK_MIN ? 'text-red-700' : 'text-pine'}`}>{v}</span>
+            </div>
+          ))}
+        </div>
+      )}
+      {row?.catatan && <p className="m-0 text-xs leading-relaxed text-muted">{fill(pick(S.pNote, lang), { n: row.catatan })}</p>}
+
+      {showForm ? (
+        <>
+          <p className="m-0 text-[13px] leading-relaxed">{fill(pick(S.pIntro, lang), { m: task.menit })}</p>
+          <div className="flex flex-col gap-1 rounded-xl bg-sand px-3 py-2.5">
+            <span className="text-[11px] font-extrabold text-muted">{pick(S.pTask, lang)}</span>
+            <span dir="rtl" lang="ar" className="font-arabic text-[17px] text-pine">
+              {task.esaiAr}
+            </span>
+            <span className="text-[13px] leading-snug">{task.esai}</span>
+          </div>
+          <label className="flex flex-col gap-1">
+            <textarea
+              dir="rtl"
+              lang="ar"
+              value={esai}
+              onChange={(e) => setEsai(e.target.value)}
+              rows={Math.min(14, 4 + Math.round(task.max / 40))}
+              placeholder={pick(S.pEssayPh, lang)}
+              aria-label={pick(S.pTask, lang)}
+              className="w-full resize-y rounded-2xl border border-line bg-white p-3 font-arabic text-[18px] leading-loose"
+            />
+            <span className={`text-xs font-bold ${words < task.min || words > task.max ? 'text-gold-deep' : 'text-pine'}`}>
+              {fill(pick(S.pWords, lang), { k: words, a: task.min, b: task.max })}
+            </span>
+          </label>
+          <label className="flex flex-col gap-1">
+            <span className="text-xs font-bold text-muted">{pick(S.pContact, lang)}</span>
+            <input
+              type="tel"
+              inputMode="tel"
+              value={kontak}
+              onChange={(e) => setKontak(e.target.value)}
+              placeholder="08…"
+              className="h-11 rounded-2xl border border-line bg-white px-3 text-sm"
+            />
+          </label>
+          {err && <p className="m-0 text-xs font-bold text-red-700">{err}</p>}
+          <button
+            type="button"
+            onClick={send}
+            disabled={busy}
+            className="h-12 cursor-pointer rounded-full border-0 bg-ink text-sm font-extrabold text-white disabled:opacity-60"
+          >
+            {busy ? pick(S.pSending, lang) : row ? pick(S.pResend, lang) : pick(S.pSend, lang)}
+          </button>
+        </>
+      ) : (
+        row && (
+          <details className="rounded-xl border border-line px-3 py-2">
+            <summary className="cursor-pointer text-xs font-bold text-muted">{pick(S.pYourEssay, lang)}</summary>
+            <p dir="rtl" lang="ar" className="m-0 mt-2 font-arabic text-[17px] leading-loose whitespace-pre-wrap">
+              {row.esai}
+            </p>
+          </details>
+        )
+      )}
+      {row?.status === 'menunggu' && !editing && writtenPassed && (
+        <button type="button" onClick={() => setEditing(true)} className="cursor-pointer border-0 bg-transparent text-sm font-bold text-pine">
+          {pick(S.pEdit, lang)}
+        </button>
+      )}
+    </Card>
+  );
+}
+
 function ArRow({ id, ar, mean, sub, sp }: { id: string; ar: string; mean?: ReactNode; sub?: string; sp: Speech }) {
   const { lang } = useI18n();
   return (
@@ -914,7 +1137,6 @@ function ExamView({ level }: { level: Level }) {
   const p = useFusha();
   const sp = useSpeech();
   const make = useMemo(() => () => levelExam(level), [level]);
-  const nextLevel = LEVELS[LEVELS.indexOf(level) + 1];
   return (
     <>
       <PageHeader title={`${pick(S.exam, lang)} ${level.code}`} subtitle={pick(S.examSub, lang)} />
@@ -926,7 +1148,7 @@ function ExamView({ level }: { level: Level }) {
           exam
           onScore={(t, skills) => saveExamResult(level.id, { t, s: skills ?? {} })}
           best={p.x[level.id]}
-          passNote={nextLevel ? fill(pick(S.levelNowOpen, lang), { c: nextLevel.code }) : pick(S.topLevel, lang)}
+          passNote={pick(S.praktikNext, lang)}
         />
         <Link to={`/bahasa-arab/fusha/${level.id}`} className="flex items-center justify-center gap-1 py-2 text-sm font-bold text-pine no-underline">
           {fill(pick(S.backLevel, lang), { c: level.code })} <ChevronRight aria-hidden size={16} />
@@ -947,6 +1169,14 @@ export default function FushaPage() {
 /** Hanya membuka jenjang, unit, dan ujian yang sudah terbuka; selain itu kembali ke halaman di atasnya. */
 function Guarded({ level, un }: { level: Level; un?: string }) {
   const p = useFusha();
+  const pr = usePraktik(useUid());
+  if (!pr.loaded && level.id !== 'a1') {
+    return (
+      <Page>
+        <div className="h-40 animate-pulse rounded-[20px] bg-line" role="status" aria-label="Memuat" />
+      </Page>
+    );
+  }
   if (!levelOpen(p, level.id)) return <Navigate to="/bahasa-arab/fusha" replace />;
   if (!un) return <LevelView level={level} />;
   if (un === 'ujian') {
