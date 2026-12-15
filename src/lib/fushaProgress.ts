@@ -1,22 +1,30 @@
 import { useSyncExternalStore } from 'react';
 import { notifyProgressChanged } from './progressSync';
 import { FUSHA_META } from '../data/fushaMeta';
+import { praktikPassed } from './fushaPraktik';
 
 /**
  * Progres Belajar Fusha A1–C2, disimpan di perangkat dan di akun (user_progress, kunci belajar_fusha).
  * u: per unit { m: materi sudah dibaca, q: nilai kuis terbaik 0–100 }
- * x: nilai ujian jenjang terbaik per jenjang
+ * x: nilai total ujian jenjang terbaik per jenjang (untuk tampilan)
+ * e: hasil ujian jenjang terbaik per jenjang: t = nilai total, s = nilai per keterampilan
  * c: indeks butir "saya bisa" yang dicentang per jenjang
  */
+export interface ExamResult {
+  t: number;
+  s: Record<string, number>;
+}
+
 export interface FushaProgress {
   u: Record<string, { m?: 1; q?: number }>;
   x: Record<string, number>;
+  e: Record<string, ExamResult>;
   c: Record<string, number[]>;
 }
 
 export const FUSHA_KEY = 'haramain_belajar_fusha';
 const EVT = 'haramain-fusha';
-const EMPTY: FushaProgress = { u: {}, x: {}, c: {} };
+const EMPTY: FushaProgress = { u: {}, x: {}, e: {}, c: {} };
 
 let cacheRaw: string | null = null;
 let cacheVal: FushaProgress = EMPTY;
@@ -27,7 +35,7 @@ function parse(raw: string | null): FushaProgress {
     const v = JSON.parse(raw) as Partial<FushaProgress> | null;
     if (!v || typeof v !== 'object') return EMPTY;
     const obj = (o: unknown) => (o && typeof o === 'object' && !Array.isArray(o) ? o : {});
-    return { u: obj(v.u) as FushaProgress['u'], x: obj(v.x) as FushaProgress['x'], c: obj(v.c) as FushaProgress['c'] };
+    return { u: obj(v.u) as FushaProgress['u'], x: obj(v.x) as FushaProgress['x'], e: obj(v.e) as FushaProgress['e'], c: obj(v.c) as FushaProgress['c'] };
   } catch {
     return EMPTY;
   }
@@ -84,10 +92,27 @@ export function saveQuizScore(unitId: string, score: number) {
   write({ ...p, u: { ...p.u, [unitId]: { ...p.u[unitId], q: score } } });
 }
 
-export function saveExamScore(levelId: string, score: number) {
+/**
+ * Standar kelulusan ujian jenjang: nilai total ≥ EXAM_PASS dan tidak ada keterampilan
+ * (istima', qira'ah, kitabah) di bawah SKILL_MIN.
+ */
+export const EXAM_PASS = 75;
+export const SKILL_MIN = 60;
+
+export function examPassed(r: ExamResult | undefined): boolean {
+  if (!r || r.t < EXAM_PASS) return false;
+  const vals = Object.values(r.s ?? {});
+  return vals.length > 0 && vals.every((v) => v >= SKILL_MIN);
+}
+
+/** Simpan hasil ujian: hasil yang lulus selalu menang; sesama lulus/belum lulus, nilai total tertinggi. */
+export function saveExamResult(levelId: string, result: ExamResult) {
   const p = readFusha();
-  if (score <= (p.x[levelId] ?? -1)) return;
-  write({ ...p, x: { ...p.x, [levelId]: score } });
+  const old = p.e[levelId];
+  const better = !old || (examPassed(result) && !examPassed(old)) || (examPassed(result) === examPassed(old) && result.t > old.t);
+  const x = result.t > (p.x[levelId] ?? -1) ? { ...p.x, [levelId]: result.t } : p.x;
+  if (!better && x === p.x) return;
+  write({ ...p, x, e: better ? { ...p.e, [levelId]: result } : p.e });
 }
 
 export function toggleCanDo(levelId: string, index: number) {
@@ -103,9 +128,11 @@ export function resetLevel(levelId: string, unitIds: string[]) {
   for (const id of unitIds) delete u[id];
   const x = { ...p.x };
   delete x[levelId];
+  const e = { ...p.e };
+  delete e[levelId];
   const c = { ...p.c };
   delete c[levelId];
-  write({ u, x, c });
+  write({ u, x, e, c });
 }
 
 /** Unit dianggap tuntas bila nilai kuis terbaik ≥ nilai lulus. */
@@ -115,7 +142,8 @@ export const levelDoneCount = (p: FushaProgress, unitIds: string[]) => unitIds.f
 
 /* ---------- Kunci berjenjang ----------
  * Belajar dibuka berurutan dari dasar:
- * - A1 selalu terbuka; jenjang berikutnya terbuka setelah ujian jenjang sebelumnya lulus (≥ PASS).
+ * - A1 selalu terbuka; jenjang berikutnya terbuka setelah jenjang sebelumnya lulus (levelPassed):
+ *   ujian tertulis lulus (examPassed) dan ujian praktik dinilai lulus oleh penguji admin.
  * - Di dalam jenjang, unit 1 terbuka; unit berikutnya terbuka setelah kuis unit sebelumnya tuntas (≥ PASS).
  * - Ujian jenjang terbuka setelah semua unit di jenjang itu tuntas.
  */
@@ -127,11 +155,16 @@ export function prevLevel(levelId: string) {
   return i > 0 ? FUSHA_META[i - 1] : undefined;
 }
 
+/** Jenjang lulus penuh: ujian tertulis lulus dan ujian praktik lulus. */
+export function levelPassed(p: FushaProgress, levelId: string): boolean {
+  return examPassed(p.e[levelId]) && praktikPassed(levelId);
+}
+
 export function levelOpen(p: FushaProgress, levelId: string): boolean {
   const i = levelIndex(levelId);
   if (i < 0) return false;
   if (i === 0) return true;
-  return (p.x[FUSHA_META[i - 1].id] ?? -1) >= PASS;
+  return levelPassed(p, FUSHA_META[i - 1].id);
 }
 
 export function unitOpen(p: FushaProgress, levelId: string, unitId: string): boolean {

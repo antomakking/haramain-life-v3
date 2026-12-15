@@ -280,7 +280,7 @@ export default function HomePage() {
   const fushaDone = FUSHA_META.reduce((n, l) => n + l.units.filter((id) => unitDone(fusha, id)).length, 0);
   const { t, lang, setLang } = useI18n();
   const { city } = useAppState();
-  const { user, displayName, adminCan } = useAuth();
+  const { user, displayName, adminCan, isAdmin } = useAuth();
   const now = useNow(1000 * 15);
   const next = nextPrayer(city, now);
   const left = remaining(next.time, now);
@@ -418,7 +418,7 @@ export default function HomePage() {
         Icon={GraduationCap}
         title={t('fusha_home_title')}
         desc={fushaDone > 0 ? t('fusha_home_done', { n: fushaDone, total: FUSHA_UNIT_TOTAL }) : t('fusha_home_desc')}
-        badge={fushaDone > 0 ? undefined : t('badge_new')}
+        badge={!isAdmin ? t('badge_soon') : fushaDone > 0 ? undefined : t('badge_new')}
         progress={fushaDone > 0 ? { n: fushaDone, total: FUSHA_UNIT_TOTAL } : undefined}
       />
       <FeatureCard to="/ziyarah" tone={TONES.pine} Icon={MapPinned} title={t('ziy_title')} desc={t('ziy_home_desc')} />
