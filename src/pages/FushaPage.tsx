@@ -5,8 +5,8 @@ import { pick, useI18n } from '../i18n';
 import { PageHeader } from '../components/PageHeader';
 import { Card, DarkSegmented, Page, SectionTitle } from '../components/ui';
 import { NoVoiceNote, SpeakButton, useSpeech, type Speech } from '../components/ArabicSpeech';
-import { findLevel, findUnit, LEVELS, levelExam, PASS_SCORE, shuffle, unitQuestions, type Level, type Question, type Unit } from '../data/fusha';
-import { examOpen, levelDoneCount, levelOpen, markMaterialRead, prevLevel, resetLevel, saveExamScore, saveQuizScore, toggleCanDo, unitDone, unitOpen, useFusha } from '../lib/fushaProgress';
+import { EXAM_SKILLS, findLevel, findUnit, LEVELS, levelExam, PASS_SCORE, shuffle, unitQuestions, type Level, type Question, type Unit } from '../data/fusha';
+import { EXAM_PASS, examOpen, examPassed, levelDoneCount, levelOpen, markMaterialRead, prevLevel, resetLevel, saveExamResult, saveQuizScore, SKILL_MIN, toggleCanDo, unitDone, unitOpen, useFusha, type ExamResult } from '../lib/fushaProgress';
 
 const S = {
   title: { id: 'Belajar Fusha A1–C2', en: 'Learn Fusha A1–C2' },
@@ -18,16 +18,24 @@ const S = {
   },
   howT: { id: 'Cara belajar', en: 'How to study' },
   how: {
-    id: 'Belajar dimulai dari A1, unit 1. Baca materi, ulangi kosakata di latihan kartu, lalu kerjakan kuis. Unit berikutnya terbuka setelah kuis unit ini lulus dengan nilai minimal 70. Ujian jenjang terbuka setelah semua unit tuntas, dan jenjang berikutnya terbuka setelah ujian jenjang lulus dengan nilai minimal 70. Progres tersimpan di akun Anda.',
-    en: 'Start at A1, unit 1. Read the lesson, review with flashcards, then take the quiz. The next unit opens once this quiz scores 70 or above. The level exam opens after every unit is complete, and the next level opens once the exam scores 70 or above. Progress is saved to your account.',
+    id: 'Belajar dimulai dari A1, unit 1. Baca materi, ulangi kosakata di latihan kartu, lalu kerjakan kuis. Unit berikutnya terbuka setelah kuis unit ini lulus dengan nilai minimal 70. Ujian jenjang terbuka setelah semua unit tuntas. Ujian jenjang menguji istima\' (menyimak), qira\'ah (membaca), dan kitabah (menulis); lulus bila nilai total minimal 75 dan tidak ada keterampilan di bawah 60. Setelah lulus, jenjang berikutnya terbuka. Progres tersimpan di akun Anda.',
+    en: 'Start at A1, unit 1. Read the lesson, review with flashcards, then take the quiz. The next unit opens once this quiz scores 70 or above. The level exam opens after every unit is complete. It tests listening, reading and writing; you pass with a total of 75 or above and no skill below 60. Then the next level opens. Progress is saved to your account.',
   },
   units: { id: '{k}/{n} unit tuntas', en: '{k}/{n} units complete' },
   exam: { id: 'Ujian jenjang', en: 'Level exam' },
-  examSub: { id: '20 soal dari semua unit · lulus ≥ 70', en: '20 questions from all units · pass ≥ 70' },
+  examSub: { id: '21 soal: istima\', qira\'ah, kitabah · lulus total ≥ 75, tiap bagian ≥ 60', en: '21 questions: listening, reading, writing · pass total ≥ 75, each part ≥ 60' },
+  skill_istima: { id: 'Istima\' (menyimak)', en: 'Listening' },
+  skill_qiraah: { id: 'Qira\'ah (membaca)', en: 'Reading' },
+  skill_kitabah: { id: 'Kitabah (menulis)', en: 'Writing' },
+  listen: { id: 'Putar suara', en: 'Play audio' },
+  examPassFull: { id: 'Lulus jenjang ini, bārakallāhu fīk!', en: 'You passed this level. Well done!' },
+  examFailTotal: { id: 'Belum lulus: nilai total perlu minimal 75.', en: 'Not passed yet: the total must be 75 or above.' },
+  examFailSkill: { id: 'Belum lulus: {k} masih di bawah 60, walau nilai totalnya cukup.', en: 'Not passed yet: {k} is below 60, even though the total is enough.' },
+  examFailBoth: { id: 'Belum lulus: nilai total perlu minimal 75 dan {k} masih di bawah 60.', en: 'Not passed yet: the total must be 75 or above and {k} is below 60.' },
   examBest: { id: 'Nilai terbaik {s}', en: 'Best score {s}' },
   examPassed: { id: 'Lulus jenjang {c}', en: 'Passed {c}' },
   examHint: { id: 'Terkunci. Tuntaskan semua unit dulu ({k}/{n}).', en: 'Locked. Finish every unit first ({k}/{n}).' },
-  levelLocked: { id: 'Terkunci. Lulus ujian {c} dulu (nilai 70 ke atas).', en: 'Locked. Pass the {c} exam first (70 or above).' },
+  levelLocked: { id: 'Terkunci. Lulus ujian {c} dulu (total 75, tiap keterampilan 60).', en: 'Locked. Pass the {c} exam first (total 75, each skill 60).' },
   unitLocked: { id: 'Terkunci. Lulus kuis unit {n} dulu (nilai 70 ke atas).', en: 'Locked. Pass the unit {n} quiz first (70 or above).' },
   nextOpen: { id: 'Unit berikutnya sudah terbuka.', en: 'The next unit is now open.' },
   examNowOpen: { id: 'Semua unit tuntas. Ujian jenjang sudah terbuka.', en: 'Every unit is complete. The level exam is now open.' },
@@ -88,6 +96,13 @@ const S = {
 const fill = (s: string, v: Record<string, string | number>) => s.replace(/\{(\w+)\}/g, (_, k) => String(v[k] ?? ''));
 const HAS_AR = /[؀-ۿ]/;
 
+const skillName = (k: string, lang: Parameters<typeof pick>[1]) => pick(S[`skill_${k}` as 'skill_istima'], lang);
+/** "Istima' 86 · Qira'ah 71 · Kitabah 57" */
+const skillLine = (r: ExamResult, lang: Parameters<typeof pick>[1]) =>
+  EXAM_SKILLS.filter((k) => r.s?.[k] != null)
+    .map((k) => `${skillName(k, lang).split(' (')[0]} ${r.s[k]}`)
+    .join(' · ');
+
 /** Teks Indonesia dengan potongan Arab bertanda {…}. */
 function Rich({ text }: { text: string }) {
   const parts = text.split(/\{([^}]*)\}/);
@@ -145,8 +160,7 @@ function FushaHome() {
           {LEVELS.map((l) => {
             const ids = l.units.map((u) => u.id);
             const done = levelDoneCount(p, ids);
-            const exam = p.x[l.id];
-            const passed = (exam ?? 0) >= PASS_SCORE;
+            const passed = examPassed(p.e[l.id]);
             if (!levelOpen(p, l.id)) {
               return (
                 <div key={l.id} aria-disabled="true" className="flex items-center gap-3.5 rounded-[20px] border border-line bg-white opacity-60 p-3.5">
@@ -202,6 +216,8 @@ function LevelView({ level }: { level: Level }) {
   const ids = level.units.map((u) => u.id);
   const done = levelDoneCount(p, ids);
   const exam = p.x[level.id];
+  const result = p.e[level.id];
+  const passedExam = examPassed(result);
   const ticked = p.c[level.id] ?? [];
   const hasAny = ids.some((id) => p.u[id]) || exam != null || ticked.length > 0;
 
@@ -275,10 +291,11 @@ function LevelView({ level }: { level: Level }) {
           <span className="min-w-0 flex-1">
             <span className="block text-[15px] font-extrabold">{pick(S.exam, lang)}</span>
             <span className="block text-xs text-sub">
-              {exam != null
-                ? (exam >= PASS_SCORE ? fill(pick(S.examPassed, lang), { c: level.code }) + ' · ' : '') + fill(pick(S.examBest, lang), { s: exam })
+              {result
+                ? (passedExam ? fill(pick(S.examPassed, lang), { c: level.code }) + ' · ' : '') + fill(pick(S.examBest, lang), { s: result.t })
                 : pick(S.examSub, lang)}
             </span>
+            {result && <span className="mt-1 block text-[11px] text-sub">{skillLine(result, lang)}</span>}
           </span>
           <ChevronRight aria-hidden size={20} className="shrink-0 text-gold" />
         </Link>
@@ -315,7 +332,7 @@ function LevelView({ level }: { level: Level }) {
           <button
             type="button"
             onClick={() => {
-              const relock = (exam ?? -1) >= PASS_SCORE && level.id !== 'c2' ? pick(S.resetRelock, lang) : '';
+              const relock = passedExam && level.id !== 'c2' ? pick(S.resetRelock, lang) : '';
               if (window.confirm(fill(pick(S.resetAsk, lang), { c: level.code }) + relock)) resetLevel(level.id, ids);
             }}
             className="flex cursor-pointer items-center justify-center gap-1.5 border-0 bg-transparent py-2 text-sm font-bold text-muted"
@@ -636,26 +653,62 @@ function DarkSegmentedLight<T extends string>({ label, value, onChange, options 
 }
 
 /* ---------- Kuis & ujian ---------- */
-function QuizRunner({ make, onScore, best, passNote }: { make: () => Question[]; onScore: (s: number) => void; best?: number; passNote?: string }) {
+function QuizRunner({
+  make,
+  onScore,
+  best,
+  passNote,
+  exam = false,
+  sp,
+}: {
+  make: () => Question[];
+  onScore: (s: number, skills?: Record<string, number>) => void;
+  best?: number;
+  passNote?: string;
+  /** Ujian jenjang: dinilai per keterampilan dengan standar EXAM_PASS dan SKILL_MIN. */
+  exam?: boolean;
+  sp?: Speech;
+}) {
   const { lang } = useI18n();
   const build = () => make().map((q) => ({ q, opts: shuffle(q.opts) }));
   const [qs, setQs] = useState(build);
   const [i, setI] = useState(0);
   const [chosen, setChosen] = useState<string | null>(null);
   const [right, setRight] = useState(0);
+  const [bySkill, setBySkill] = useState<Record<string, [number, number]>>({});
   const [result, setResult] = useState<number | null>(null);
+  const [skills, setSkills] = useState<Record<string, number>>({});
 
   useEffect(() => {
     window.scrollTo({ top: 0 });
   }, [i, result]);
 
   if (result != null) {
-    const pass = result >= PASS_SCORE;
+    const er: ExamResult = { t: result, s: skills };
+    const pass = exam ? examPassed(er) : result >= PASS_SCORE;
+    const weak = EXAM_SKILLS.filter((k) => skills[k] != null && skills[k] < SKILL_MIN).map((k) => skillName(k, lang));
+    const failMsg = !exam
+      ? pick(S.failed, lang)
+      : result < EXAM_PASS && weak.length
+        ? fill(pick(S.examFailBoth, lang), { k: weak.join(', ') })
+        : weak.length
+          ? fill(pick(S.examFailSkill, lang), { k: weak.join(', ') })
+          : pick(S.examFailTotal, lang);
     return (
       <Card className="flex flex-col items-center gap-3 p-6 text-center">
         <span className={`flex h-16 w-16 items-center justify-center rounded-full ${pass ? 'bg-gold text-ink' : 'bg-sand text-ink'}`}>{pass ? <Award aria-hidden size={30} /> : <RotateCcw aria-hidden size={26} />}</span>
         <p className="m-0 text-[22px] font-extrabold">{fill(pick(S.score, lang), { s: result })}</p>
-        <p className="m-0 text-[13px] leading-snug">{pick(pass ? S.passed : S.failed, lang)}</p>
+        <p className="m-0 text-[13px] leading-snug">{pass ? pick(exam ? S.examPassFull : S.passed, lang) : failMsg}</p>
+        {exam && (
+          <div className="grid w-full grid-cols-3 gap-2">
+            {EXAM_SKILLS.filter((k) => skills[k] != null).map((k) => (
+              <div key={k} className={`rounded-2xl px-2 py-2 ${skills[k] < SKILL_MIN ? 'bg-red-50 text-red-700' : 'bg-mint text-pine'}`}>
+                <p className="m-0 text-[18px] font-extrabold">{skills[k]}</p>
+                <p className="m-0 text-[11px] leading-tight font-semibold">{skillName(k, lang)}</p>
+              </div>
+            ))}
+          </div>
+        )}
         {pass && passNote && <p className="m-0 text-[13px] font-bold leading-snug text-pine">{passNote}</p>}
         {best != null && <p className="m-0 text-xs text-muted">{fill(pick(S.best, lang), { s: Math.max(best, result) })}</p>}
         <button
@@ -665,6 +718,8 @@ function QuizRunner({ make, onScore, best, passNote }: { make: () => Question[];
             setI(0);
             setChosen(null);
             setRight(0);
+            setBySkill({});
+            setSkills({});
             setResult(null);
           }}
           className="flex h-11 cursor-pointer items-center gap-1.5 rounded-2xl border-0 bg-pine px-5 text-sm font-extrabold text-white"
@@ -680,12 +735,19 @@ function QuizRunner({ make, onScore, best, passNote }: { make: () => Question[];
   const answer = cur.q.opts[0];
   const last = i === qs.length - 1;
   const next = () => {
-    const r = right + (chosen === answer ? 1 : 0);
+    sp?.stop();
+    const ok = chosen === answer ? 1 : 0;
+    const r = right + ok;
+    const k = cur.q.skill;
+    const bs = k ? { ...bySkill, [k]: [(bySkill[k]?.[0] ?? 0) + ok, (bySkill[k]?.[1] ?? 0) + 1] as [number, number] } : bySkill;
     if (last) {
       const s = Math.round((r / qs.length) * 100);
-      onScore(s);
+      const sk = Object.fromEntries((Object.entries(bs) as [string, [number, number]][]).map(([key, [a, n]]) => [key, Math.round((a / n) * 100)]));
+      onScore(s, exam ? sk : undefined);
+      setSkills(sk);
       setResult(s);
     } else {
+      setBySkill(bs);
       setRight(r);
       setI(i + 1);
       setChosen(null);
@@ -700,9 +762,24 @@ function QuizRunner({ make, onScore, best, passNote }: { make: () => Question[];
       </div>
       <Bar value={i} max={qs.length} />
       <Card className="flex flex-col gap-3 p-5">
+        {exam && cur.q.skill && <p className="m-0 text-[11px] font-extrabold tracking-wide text-gold-deep uppercase">{skillName(cur.q.skill, lang)}</p>}
         <h2 className="m-0 text-[17px] leading-snug font-extrabold">
           <Rich text={cur.q.q} />
         </h2>
+        {cur.q.audio && sp && (
+          <button
+            type="button"
+            onClick={() => sp.play([{ id: `x-${i}`, text: cur.q.audio! }])}
+            className="flex h-14 cursor-pointer items-center justify-center gap-2 rounded-2xl border-0 bg-mint text-[15px] font-extrabold text-pine"
+          >
+            <Play aria-hidden size={20} /> {pick(S.listen, lang)}
+          </button>
+        )}
+        {chosen != null && cur.q.audio && (
+          <p dir="rtl" lang="ar" className="m-0 text-center font-arabic text-[22px] text-pine">
+            {cur.q.audio}
+          </p>
+        )}
         <div className="flex flex-col gap-2">
           {cur.opts.map((o) => {
             const isAns = o === answer;
@@ -835,15 +912,19 @@ function UnitView({ level, unit }: { level: Level; unit: Unit }) {
 function ExamView({ level }: { level: Level }) {
   const { lang } = useI18n();
   const p = useFusha();
+  const sp = useSpeech();
   const make = useMemo(() => () => levelExam(level), [level]);
   const nextLevel = LEVELS[LEVELS.indexOf(level) + 1];
   return (
     <>
       <PageHeader title={`${pick(S.exam, lang)} ${level.code}`} subtitle={pick(S.examSub, lang)} />
       <Page>
+        <NoVoiceNote sp={sp} lang={lang} />
         <QuizRunner
           make={make}
-          onScore={(s) => saveExamScore(level.id, s)}
+          sp={sp}
+          exam
+          onScore={(t, skills) => saveExamResult(level.id, { t, s: skills ?? {} })}
           best={p.x[level.id]}
           passNote={nextLevel ? fill(pick(S.levelNowOpen, lang), { c: nextLevel.code }) : pick(S.topLevel, lang)}
         />

@@ -4,7 +4,7 @@ import { B1 } from './b1';
 import { B2 } from './b2';
 import { C1 } from './c1';
 import { C2 } from './c2';
-import type { Level, Question, Unit } from './types';
+import type { Level, Question, Skill, Unit } from './types';
 
 export * from './types';
 
@@ -45,14 +45,59 @@ export function unitQuestions(unit: Unit): Question[] {
   return [...unit.quiz, ...vocabQuestions(unit, 3)];
 }
 
-/** Ujian jenjang: 2 soal acak dari tiap unit + soal kosakata, total ±20. */
-export function levelExam(level: Level): Question[] {
-  const perUnit = Math.max(2, Math.ceil(14 / level.units.length));
-  const hand = level.units.flatMap((u) => shuffle(u.quiz).slice(0, perUnit));
-  const vocabPer = Math.max(1, Math.ceil((20 - hand.length) / level.units.length));
-  const voc = level.units.flatMap((u) => vocabQuestions(u, vocabPer));
-  return shuffle([...hand, ...voc]).slice(0, 20);
+/** Pasangan Arab–arti dari contoh tata bahasa, bacaan, dan percakapan di satu jenjang. */
+function sentencePool(level: Level): { ar: string; id: string }[] {
+  const out: { ar: string; id: string }[] = [];
+  for (const u of level.units) {
+    for (const g of u.grammar) for (const e of g.examples ?? []) out.push(e);
+    if (u.reading) u.reading.ar.forEach((ar, i) => u.reading!.id[i] && out.push({ ar, id: u.reading!.id[i] }));
+    for (const d of u.dialog?.lines ?? []) out.push({ ar: d.ar, id: d.id });
+  }
+  const seen = new Set<string>();
+  return out.filter((x) => x.ar && x.id && !seen.has(x.ar) && seen.add(x.ar));
 }
 
-export const PASS_SCORE = 70;
+/** Soal "pilih artinya" dengan pengecoh dari arti lain di kumpulan yang sama. */
+function meaningQuestions(pool: { ar: string; id: string }[], count: number, make: (ar: string) => Pick<Question, 'q' | 'audio'>, skill: Skill): Question[] {
+  return shuffle(pool)
+    .slice(0, count)
+    .map((w) => {
+      const others: string[] = [];
+      for (const o of shuffle(pool)) {
+        if (others.length === 3) break;
+        if (o.id !== w.id && !others.includes(o.id)) others.push(o.id);
+      }
+      return { ...make(w.ar), opts: [w.id, ...others], skill };
+    })
+    .filter((q) => q.opts.length === 4);
+}
 
+/** Jumlah soal per keterampilan di ujian jenjang. */
+export const EXAM_PER_SKILL = 7;
+export const EXAM_SKILLS: Skill[] = ['istima', 'qiraah', 'kitabah'];
+
+/**
+ * Ujian jenjang: 21 soal, 7 per keterampilan.
+ * - Istima': dengarkan kata/kalimat Arab, pilih artinya.
+ * - Qira'ah: baca kalimat atau penggalan bacaan Arab, pilih artinya.
+ * - Kitabah: soal bentuk dan tata bahasa dari tiap unit, ditambah menulis kata Arab yang tepat untuk arti yang diberikan.
+ */
+export function levelExam(level: Level): Question[] {
+  const n = EXAM_PER_SKILL;
+  const sentences = sentencePool(level);
+  const words = level.units.flatMap((u) => u.vocab.map((v) => ({ ar: v.ar, id: v.id })));
+  const short = [...words, ...sentences.filter((s) => s.ar.length <= 70)];
+
+  const istima = meaningQuestions(short, n, (ar) => ({ q: 'Dengarkan, lalu pilih artinya.', audio: ar }), 'istima');
+  const qiraah = meaningQuestions(sentences.length >= 4 ? sentences : short, n, (ar) => ({ q: `Baca, lalu pilih artinya: {${ar}}` }), 'qiraah');
+
+  const handPer = Math.max(1, Math.ceil(4 / level.units.length));
+  const hand = shuffle(level.units.flatMap((u) => shuffle(u.quiz).slice(0, handPer))).slice(0, 4);
+  const vocab = shuffle(level.units.flatMap((u) => vocabQuestions(u, 2))).slice(0, n - hand.length);
+  const kitabah = [...hand, ...vocab].map((q) => ({ ...q, skill: 'kitabah' as const }));
+
+  return shuffle([...istima, ...qiraah, ...kitabah]);
+}
+
+/** Kuis unit tuntas bila nilainya ≥ PASS_SCORE. */
+export const PASS_SCORE = 70;

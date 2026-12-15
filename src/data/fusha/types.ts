@@ -48,11 +48,18 @@ export interface Dialog {
   lines: DialogLine[];
 }
 
+/** Keterampilan yang diuji di ujian jenjang (kalam dinilai lewat ujian praktik). */
+export type Skill = 'istima' | 'qiraah' | 'kitabah';
+
 /** Soal pilihan ganda. Jawaban benar selalu `opts[0]`; urutan diacak saat ditampilkan. */
 export interface Question {
   q: string;
   opts: string[];
   why?: string;
+  /** Keterampilan yang diuji (hanya di ujian jenjang). */
+  skill?: Skill;
+  /** Teks Arab yang diperdengarkan (soal istima'); teksnya tidak ditampilkan. */
+  audio?: string;
 }
 
 export interface Unit {
