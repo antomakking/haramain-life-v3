@@ -513,9 +513,9 @@ const dict = {
   ziy_title: { id: 'Tempat Ziyarah', en: 'Places to Visit' },
   ziy_sub: { id: 'Sejarah, keutamaan & faidah berdasarkan dalil shahih', en: 'History, virtues & lessons from authentic evidence' },
   ar_home_title: { id: 'Bahasa Arab', en: 'Learn Arabic' },
-  ar_home_desc: { id: 'Percakapan fusha & ammiyah Saudi untuk belanja, taksi, hotel & di Haram', en: 'Standard & Saudi Arabic: shopping, taxis, hotels, at the Haram' },
+  ar_home_desc: { id: 'Percakapan fusha & ammiyah Saudi', en: 'Standard & Saudi spoken Arabic' },
   fusha_home_title: { id: 'Belajar Fusha A1–C2', en: 'Learn Fusha A1–C2' },
-  fusha_home_desc: { id: 'Bahasa Arab baku berjenjang: kosakata, nahwu-sharaf, bacaan & kuis', en: 'Graded standard Arabic: vocabulary, grammar, reading & quizzes' },
+  fusha_home_desc: { id: 'Kosakata, nahwu-sharaf, bacaan & kuis', en: 'Vocabulary, grammar, reading & quizzes' },
   fusha_home_done: { id: '{n} dari {total} unit tuntas', en: '{n} of {total} units complete' },
   ziy_home_desc: { id: 'Sejarah, keutamaan berdalil & lokasi peta', en: 'History, evidenced virtues & map locations' },
   ziy_count: { id: '{n} tempat', en: '{n} places' },
@@ -565,6 +565,9 @@ const dict = {
   read_reset_confirm: { id: 'Hapus semua tanda selesai dibaca?', en: 'Clear all read marks?' },
   sirah_label: { id: 'Sirah Nabawiyah', en: 'Prophetic Biography' },
   sirah_title: { id: 'Sirah Nabawiyah', en: 'Life of the Prophet ﷺ' },
+  learn_section: { id: 'Belajar & Ziarah', en: 'Learn & Visit' },
+  sirah_cta_start: { id: 'Mulai membaca', en: 'Start reading' },
+  sirah_cta_continue: { id: 'Lanjutkan membaca', en: 'Continue reading' },
   sirah_home_desc: { id: 'Perjalanan hidup Rasulullah ﷺ dalam 26 bagian, lengkap dengan dalil', en: 'The Prophet’s ﷺ life in 26 parts, with evidence' },
 
   // Rekap tadarus
