@@ -101,42 +101,37 @@ const TONES = {
     desc: 'text-muted',
     arrow: 'bg-mint text-pine',
   },
-  ink: {
-    card: 'border-transparent bg-ink text-white',
-    tile: 'bg-gold',
-    ink: 'text-ink',
-    mark: 'text-gold/10',
-    desc: 'text-sub',
-    arrow: 'bg-ink-2 text-gold',
-  },
 } as const;
 type Tone = (typeof TONES)[keyof typeof TONES];
 
-function FeatureCard({ to, tone, Icon, title, desc, badge, progress }: { to: string; tone: Tone; Icon: LucideIcon; title: string; desc: string; badge?: string; progress?: { n: number; total: number } }) {
+/** Baris fitur di panel "Belajar & Ziarah": ikon bergaya grid menu, deskripsi satu baris. */
+function FeatureRow({ to, Icon, title, desc, badge, progress, last }: { to: string; Icon: LucideIcon; title: string; desc: string; badge?: Badge; progress?: { n: number; total: number }; last?: boolean }) {
+  const { t } = useI18n();
   return (
-    <div className="px-5 pt-3">
-      <Link to={to} className={`relative flex items-center gap-3.5 overflow-hidden rounded-[22px] border p-4 ${tone.card}`}>
-        <Icon aria-hidden size={96} strokeWidth={1.1} className={`pointer-events-none absolute right-14 -bottom-10 ${tone.mark}`} />
-        <span className={`relative flex h-14 w-14 shrink-0 items-center justify-center rounded-[18px] shadow-sm ${tone.tile} ${tone.ink}`}>
-          <Icon aria-hidden size={28} />
+    <Link to={to} className={`flex items-center gap-3.5 px-4 py-3.5 ${last ? '' : 'border-b border-line-soft'}`}>
+      <span className="relative flex h-12 w-12 shrink-0 items-center justify-center rounded-[16px] border border-line bg-white">
+        <span className="flex h-9 w-9 items-center justify-center rounded-[12px] bg-mint">
+          <Icon aria-hidden size={20} className="text-pine" strokeWidth={1.8} />
         </span>
-        <span className="relative min-w-0 flex-1">
-          <span className="flex items-center gap-2 text-[15px] font-extrabold">
-            {title}
-            {badge && <span className="rounded-full bg-gold px-2 py-0.5 text-[10px] font-extrabold text-ink">{badge}</span>}
-          </span>
-          <span className={`block text-xs leading-snug ${tone.desc}`}>{desc}</span>
-          {progress && (
-            <span className={`mt-2 block h-1.5 overflow-hidden rounded-full ${tone === TONES.ink ? 'bg-white/15' : 'bg-ink/10'}`} aria-hidden>
-              <span className="block h-full rounded-full bg-gold" style={{ width: `${(progress.n / progress.total) * 100}%` }} />
-            </span>
+        {badge === 'new' && <span aria-hidden className="absolute -top-1 -right-1 h-3 w-3 rounded-full bg-gold ring-2 ring-white" />}
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="flex items-center gap-2 text-[15px] font-extrabold">
+          <span className="truncate">{title}</span>
+          {badge && badge !== 'new' && (
+            <span className={`shrink-0 rounded-lg px-[7px] py-0.5 text-[9px] font-extrabold tracking-wide ${badgeStyle[badge]}`}>{t(badgeKey[badge])}</span>
           )}
+          {badge === 'new' && <span className="sr-only">{t('badge_new')}</span>}
         </span>
-        <span aria-hidden className={`relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full ${tone.arrow}`}>
-          <ArrowRight size={18} />
-        </span>
-      </Link>
-    </div>
+        <span className="block truncate text-xs text-muted">{desc}</span>
+        {progress && (
+          <span className="mt-1.5 block h-1 overflow-hidden rounded-full bg-ink/10" aria-hidden>
+            <span className="block h-full rounded-full bg-gold" style={{ width: `${(progress.n / progress.total) * 100}%` }} />
+          </span>
+        )}
+      </span>
+      <ArrowRight aria-hidden size={18} className="shrink-0 text-gold-deep" />
+    </Link>
   );
 }
 
@@ -411,26 +406,41 @@ export default function HomePage() {
         <CompanionCard to="/pendamping-haji" tone={TONES.gold} Icon={Tent} title={t('ph_title')} store={haji} idle={t('comp_haji_desc')} />
         <CompanionCard to="/pendamping-umrah" tone={TONES.pine} Icon={Footprints} title={t('pu_title')} store={umrah} idle={t('comp_umrah_desc')} />
       </section>
-      <FeatureCard to="/bahasa-arab" tone={TONES.gold} Icon={Languages} title={t('ar_home_title')} desc={t('ar_home_desc')} badge={t('badge_new')} />
-      <FeatureCard
-        to="/bahasa-arab/fusha"
-        tone={TONES.ink}
-        Icon={GraduationCap}
-        title={t('fusha_home_title')}
-        desc={fushaDone > 0 ? t('fusha_home_done', { n: fushaDone, total: FUSHA_UNIT_TOTAL }) : t('fusha_home_desc')}
-        badge={!isAdmin ? t('badge_soon') : fushaDone > 0 ? undefined : t('badge_new')}
-        progress={fushaDone > 0 ? { n: fushaDone, total: FUSHA_UNIT_TOTAL } : undefined}
-      />
-      <FeatureCard to="/ziyarah" tone={TONES.pine} Icon={MapPinned} title={t('ziy_title')} desc={t('ziy_home_desc')} />
-      <FeatureCard
-        to="/sirah"
-        tone={TONES.ink}
-        Icon={ScrollText}
-        title={t('sirah_title')}
-        desc={sirahDone > 0 ? t('read_done_n', { n: sirahDone, total: SIRAH_TOTAL }) : t('sirah_home_desc')}
-        badge={sirahDone > 0 ? undefined : t('badge_new')}
-        progress={sirahDone > 0 ? { n: sirahDone, total: SIRAH_TOTAL } : undefined}
-      />
+      {/* Belajar & Ziarah: Sirah sebagai kartu unggulan, fitur lain dalam satu panel */}
+      <section className="px-5 pt-7">
+        <h2 className="m-0 mb-3 text-lg font-extrabold">{t('learn_section')}</h2>
+        <Link
+          to="/sirah"
+          className="relative flex flex-col gap-2 overflow-hidden rounded-[22px] bg-[linear-gradient(135deg,#1F4A35_0%,#13261D_70%)] p-4"
+        >
+          <ScrollText aria-hidden size={110} strokeWidth={1.1} className="pointer-events-none absolute -right-4 -bottom-6 text-gold/15" />
+          {sirahDone === 0 && <span className="relative self-start rounded-lg bg-gold px-[9px] py-[3px] text-[10px] font-extrabold text-ink">{t('badge_new')}</span>}
+          <span className="relative text-base leading-snug font-extrabold text-white">{t('sirah_title')}</span>
+          <span className="relative max-w-[250px] text-xs text-sub">
+            {sirahDone > 0 ? t('read_done_n', { n: sirahDone, total: SIRAH_TOTAL }) : t('sirah_home_desc')}
+          </span>
+          {sirahDone > 0 && (
+            <span className="relative block h-1.5 max-w-[250px] overflow-hidden rounded-full bg-white/15" aria-hidden>
+              <span className="block h-full rounded-full bg-gold" style={{ width: `${(sirahDone / SIRAH_TOTAL) * 100}%` }} />
+            </span>
+          )}
+          <span className="relative mt-1 inline-flex items-center gap-1.5 self-start rounded-full bg-white/10 px-3 py-1.5 text-xs font-bold text-gold">
+            {t(sirahDone > 0 ? 'sirah_cta_continue' : 'sirah_cta_start')} <ArrowRight aria-hidden size={13} />
+          </span>
+        </Link>
+        <div className="mt-3 overflow-hidden rounded-[22px] border border-line bg-white">
+          <FeatureRow to="/bahasa-arab" Icon={Languages} title={t('ar_home_title')} desc={t('ar_home_desc')} badge="new" />
+          <FeatureRow
+            to="/bahasa-arab/fusha"
+            Icon={GraduationCap}
+            title={t('fusha_home_title')}
+            desc={fushaDone > 0 ? t('fusha_home_done', { n: fushaDone, total: FUSHA_UNIT_TOTAL }) : t('fusha_home_desc')}
+            badge={!isAdmin ? 'soon' : fushaDone > 0 ? undefined : 'new'}
+            progress={fushaDone > 0 ? { n: fushaDone, total: FUSHA_UNIT_TOTAL } : undefined}
+          />
+          <FeatureRow to="/ziyarah" Icon={MapPinned} title={t('ziy_title')} desc={t('ziy_home_desc')} last />
+        </div>
+      </section>
 
       {/* Sorotan */}
       <section className="pt-7 pl-5">
