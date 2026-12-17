@@ -156,7 +156,7 @@ const L = {
   sent: { id: 'Pendaftaran terkirim. Admin akan meninjaunya.', en: 'Application sent. An admin will review it.' },
   err: { id: 'Data belum bisa dimuat. Periksa koneksi lalu coba lagi.', en: 'Could not load data. Check your connection and try again.' },
   retry: { id: 'Coba lagi', en: 'Retry' },
-  soon: { id: 'Segera hadir', en: 'Coming soon' },
+  soonBadge: { id: 'Segera hadir', en: 'Coming soon' },
   soonDesc: {
     id: 'Program agen Haramain Life sedang kami siapkan. Ingin jadi agen saat program dibuka? Hubungi admin lewat WhatsApp.',
     en: 'We are preparing the Haramain Life agent program. Want to be an agent when it opens? Contact an admin on WhatsApp.',
@@ -511,7 +511,7 @@ function ComingSoon({ lang }: { lang: 'id' | 'en' }) {
             <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gold">
               <Wallet aria-hidden size={24} className="text-ink" />
             </span>
-            <span className="rounded-lg border border-gold/60 px-2.5 py-1 text-[11px] font-extrabold tracking-wider text-gold">{pick(L.soon, lang)}</span>
+            <span className="rounded-lg border border-gold/60 px-2.5 py-1 text-[11px] font-extrabold tracking-wider text-gold">{pick(L.soonBadge, lang)}</span>
           </div>
           <h2 className="m-0 text-xl leading-snug font-extrabold">{pick(L.heroTitle, lang)}</h2>
           <p className="m-0 text-[13px] leading-relaxed text-sub">{pick(L.soonDesc, lang)}</p>
