@@ -11,6 +11,7 @@ import { findScholar, type ScholarProfile } from '../data/scholars';
 import { PageHeader } from '../components/PageHeader';
 import { SectionTabs } from '../components/SectionTabs';
 import { Card, CityToggle, Page, SectionTitle } from '../components/ui';
+import { MemberMore, useIsMember } from '../components/MemberMore';
 
 function ProfileSheet({ name, onClose }: { name: string; onClose: () => void }) {
   const { t, lang } = useI18n();
@@ -184,8 +185,13 @@ export default function ImamPage() {
   const { t, lang } = useI18n();
   const { city } = useAppState();
   const now = useNow(30000);
-  const [open, setOpen] = useState<string | null>(null);
-  const closeSheet = useCallback(() => setOpen(null), []);
+  const [open, setOpenRaw] = useState<string | null>(null);
+  // Jadwal hari ini terbuka untuk semua; profil imam khusus anggota.
+  const member = useIsMember();
+  const setOpen = (name: string) => {
+    if (member) setOpenRaw(name);
+  };
+  const closeSheet = useCallback(() => setOpenRaw(null), []);
 
   const liveAll = useLiveImams();
   const live = liveAll?.[city as City];
@@ -254,13 +260,15 @@ export default function ImamPage() {
           <div className="min-w-0 flex-1">
             <p className="m-0 text-[11px] font-extrabold tracking-wide text-gold">{t('next_imam', { prayer: prayerLabel(nextKey).toUpperCase() })}</p>
             <p className="m-0 mt-0.5 text-base font-extrabold text-white">{nextImam.name}</p>
-            <button
-              type="button"
-              onClick={() => setOpen(nextImam.name)}
-              className="inline-flex min-h-8 cursor-pointer items-center border-0 bg-transparent p-0 text-xs font-bold text-sub"
-            >
-              {t('view_profile')}
-            </button>
+            {member && (
+              <button
+                type="button"
+                onClick={() => setOpen(nextImam.name)}
+                className="inline-flex min-h-8 cursor-pointer items-center border-0 bg-transparent p-0 text-xs font-bold text-sub"
+              >
+                {t('view_profile')}
+              </button>
+            )}
           </div>
         </div>
 
@@ -272,7 +280,7 @@ export default function ImamPage() {
                 key={im.prayerKey}
                 type="button"
                 onClick={() => setOpen(im.name)}
-                className="flex w-full cursor-pointer items-center gap-3 border-0 border-b border-line-soft bg-white px-4 py-3.5 text-left last:border-b-0"
+                className={`flex w-full ${member ? 'cursor-pointer' : 'cursor-default'} items-center gap-3 border-0 border-b border-line-soft bg-white px-4 py-3.5 text-left last:border-b-0`}
               >
                 <span className="w-[66px] shrink-0">
                   <span className="block text-[13px] font-extrabold">{prayerLabel(im.prayerKey)}</span>
@@ -333,6 +341,7 @@ export default function ImamPage() {
             </Card>
           </section>
         )}
+        {!member && <MemberMore />}
       </Page>
       {open && <ProfileSheet name={open} onClose={closeSheet} />}
     </>

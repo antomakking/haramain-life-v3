@@ -33,6 +33,7 @@ const NAV = `<nav aria-label="Menu"><ul>${[
   ['/', 'Beranda'],
   ['/live/makkah', 'Live Makkah'],
   ['/jadwal-shalat', 'Jadwal Sholat'],
+  ['/imam', 'Jadwal Imam'],
   ['/belajar/umrah', 'Tata Cara Umroh'],
   ['/panduan', 'Panduan Umroh'],
   ['/doa', 'Doa & Dzikir'],
@@ -251,6 +252,26 @@ export function renderPath(path: string): { meta: DetailMeta; body: string; head
       ].join(''),
     );
   }
+  // /imam: jadwal berubah setiap hari (diambil langsung di browser), jadi yang ditulis di sini penjelasannya
+  if (path === '/imam')
+    return simple(
+      [
+        `<h1>${esc(base.title)}</h1>`,
+        p(base.description),
+        '<h2>Yang ditampilkan</h2>',
+        `<ul>${[
+          'Imam sholat Subuh, Dzuhur, Ashar, Maghrib, dan Isya hari ini di Masjidil Haram (Makkah)',
+          'Imam sholat fardhu hari ini di Masjid Nabawi (Madinah)',
+          'Imam berikutnya sesuai waktu sholat terdekat (waktu Makkah)',
+          'Muadzin yang bertugas hari ini',
+          'Khatib dan imam sholat Jumat',
+        ]
+          .map((x) => `<li>${esc(x)}</li>`)
+          .join('')}</ul>`,
+        p('Jadwal diperbarui otomatis setiap hari dari kanal Telegram Haramain Sharif Updates.'),
+        `<p>${a('/jadwal-shalat', 'Jadwal sholat Masjidil Haram & Masjid Nabawi hari ini')} · ${a('/live/makkah', 'Live Makkah 24 jam')}</p>`,
+      ].join(''),
+    );
   // Halaman tetap lain: judul & deskripsi
   if (base.noindex) return null;
   return simple(`<h1>${esc(base.title)}</h1>${p(base.description)}`);
