@@ -223,7 +223,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const { data, error } = await supabase.auth.signUp({
       email,
       password,
-      options: { data: { full_name: name, phone, location: place }, emailRedirectTo: `${location.origin}/profil` },
+      options: { data: { full_name: name, phone, location: place }, emailRedirectTo: `${location.origin}/` },
     });
     return { error: error ? error.message : null, needsConfirm: !error && !data.session };
   }, []);
@@ -231,7 +231,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const signInWithGoogle = useCallback(async () => {
     const { error } = await supabase.auth.signInWithOAuth({
       provider: 'google',
-      options: { redirectTo: `${location.origin}/profil` },
+      options: { redirectTo: `${location.origin}/` },
     });
     return error ? error.message : null;
   }, []);
