@@ -31,9 +31,13 @@ function Field(props: { label: string; type: string; name: string; placeholder: 
  */
 const GOOGLE_LOGIN = import.meta.env.VITE_GOOGLE_LOGIN === 'true';
 
-/** Hanya izinkan tujuan internal agar tidak bisa dipakai untuk mengalihkan ke situs lain. */
+/**
+ * Tujuan setelah berhasil masuk: beranda, kecuali halaman yang meminta login mengirim ?next=
+ * (misalnya /admin, /daftar-agen, materi Fusha) agar pengguna kembali ke halaman itu.
+ * Hanya izinkan tujuan internal agar tidak bisa dipakai untuk mengalihkan ke situs lain.
+ */
 function safeNext(next: string | null): string {
-  return next && next.startsWith('/') && !next.startsWith('//') ? next : '/profil';
+  return next && next.startsWith('/') && !next.startsWith('//') ? next : '/';
 }
 
 export default function LoginPage() {
@@ -107,7 +111,7 @@ export default function LoginPage() {
         if (err) setError(authErrorKey(err));
         else {
           setSuccess('ok_password_changed');
-          setTimeout(() => navigate('/profil', { replace: true }), 1200);
+          setTimeout(() => navigate('/', { replace: true }), 1200);
         }
       }
     } finally {
