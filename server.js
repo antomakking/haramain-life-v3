@@ -83,7 +83,7 @@ app.use(express.static(path.join(__dirname, 'dist'), {
 
 // 5. Safe SPA Fallback Route (prevent directory traversal)
 app.get('*', (req, res) => {
-  res.sendFile(path.join(__dirname, 'dist', 'index.html'));
+  res.sendFile(path.join(__dirname, 'dist', 'app.html'));
 });
 
 // 6. Global Error Handler (prevents leaking stack traces / server details)

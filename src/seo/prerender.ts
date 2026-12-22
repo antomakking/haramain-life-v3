@@ -17,7 +17,7 @@ import { SIRAH, type HistoryBook } from '../data/sirah';
 import { ZIYARAH } from '../data/ziyarah';
 import { ZCITY_NAME, type ZCity } from '../lib/zcity';
 import { PREVIEW, babMeta, doaCategoryMeta, ziyarahMeta, type DetailMeta } from './detail';
-import { DEFAULT_IMAGE, SITE_NAME, SITE_URL, fullTitle, metaForPath } from './pages';
+import { DEFAULT_IMAGE, PUBLIC_PATHS, SITE_NAME, SITE_URL, fullTitle, metaForPath } from './pages';
 import { sitemapPaths } from './sitemap';
 
 const esc = (s: string) =>
@@ -124,6 +124,25 @@ export function renderPath(path: string): { meta: DetailMeta; body: string; head
   const seg = path.split('/').filter(Boolean);
   const base = metaForPath(path);
   const simple = (body: string, meta: DetailMeta = base) => ({ meta, body });
+
+  // Beranda: nama situs, ringkasan & daftar menu utama, agar Google mengenali nama
+  // "Haramain Life" dan halaman pentingnya (bahan sitelink) tanpa menjalankan JavaScript.
+  if (path === '/') {
+    const menu = PUBLIC_PATHS.filter((x) => x !== '/' && x !== '/privasi');
+    return simple(
+      [
+        `<h1>${esc(SITE_NAME)}</h1>`,
+        p('Pendamping ibadah jamaah umroh dan haji di Makkah dan Madinah.'),
+        p(base.description),
+        `<h2>Menu utama</h2><ul>${menu
+          .map((x) => {
+            const m = metaForPath(x);
+            return `<li>${a(x, m.title.split(':')[0])}: ${esc(m.description)}</li>`;
+          })
+          .join('')}</ul>`,
+      ].join(''),
+    );
+  }
 
   // /panduan[/:slug]: artikel terbuka penuh
   if (seg[0] === 'panduan') {
@@ -277,12 +296,18 @@ export function prerenderHtml(template: string, path: string): string | null {
   html = setAttr(html, /<meta property="og:description"[^>]*>/, 'content', r.meta.description);
   html = setAttr(html, /<meta name="twitter:title"[^>]*>/, 'content', title);
   html = setAttr(html, /<meta name="twitter:description"[^>]*>/, 'content', r.meta.description);
-  // Data terstruktur beranda (FAQ, video live, dst.) hanya untuk beranda
-  html = html.replace(/\s*<script type="application\/ld\+json">[\s\S]*?<\/script>/, '');
+  // Data terstruktur beranda (nama situs, logo, FAQ, video live, dst.) hanya untuk beranda
+  if (path !== '/') html = html.replace(/\s*<script type="application\/ld\+json">[\s\S]*?<\/script>/, '');
   html = html.replace('</head>', `${STYLE}${r.head ?? ''}</head>`);
   html = html.replace('<div id="root"></div>', `<div id="root"><main class="hl-pre">${r.body}${NAV}</main></div>`);
   return html;
 }
 
-/** Semua halaman yang di-prerender (sitemap tanpa beranda, karena beranda = index.html). */
-export const prerenderPaths = () => sitemapPaths().filter((p) => p !== '/');
+/**
+ * Semua halaman yang di-prerender, termasuk beranda (ditulis ke index.html). Salinan bersih
+ * index.html disimpan sebagai app.html untuk rute lain yang tidak di-prerender (lihat vercel.json).
+ */
+export const prerenderPaths = () => sitemapPaths();
+
+/** Nama berkas cangkang aplikasi tanpa isi pratinjau, tujuan rewrite rute lain. */
+export const APP_SHELL = 'app.html';
