@@ -1,4 +1,4 @@
-import { supabase } from './supabase';
+import { getSupabase } from './supabaseLazy';
 import { isStandalone } from './pwa';
 
 /**
@@ -100,8 +100,8 @@ export function trackPageView(path: string, extra: { lang: string; city: string 
   const { os, browser, device } = deviceInfo();
   const ref = firstView ? referrerHost() : null;
   firstView = false;
-  supabase
-    .rpc('track_page_view', {
+  getSupabase()
+    .then((sb) => sb.rpc('track_page_view', {
       p_visitor_id: visitorId(),
       p_path: path,
       p_referrer: ref,
@@ -111,7 +111,7 @@ export function trackPageView(path: string, extra: { lang: string; city: string 
       p_lang: extra.lang,
       p_city: extra.city,
       p_standalone: isStandalone(),
-    })
+    }))
     .then(({ error }) => {
       if (error && import.meta.env.DEV) console.warn('track_page_view', error.message);
     });
@@ -150,13 +150,13 @@ export type EventName =
 
 export function trackEvent(name: EventName, props: Record<string, string | number | boolean> = {}, path?: string) {
   if (!analyticsEnabled()) return;
-  supabase
-    .rpc('track_event', {
+  getSupabase()
+    .then((sb) => sb.rpc('track_event', {
       p_visitor_id: visitorId(),
       p_name: name,
       p_path: path ?? location.pathname,
       p_props: props,
-    })
+    }))
     .then(({ error }) => {
       if (error && import.meta.env.DEV) console.warn('track_event', error.message);
     });

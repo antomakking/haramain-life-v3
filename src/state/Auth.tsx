@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import type { Session, User } from '@supabase/supabase-js';
-import { supabase } from '../lib/supabase';
+import { getSupabase } from '../lib/supabaseLazy';
 import { trackEvent } from '../lib/analytics';
 import { clearLocalProgress, flushProgress, hasProgressOwner, pullProgress, watchProgress } from '../lib/progressSync';
 
@@ -116,7 +116,7 @@ async function expireIfNewDay(session: Session | null): Promise<boolean> {
   if (day === today()) return false;
   writeLoginDay(null);
   await flushProgress();
-  await supabase.auth.signOut({ scope: 'local' });
+  await (await getSupabase()).auth.signOut({ scope: 'local' });
   return true;
 }
 
@@ -128,35 +128,46 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [recovering, setRecovering] = useState(false);
 
   useEffect(() => {
-    supabase.auth.getSession().then(async ({ data }) => {
-      const expired = await expireIfNewDay(data.session);
-      setSession(expired ? null : data.session);
-      setLoading(false);
-    });
-    const { data } = supabase.auth.onAuthStateChange((event, s) => {
-      setSession(s);
-      if (event === 'SIGNED_IN' && !readLoginDay()) {
-        // Login baru (bukan pemulihan sesi): catat tanggal & event "Masuk akun" (email maupun Google).
-        writeLoginDay(today());
-        const method = (s?.user.app_metadata?.provider as string | undefined) ?? 'email';
-        window.setTimeout(() => trackEvent('sign_in', { method }), 0);
-      }
-      if (event === 'PASSWORD_RECOVERY') setRecovering(true);
-      if (event === 'SIGNED_OUT') {
-        setRecovering(false);
-        writeLoginDay(null);
-        writeCachedName(null, null);
-      }
+    // Pustaka Supabase dimuat setelah tampilan pertama (lihat lib/supabaseLazy.ts)
+    let alive = true;
+    let unsubscribe: (() => void) | null = null;
+    getSupabase().then((supabase) => {
+      if (!alive) return;
+      supabase.auth.getSession().then(async ({ data }) => {
+        const expired = await expireIfNewDay(data.session);
+        if (!alive) return;
+        setSession(expired ? null : data.session);
+        setLoading(false);
+      });
+      const { data } = supabase.auth.onAuthStateChange((event, s) => {
+        setSession(s);
+        if (event === 'SIGNED_IN' && !readLoginDay()) {
+          // Login baru (bukan pemulihan sesi): catat tanggal & event "Masuk akun" (email maupun Google).
+          writeLoginDay(today());
+          const method = (s?.user.app_metadata?.provider as string | undefined) ?? 'email';
+          window.setTimeout(() => trackEvent('sign_in', { method }), 0);
+        }
+        if (event === 'PASSWORD_RECOVERY') setRecovering(true);
+        if (event === 'SIGNED_OUT') {
+          setRecovering(false);
+          writeLoginDay(null);
+          writeCachedName(null, null);
+        }
+      });
+      unsubscribe = () => data.subscription.unsubscribe();
     });
     // Periksa lagi saat aplikasi dibuka kembali dan setiap menit (melewati tengah malam).
     const check = () => {
-      supabase.auth.getSession().then(({ data: d }) => expireIfNewDay(d.session));
+      getSupabase()
+        .then((sb) => sb.auth.getSession())
+        .then(({ data: d }) => expireIfNewDay(d.session));
     };
     const onVisible = () => document.visibilityState === 'visible' && check();
     document.addEventListener('visibilitychange', onVisible);
     const timer = window.setInterval(check, 60_000);
     return () => {
-      data.subscription.unsubscribe();
+      alive = false;
+      unsubscribe?.();
       document.removeEventListener('visibilitychange', onVisible);
       window.clearInterval(timer);
     };
@@ -183,44 +194,46 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
     let alive = true;
     // Dijalankan terpisah dari onAuthStateChange agar tidak mengunci klien Supabase
-    supabase
-      .from('profiles')
-      .select('id, full_name, phone, location')
-      .eq('id', userId)
-      .maybeSingle()
-      .then(({ data, error }) => {
-        if (!alive) return;
-        setProfile(data);
-        if (!error) writeCachedName(userId, data?.full_name ?? null);
-      });
-    // select('*'): sebelum SQL 0013 dijalankan kolom role belum ada, dan admin dianggap Super Admin
-    supabase
-      .from('admins')
-      .select('*')
-      .eq('user_id', userId)
-      .maybeSingle()
-      .then(({ data }) => {
-        if (!alive) return;
-        if (!data) return setAdmin(null);
-        const row = data as { role?: string; permissions?: string[] | null };
-        setAdmin(
-          row.role === 'admin'
-            ? { role: 'admin', permissions: (row.permissions ?? []) as AdminArea[] }
-            : { role: 'super', permissions: [] },
-        );
-      });
+    getSupabase().then((supabase) => {
+      supabase
+        .from('profiles')
+        .select('id, full_name, phone, location')
+        .eq('id', userId)
+        .maybeSingle()
+        .then(({ data, error }) => {
+          if (!alive) return;
+          setProfile(data);
+          if (!error) writeCachedName(userId, data?.full_name ?? null);
+        });
+      // select('*'): sebelum SQL 0013 dijalankan kolom role belum ada, dan admin dianggap Super Admin
+      supabase
+        .from('admins')
+        .select('*')
+        .eq('user_id', userId)
+        .maybeSingle()
+        .then(({ data }) => {
+          if (!alive) return;
+          if (!data) return setAdmin(null);
+          const row = data as { role?: string; permissions?: string[] | null };
+          setAdmin(
+            row.role === 'admin'
+              ? { role: 'admin', permissions: (row.permissions ?? []) as AdminArea[] }
+              : { role: 'super', permissions: [] },
+          );
+        });
+    });
     return () => {
       alive = false;
     };
   }, [userId]);
 
   const signIn = useCallback(async (email: string, password: string) => {
-    const { error } = await supabase.auth.signInWithPassword({ email, password });
+    const { error } = await (await getSupabase()).auth.signInWithPassword({ email, password });
     return error ? error.message : null;
   }, []);
 
   const signUp = useCallback(async ({ name, email, password, phone, location: place }: SignUpData) => {
-    const { data, error } = await supabase.auth.signUp({
+    const { data, error } = await (await getSupabase()).auth.signUp({
       email,
       password,
       options: { data: { full_name: name, phone, location: place }, emailRedirectTo: `${location.origin}/` },
@@ -229,7 +242,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const signInWithGoogle = useCallback(async () => {
-    const { error } = await supabase.auth.signInWithOAuth({
+    const { error } = await (await getSupabase()).auth.signInWithOAuth({
       provider: 'google',
       options: { redirectTo: `${location.origin}/` },
     });
@@ -237,12 +250,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const sendReset = useCallback(async (email: string) => {
-    const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: `${location.origin}/masuk?tab=sandi-baru` });
+    const { error } = await (await getSupabase()).auth.resetPasswordForEmail(email, { redirectTo: `${location.origin}/masuk?tab=sandi-baru` });
     return error ? error.message : null;
   }, []);
 
   const updatePassword = useCallback(async (password: string) => {
-    const { error } = await supabase.auth.updateUser({ password });
+    const { error } = await (await getSupabase()).auth.updateUser({ password });
     if (!error) setRecovering(false);
     return error ? error.message : null;
   }, []);
@@ -250,7 +263,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const updateProfile = useCallback(
     async (fields: Partial<Pick<Profile, 'full_name' | 'phone' | 'location'>>) => {
       if (!userId) return 'not signed in';
-      const { data, error } = await supabase
+      const { data, error } = await (await getSupabase())
         .from('profiles')
         .update({ ...fields, updated_at: new Date().toISOString() })
         .eq('id', userId)
@@ -261,7 +274,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       writeCachedName(userId, data.full_name);
       // Samakan nama di data akun, yang dipakai sebelum profil termuat
       if ('full_name' in fields) {
-        supabase.auth.updateUser({ data: { full_name: data.full_name } }).catch(() => undefined);
+        getSupabase()
+          .then((sb) => sb.auth.updateUser({ data: { full_name: data.full_name } }))
+          .catch(() => undefined);
       }
       return null;
     },
@@ -271,7 +286,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const signOut = useCallback(async () => {
     // Kirim progres yang tertunda ke akun sebelum sesi berakhir
     await flushProgress();
-    await supabase.auth.signOut();
+    await (await getSupabase()).auth.signOut();
   }, []);
 
   const user = session?.user ?? null;

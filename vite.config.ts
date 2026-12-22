@@ -85,7 +85,7 @@ export default defineConfig(() => {
       prerender(),
       VitePWA({
         registerType: 'autoUpdate',
-        includeAssets: ['favicon.ico', 'apple-touch-icon.png', 'logo.png', 'logo.webp', 'robots.txt'],
+        includeAssets: ['favicon.ico', 'apple-touch-icon.png', 'logo.png', 'logo.webp', 'logo-96.webp', 'robots.txt'],
         manifest: {
           id: '/',
           name: 'Haramain Life',

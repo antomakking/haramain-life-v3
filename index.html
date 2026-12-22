@@ -200,30 +200,47 @@
     }
     </script>
 
-    <!-- Google tag (gtag.js) -->
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-SQ4LREY492"></script>
+    <!-- Google tag (gtag.js) & Meta Pixel -->
+    <!-- Antrean gtag/fbq dibuat sekarang, tetapi skripnya (±400 KiB) baru diunduh setelah halaman
+         selesai dimuat (atau saat pengunjung pertama kali menyentuh/menggulir), agar tidak
+         memperlambat tampilan pertama. Event yang terjadi sebelum itu tetap terkirim dari antrean.
+         PageView Meta dikirim dari RouteTracker (src/components/Tracking.tsx) di setiap perpindahan halaman. -->
     <script>
       window.dataLayer = window.dataLayer || [];
       function gtag(){dataLayer.push(arguments);}
       gtag('js', new Date());
-
       gtag('config', 'G-SQ4LREY492');
-    </script>
 
-    <!-- Meta Pixel Code -->
-    <!-- PageView dikirim dari RouteTracker (src/components/Tracking.tsx) di setiap perpindahan halaman -->
-    <script>
-      !function(f,b,e,v,n,t,s)
-      {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+      !function(f){if(f.fbq)return;var n=f.fbq=function(){n.callMethod?
       n.callMethod.apply(n,arguments):n.queue.push(arguments)};
-      if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
-      n.queue=[];t=b.createElement(e);t.async=!0;
-      t.src=v;s=b.getElementsByTagName(e)[0];
-      s.parentNode.insertBefore(t,s)}(window, document,'script',
-      'https://connect.facebook.net/en_US/fbevents.js');
+      if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[]}(window);
       fbq('init', '1798844644539243');
+
+      (function () {
+        var done = false;
+        function load() {
+          if (done) return;
+          done = true;
+          ['https://www.googletagmanager.com/gtag/js?id=G-SQ4LREY492', 'https://connect.facebook.net/en_US/fbevents.js'].forEach(function (src) {
+            var s = document.createElement('script');
+            s.async = true;
+            s.src = src;
+            document.head.appendChild(s);
+          });
+        }
+        function later() {
+          setTimeout(function () {
+            if (window.requestIdleCallback) requestIdleCallback(load, { timeout: 2000 });
+            else load();
+          }, 2500);
+        }
+        if (document.readyState === 'complete') later();
+        else addEventListener('load', later, { once: true });
+        ['pointerdown', 'keydown', 'touchstart', 'scroll'].forEach(function (e) {
+          addEventListener(e, load, { once: true, passive: true });
+        });
+      })();
     </script>
-    <!-- End Meta Pixel Code -->
 
     <!-- Google Fonts (Optimized Non-Blocking Asynchronous Load) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
