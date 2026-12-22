@@ -57,10 +57,40 @@
       "@context": "https://schema.org",
       "@graph": [
         {
+          "@type": "WebSite",
+          "@id": "https://haramainlife.com/#website",
+          "name": "Haramain Life",
+          "alternateName": ["Haramain", "Haramainlife", "HaramainLife", "haramainlife.com"],
+          "url": "https://haramainlife.com/",
+          "inLanguage": "id-ID",
+          "description": "Pendamping jamaah umroh & haji: siaran langsung Makkah & Madinah 24 jam, jadwal sholat, imam & muadzin, panduan, doa, dan paket roaming.",
+          "publisher": { "@id": "https://haramainlife.com/#organization" }
+        },
+        {
+          "@type": "Organization",
+          "@id": "https://haramainlife.com/#organization",
+          "name": "Haramain Life",
+          "alternateName": ["Haramain", "Haramainlife", "HaramainLife"],
+          "url": "https://haramainlife.com/",
+          "logo": {
+            "@type": "ImageObject",
+            "@id": "https://haramainlife.com/#logo",
+            "url": "https://haramainlife.com/logo.png",
+            "contentUrl": "https://haramainlife.com/logo.png",
+            "width": 256,
+            "height": 256,
+            "caption": "Haramain Life"
+          },
+          "image": { "@id": "https://haramainlife.com/#logo" },
+          "description": "Haramain Life adalah pendamping ibadah jamaah umroh dan haji di Makkah dan Madinah."
+        },
+        {
           "@type": "WebApplication",
           "@id": "https://haramainlife.com/#webapp",
           "name": "Haramain Life",
+          "alternateName": "Haramainlife",
           "url": "https://haramainlife.com/",
+          "publisher": { "@id": "https://haramainlife.com/#organization" },
           "applicationCategory": "LifestyleApplication",
           "operatingSystem": "All",
           "description": "Portal terpadu Dua Tanah Suci: Siaran langsung 24/7 Makkah & Madinah, jadwal sholat akurat hisab Umm Al-Qura, jadwal Imam & Muadzin harian, peta gerbang interaktif, dan paket kuota roaming Umroh & Haji.",

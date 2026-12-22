@@ -6,7 +6,7 @@ import {VitePWA} from 'vite-plugin-pwa';
 import pkg from './package.json' with {type: 'json'};
 import {SITE_URL} from './src/seo/pages';
 import {sitemapPaths} from './src/seo/sitemap';
-import {prerenderHtml, prerenderPaths} from './src/seo/prerender';
+import {APP_SHELL, prerenderHtml, prerenderPaths} from './src/seo/prerender';
 import fs from 'node:fs';
 
 /** Buat sitemap.xml saat build dari daftar halaman publik (src/seo/sitemap.ts). */
@@ -39,6 +39,9 @@ function prerender(): Plugin {
     },
     writeBundle() {
       const template = fs.readFileSync(path.join(outDir, 'index.html'), 'utf8');
+      // Cangkang aplikasi tanpa isi pratinjau untuk rute yang tidak di-prerender (rewrite di vercel.json),
+      // karena index.html sendiri kini berisi pratinjau beranda.
+      fs.writeFileSync(path.join(outDir, APP_SHELL), template);
       let n = 0;
       for (const p of prerenderPaths()) {
         const html = prerenderHtml(template, p);
@@ -53,6 +56,22 @@ function prerender(): Plugin {
   };
 }
 
+/**
+ * Tag verifikasi Google Search Console (metode "Tag HTML"). Isi variabel lingkungan
+ * GOOGLE_SITE_VERIFICATION di Vercel dengan kode dari Search Console; bila kosong tidak ada tag.
+ * Verifikasi lewat DNS (properti Domain) tidak memerlukan ini.
+ */
+function googleVerification(): Plugin {
+  const code = (process.env.GOOGLE_SITE_VERIFICATION ?? '').trim();
+  return {
+    name: 'haramain-google-verification',
+    transformIndexHtml(html) {
+      if (!/^[\w-]{10,100}$/.test(code)) return html;
+      return html.replace('</title>', `</title>\n    <meta name="google-site-verification" content="${code}" />`);
+    },
+  };
+}
+
 export default defineConfig(() => {
   return {
     define: {
@@ -61,6 +80,7 @@ export default defineConfig(() => {
     plugins: [
       react(),
       tailwindcss(),
+      googleVerification(),
       sitemap(),
       prerender(),
       VitePWA({
@@ -86,7 +106,8 @@ export default defineConfig(() => {
           ],
         },
         workbox: {
-          navigateFallback: '/index.html',
+          // Cangkang aplikasi tanpa isi pratinjau beranda (dibuat plugin prerender)
+          navigateFallback: '/app.html',
           navigateFallbackDenylist: [/^\/api\//],
           globPatterns: ['**/*.{js,css,html,ico,png,svg,woff,woff2,json,xml,txt}'],
           globIgnores: ['*/**/index.html', 'assets/aistudio/**', '**/assets/aistudio/**', 'data/lokasi/**', 'data/places/**'],
