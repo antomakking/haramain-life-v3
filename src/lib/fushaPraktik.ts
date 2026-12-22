@@ -4,7 +4,7 @@
  * Jenjang berikutnya baru terbuka setelah ujian tertulis DAN ujian praktik lulus.
  */
 import { useEffect, useSyncExternalStore } from 'react';
-import { supabase } from './supabase';
+import { getSupabase } from './supabaseLazy';
 
 export type PraktikStatus = 'menunggu' | 'lulus' | 'belum_lulus';
 export const PRAKTIK_MIN = 60;
@@ -73,7 +73,7 @@ async function load(uid: string | null) {
     set({ uid: null, rows: {} });
     return;
   }
-  const { data, error } = await supabase.from('fusha_ujian_praktik').select(COLS).eq('user_id', uid);
+  const { data, error } = await (await getSupabase()).from('fusha_ujian_praktik').select(COLS).eq('user_id', uid);
   const rows: Record<string, Praktik> = {};
   if (!error) for (const r of (data ?? []) as Praktik[]) rows[r.level] = r;
   fetchedAt = Date.now();
@@ -110,7 +110,7 @@ function friendly(msg: string): string {
 }
 
 export async function submitPraktik(input: { level: string; esai: string; kontak: string; nama?: string | null; skorTulis?: number | null }): Promise<string | null> {
-  const { data, error } = await supabase.rpc('fusha_ajukan_praktik', {
+  const { data, error } = await (await getSupabase()).rpc('fusha_ajukan_praktik', {
     p_level: input.level,
     p_esai: input.esai.trim().slice(0, 8000),
     p_kontak: input.kontak.trim().slice(0, 40),
@@ -125,19 +125,19 @@ export async function submitPraktik(input: { level: string; esai: string; kontak
 
 /* ---------- Admin ---------- */
 export async function adminFetchPraktik(status: PraktikStatus | 'semua'): Promise<AdminPraktik[]> {
-  const { data, error } = await supabase.rpc('admin_fusha_praktik', { p_status: status === 'semua' ? null : status });
+  const { data, error } = await (await getSupabase()).rpc('admin_fusha_praktik', { p_status: status === 'semua' ? null : status });
   if (error) throw new Error(friendly(error.message));
   return (data ?? []) as AdminPraktik[];
 }
 
 export async function adminCountPraktikMenunggu(): Promise<number> {
-  const { count, error } = await supabase.from('fusha_ujian_praktik').select('id', { count: 'exact', head: true }).eq('status', 'menunggu');
+  const { count, error } = await (await getSupabase()).from('fusha_ujian_praktik').select('id', { count: 'exact', head: true }).eq('status', 'menunggu');
   if (error) return 0;
   return count ?? 0;
 }
 
 export async function adminNilaiPraktik(id: string, kalam: number, esai: number, catatan: string): Promise<Praktik> {
-  const { data, error } = await supabase.rpc('admin_nilai_praktik', { p_id: id, p_kalam: kalam, p_esai: esai, p_catatan: catatan || null });
+  const { data, error } = await (await getSupabase()).rpc('admin_nilai_praktik', { p_id: id, p_kalam: kalam, p_esai: esai, p_catatan: catatan || null });
   if (error) throw new Error(friendly(error.message));
   return data as Praktik;
 }

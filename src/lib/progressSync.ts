@@ -1,4 +1,4 @@
-import { supabase } from './supabase';
+import { getSupabase } from './supabaseLazy';
 
 /**
  * Progres yang disimpan di akun (tabel user_progress) sekaligus di perangkat.
@@ -69,11 +69,11 @@ async function push(keys: ProgressKey[]): Promise<void> {
     .map((r) => ({ ...r, updated_at: new Date().toISOString() }));
   const empty = keys.filter((k) => readJson(PROGRESS_KEYS[k]) == null);
   if (rows.length) {
-    const { error } = await supabase.from('user_progress').upsert(rows, { onConflict: 'user_id,key' });
+    const { error } = await (await getSupabase()).from('user_progress').upsert(rows, { onConflict: 'user_id,key' });
     if (error) throw error;
   }
   if (empty.length) {
-    const { error } = await supabase.from('user_progress').delete().in('key', empty);
+    const { error } = await (await getSupabase()).from('user_progress').delete().in('key', empty);
     if (error) throw error;
   }
   setDirty(getDirty().filter((k) => !keys.includes(k)));
@@ -86,7 +86,7 @@ export async function pullProgress(userId: string): Promise<void> {
     // Progres milik akun lain yang belum sempat dihapus: jangan dikirim ke akun ini
     clearLocalProgress(false);
   }
-  const { data, error } = await supabase.from('user_progress').select('key, value');
+  const { data, error } = await (await getSupabase()).from('user_progress').select('key, value');
   if (error) throw error;
   const remote = new Map((data ?? []).map((r) => [r.key as ProgressKey, r.value as unknown]));
   const dirty = getDirty();

@@ -38,7 +38,7 @@ export function PageHeader({ title, subtitle, back = true, right, children }: Pr
           <h1 className="m-0 text-xl font-extrabold text-white">{title}</h1>
           {subtitle && <p className="m-0 mt-0.5 text-xs text-sub">{subtitle}</p>}
         </div>
-        {right ?? <img src="/logo.webp" alt="" className="h-9 w-9 rounded-full" />}
+        {right ?? <img src="/logo-96.webp" alt="" width={36} height={36} className="h-9 w-9 rounded-full" />}
       </div>
       {children}
     </header>
