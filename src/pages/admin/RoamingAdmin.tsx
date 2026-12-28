@@ -1,21 +1,24 @@
 /**
- * Dasbor Admin → Roaming: verifikasi bukti transfer, tandai paket aktif, batalkan,
+ * Dasbor Admin → Roaming: verifikasi bukti transfer, unggah/ganti bukti bayar pembeli,
+ * tandai paket aktif, batalkan,
  * tambah paket dan atur kuota, masa aktif, harga & ketersediaan paket, serta agen & komisi.
  */
 import { ahad } from '../../lib/hari';
-import { useCallback, useEffect, useState, type FormEvent } from 'react';
-import { Check, FileText, Loader2, MessageCircle, Plus, RefreshCw } from 'lucide-react';
+import { useCallback, useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
+import { Check, FileText, Loader2, MessageCircle, Plus, RefreshCw, Upload } from 'lucide-react';
 import { Card, Chips } from '../../components/ui';
 import RoamingAgentAdmin from './RoamingAgentAdmin';
 import {
   STATUS_LABEL,
   adminFetchApplications,
   adminFetchOrders,
+  adminReplaceProof,
   adminSetStatus,
   adminCreatePackage,
   adminUpdatePackage,
   fetchPackages,
   payMethodName,
+  proofFromAdmin,
   proofUrl,
   rupiah,
   waLink,
@@ -82,6 +85,26 @@ function OrderCard({ o, onChange }: { o: RoamingOrder; onChange: (o: RoamingOrde
     }
   };
 
+  const fileRef = useRef<HTMLInputElement>(null);
+  const onProof = async (e: ChangeEvent<HTMLInputElement>) => {
+    const f = e.target.files?.[0];
+    e.target.value = '';
+    if (!f) return;
+    const ask = o.proof_path
+      ? `Ganti bukti bayar pesanan ${o.code} dengan berkas "${f.name}"? Bukti lama tetap tersimpan.`
+      : `Pasang "${f.name}" sebagai bukti bayar pesanan ${o.code}?${o.status === 'menunggu_bayar' ? ' Status akan menjadi Menunggu verifikasi.' : ''}`;
+    if (!window.confirm(ask)) return;
+    setBusy('proof');
+    setErr(null);
+    try {
+      onChange(await adminReplaceProof(o, f));
+    } catch (x) {
+      setErr((x as Error).message);
+    } finally {
+      setBusy(null);
+    }
+  };
+
   const btn = 'flex h-9 cursor-pointer items-center gap-1.5 rounded-xl px-3 text-xs font-bold disabled:opacity-50';
   return (
     <Card className="flex flex-col gap-2 p-3.5">
@@ -121,6 +144,12 @@ function OrderCard({ o, onChange }: { o: RoamingOrder; onChange: (o: RoamingOrde
             <span className="text-right">{when(o.paid_at)}</span>
           </>
         )}
+        {o.proof_path && proofFromAdmin(o) && (
+          <>
+            <span className="text-muted">Bukti diunggah admin</span>
+            <span className="text-right">{when(o.proof_by_admin_at ?? null)}</span>
+          </>
+        )}
       </div>
       {o.admin_note && <p className="m-0 rounded-lg bg-sand px-2.5 py-1.5 text-[11px]">Catatan: {o.admin_note}</p>}
       {err && <p className="m-0 text-[11px] font-semibold text-[#9B1C14]">{err}</p>}
@@ -139,6 +168,20 @@ function OrderCard({ o, onChange }: { o: RoamingOrder; onChange: (o: RoamingOrde
           >
             <FileText aria-hidden size={14} /> Bukti bayar
           </button>
+        )}
+        {o.status !== 'dibatalkan' && (
+          <>
+            <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp,image/heic,application/pdf" hidden onChange={onProof} />
+            <button
+              type="button"
+              disabled={!!busy}
+              onClick={() => fileRef.current?.click()}
+              className={`${btn} border border-line bg-white`}
+            >
+              {busy === 'proof' ? <Loader2 aria-hidden size={14} className="animate-spin" /> : <Upload aria-hidden size={14} />}
+              {o.proof_path ? 'Ganti bukti' : 'Unggah bukti'}
+            </button>
+          </>
         )}
         <a
           href={waLink(wa.text, o.phone)}

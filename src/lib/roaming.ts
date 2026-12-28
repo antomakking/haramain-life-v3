@@ -53,6 +53,14 @@ export interface RoamingOrder {
   commission_paid_at?: string | null;
   /** Komisi pesanan batal yang sudah dibayar lalu dipotong dari pembayaran berikutnya (0023). */
   commission_clawed_at?: string | null;
+  /** Bukti bayar terakhir diunggah/diganti admin (0026_admin_ganti_bukti_roaming.sql). */
+  proof_by_admin?: string | null;
+  proof_by_admin_at?: string | null;
+}
+
+/** Bukti bayar yang berlaku saat ini diunggah admin (bukan pembeli). */
+export function proofFromAdmin(o: RoamingOrder): boolean {
+  return !!o.proof_by_admin_at && (!o.paid_at || o.proof_by_admin_at >= o.paid_at);
 }
 
 /** Agen penjualan roaming (dikelola admin Roaming). */
@@ -253,6 +261,18 @@ export async function uploadProof(order: RoamingOrder, file: File): Promise<Roam
     ? new Error('Batas unggah bukti hari ini tercapai (10 berkas). Coba lagi besok, atau hubungi admin.')
     : rpcError(up.error);
   const { data, error } = await supabase.rpc('submit_roaming_proof', { p_order: order.id, p_path: path });
+  if (error) throw rpcError(error);
+  return data as RoamingOrder;
+}
+
+/** Admin mengunggah atau mengganti bukti bayar pembeli (disimpan di folder pembeli). */
+export async function adminReplaceProof(order: RoamingOrder, file: File): Promise<RoamingOrder> {
+  if (file.size > 5 * 1024 * 1024) throw new Error('Ukuran berkas maksimal 5 MB.');
+  const ext = (file.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 5) || 'jpg';
+  const path = `${order.user_id}/${order.code}-admin-${Date.now()}.${ext}`;
+  const up = await supabase.storage.from('roaming-bukti').upload(path, file, { contentType: file.type || undefined, upsert: false });
+  if (up.error) throw rpcError(up.error);
+  const { data, error } = await supabase.rpc('admin_set_roaming_proof', { p_order: order.id, p_path: path });
   if (error) throw rpcError(error);
   return data as RoamingOrder;
 }
