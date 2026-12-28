@@ -210,7 +210,9 @@ function AgentRow({ a, onChanged, onEdit }: { a: AgentCommission; onChanged: (ms
     `- Nomor terverifikasi: ${a.numbers_paid}\n` +
     `- Total komisi: ${rupiah(a.commission_total)}\n` +
     `- Sudah dibayar: ${rupiah(a.commission_paid)}\n` +
-    `- Belum dibayar: ${rupiah(a.commission_unpaid)}\n` +
+    (a.commission_unpaid < 0
+      ? `- Potongan pencairan berikutnya (pesanan batal yang komisinya sudah dibayar): ${rupiah(-a.commission_unpaid)}\n`
+      : `- Belum dibayar: ${rupiah(a.commission_unpaid)}\n`) +
     `Tautan pesan untuk pelanggan Anda: ${agentLink(a.code)}`;
 
   return (
@@ -231,8 +233,10 @@ function AgentRow({ a, onChanged, onEdit }: { a: AgentCommission; onChanged: (ms
             </p>
           </div>
           <div className="shrink-0 text-right">
-            <p className="m-0 text-[11px] text-muted">Belum dibayar</p>
-            <p className={`m-0 text-[15px] font-extrabold tabular-nums ${a.commission_unpaid ? 'text-[#8A5A00]' : 'text-muted'}`}>{rupiah(a.commission_unpaid)}</p>
+            <p className="m-0 text-[11px] text-muted">{a.commission_unpaid < 0 ? 'Potongan berikutnya' : 'Belum dibayar'}</p>
+            <p className={`m-0 text-[15px] font-extrabold tabular-nums ${a.commission_unpaid > 0 ? 'text-[#8A5A00]' : a.commission_unpaid < 0 ? 'text-[#9B1C14]' : 'text-muted'}`}>
+              {rupiah(Math.abs(a.commission_unpaid))}
+            </p>
           </div>
         </div>
         <div className="grid grid-cols-3 gap-1.5 text-center">
@@ -412,7 +416,7 @@ export default function RoamingAgentAdmin() {
     load();
   };
 
-  const unpaid = (rows ?? []).reduce((s, r) => s + r.commission_unpaid, 0);
+  const unpaid = (rows ?? []).reduce((s, r) => s + Math.max(0, r.commission_unpaid), 0);
   const editRow = rows?.find((r) => r.agent_id === editing);
 
   return (

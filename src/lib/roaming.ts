@@ -51,6 +51,8 @@ export interface RoamingOrder {
   /** Komisi agen untuk pesanan ini (Rp; 0 = tanpa agen). Dihitung setelah bayar diverifikasi. */
   commission?: number;
   commission_paid_at?: string | null;
+  /** Komisi pesanan batal yang sudah dibayar lalu dipotong dari pembayaran berikutnya (0023). */
+  commission_clawed_at?: string | null;
 }
 
 /** Agen penjualan roaming (dikelola admin Roaming). */
@@ -79,6 +81,7 @@ export interface AgentCommission {
   numbers_paid: number;
   commission_total: number;
   commission_paid: number;
+  /** Belum dibayar; minus = potongan pada pencairan berikutnya (migrasi 0023). */
   commission_unpaid: number;
 }
 

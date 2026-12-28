@@ -35,6 +35,14 @@ const L = {
     en: 'Hajj & Umrah roaming packages, easy QRIS payment, activated by our admin. Order here:',
   },
   unpaid: { id: 'Komisi belum dibayar', en: 'Unpaid commission' },
+  deduction: {
+    id: 'Potongan pencairan berikutnya',
+    en: 'Deducted from your next payout',
+  },
+  deductionWhy: {
+    id: 'Ada pesanan yang dibatalkan setelah komisinya dibayar. Jumlah ini dipotong dari komisi berikutnya.',
+    en: 'An order was cancelled after its commission was paid. This amount comes off your next commission.',
+  },
   numbers: { id: 'Nomor terverifikasi', en: 'Verified numbers' },
   total: { id: 'Total komisi', en: 'Total commission' },
   paid: { id: 'Sudah dibayar', en: 'Paid out' },
@@ -207,8 +215,9 @@ export default function AgentDashboardPage() {
               <RefreshCw aria-hidden size={15} />
             </button>
           </div>
-          <p className="m-0 mt-1 text-[12px] font-semibold text-sub">{pick(L.unpaid, lang)}</p>
-          <p className="m-0 text-[28px] leading-none font-extrabold tabular-nums">{rupiah(agent.commission_unpaid)}</p>
+          <p className="m-0 mt-1 text-[12px] font-semibold text-sub">{pick(agent.commission_unpaid < 0 ? L.deduction : L.unpaid, lang)}</p>
+          <p className="m-0 text-[28px] leading-none font-extrabold tabular-nums">{rupiah(Math.abs(agent.commission_unpaid))}</p>
+          {agent.commission_unpaid < 0 && <p className="m-0 text-[11px] text-sub">{pick(L.deductionWhy, lang)}</p>}
         </section>
 
         {!agent.active && <p className="m-0 rounded-xl bg-[#FFF1D6] px-3 py-2 text-xs font-semibold text-[#8A5A00]">{pick(L.inactive, lang)}</p>}
