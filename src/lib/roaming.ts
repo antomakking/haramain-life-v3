@@ -83,9 +83,9 @@ export interface AgentCommission {
 /** Komisi bawaan agen per nomor. */
 export const DEFAULT_AGENT_COMMISSION = 20000;
 
-/** Kode agen: huruf besar & angka, 3–20 karakter. */
+/** Kode agen: huruf besar & angka, 5–20 karakter. */
 export const normalizeAgentCode = (v: string) => v.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 20);
-export const agentCodeOk = (v: string) => /^[A-Z0-9]{3,20}$/.test(v);
+export const agentCodeOk = (v: string) => /^[A-Z0-9]{5,20}$/.test(v);
 
 /**
  * Kode agen yang diingat di perangkat. Dari tautan agen (/agen/KODE atau /roaming?agen=KODE)

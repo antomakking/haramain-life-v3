@@ -50,7 +50,7 @@ function AgentForm({ edit, onDone, onCancel }: { edit?: AgentCommission; onDone:
     const c = normalizeAgentCode(code);
     const cm = Math.round(Number(commission));
     const ph = phone.trim() ? toIntlPhone(phone) : null;
-    if (!agentCodeOk(c)) return setErr('Kode agen 3–20 huruf/angka, tanpa spasi. Contoh: ANTO01.');
+    if (!agentCodeOk(c)) return setErr('Kode agen 5–20 huruf/angka, tanpa spasi. Contoh: ANTO01.');
     if (name.trim().length < 2) return setErr('Isi nama agen.');
     if (phone.trim() && !ph) return setErr('Nomor WA belum valid (awali 08 atau 628).');
     if (!(cm >= 0 && cm <= 10_000_000)) return setErr('Komisi per nomor tidak valid.');
@@ -291,7 +291,7 @@ function ApplicationRow({ p, onDone }: { p: AgentApplication; onDone: (msg: stri
 
   const review = async (approve: boolean) => {
     const cm = Math.round(Number(commission));
-    if (approve && !agentCodeOk(code)) return setErr('Kode agen 3–20 huruf/angka, tanpa spasi.');
+    if (approve && !agentCodeOk(code)) return setErr('Kode agen 5–20 huruf/angka, tanpa spasi.');
     if (approve && !(cm >= 0 && cm <= 10_000_000)) return setErr('Komisi per nomor tidak valid.');
     if (!approve && !window.confirm(`Tolak pendaftaran ${p.name}?${note.trim() ? `\n\nCatatan untuk pendaftar: ${note.trim()}` : ''}`)) return;
     setBusy(true);
