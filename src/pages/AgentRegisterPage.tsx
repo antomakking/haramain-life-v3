@@ -3,7 +3,7 @@
  * Menjelaskan program keagenan, cara kerja, pembagian komisi, hak & kewajiban, dan pencairan dana.
  * Pendaftaran ditinjau admin di Dasbor Admin → Roaming → Agen & komisi (0018_pendaftaran_agen.sql).
  *
- * Angka program (komisi, jadwal & minimal pencairan) ada di konstanta PROGRAM di bawah,
+ * Angka program (komisi & jadwal pencairan) ada di konstanta PROGRAM di bawah,
  * supaya mudah diubah tanpa menyentuh teks.
  */
 import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
@@ -48,7 +48,6 @@ import {
 /** Angka program keagenan. Ubah di sini bila kebijakan berubah. */
 const PROGRAM = {
   roamingCommission: DEFAULT_AGENT_COMMISSION,
-  payoutMinimum: 50_000,
   payoutDays: '1–5',
 };
 
@@ -116,7 +115,7 @@ const L = {
   pays: [
     { id: 'Komisi yang bisa dicairkan adalah komisi terverifikasi yang belum dibayar. Jumlahnya tampil di Dasbor Agen.', en: 'Payable commission is verified commission not yet paid. The amount is shown in your Agent Dashboard.' },
     { id: 'Komisi direkap dan dicairkan setiap tanggal {d} untuk transaksi bulan sebelumnya.', en: 'Commission is totalled and paid out on the {d} of each month for the previous month’s purchases.' },
-    { id: 'Minimal pencairan {m}. Bila belum mencapai minimal, komisi digabung ke pencairan bulan berikutnya.', en: 'Minimum payout is {m}. Below that, commission rolls over to the next month.' },
+    { id: 'Tanpa batas minimal: komisi berapa pun nominalnya tetap dicairkan.', en: 'No minimum: commission of any amount is paid out.' },
     { id: 'Dana ditransfer ke rekening bank atau e-wallet atas nama agen. Admin mengonfirmasi tujuan transfer lewat WhatsApp sebelum mengirim.', en: 'Funds go to a bank account or e-wallet in the agent’s name. An admin confirms the destination on WhatsApp before sending.' },
     { id: 'Setelah dibayar, status komisi di Dasbor Agen berubah menjadi "Sudah dibayar".', en: 'Once paid, the commission shows as "Paid" in your Agent Dashboard.' },
   ] as T[],
@@ -157,12 +156,6 @@ const L = {
   sent: { id: 'Pendaftaran terkirim. Admin akan meninjaunya.', en: 'Application sent. An admin will review it.' },
   err: { id: 'Data belum bisa dimuat. Periksa koneksi lalu coba lagi.', en: 'Could not load data. Check your connection and try again.' },
   retry: { id: 'Coba lagi', en: 'Retry' },
-  soon: { id: 'Segera hadir', en: 'Coming soon' },
-  soonDesc: {
-    id: 'Program agen Haramain Life sedang kami siapkan. Ingin jadi agen saat program dibuka? Hubungi admin lewat WhatsApp.',
-    en: 'We are preparing the Haramain Life agent program. Want to be an agent when it opens? Contact an admin on WhatsApp.',
-  },
-  soonHelp: { id: 'Hubungi admin via WhatsApp', en: 'Contact an admin on WhatsApp' },
   footer: {
     id: 'Ketentuan program dapat diperbarui. Perubahan akan diinformasikan kepada agen sebelum berlaku.',
     en: 'Program terms may be updated. Agents will be informed before changes take effect.',
@@ -402,7 +395,7 @@ function ApplySection({ lang }: { lang: 'id' | 'en' }) {
 function AgentProgram() {
   const { lang } = useI18n();
   const formRef = useRef<HTMLElement>(null);
-  const fill = (s: string) => s.replace('{d}', PROGRAM.payoutDays).replace('{m}', rupiah(PROGRAM.payoutMinimum));
+  const fill = (s: string) => s.replace('{d}', PROGRAM.payoutDays);
 
   return (
     <>
@@ -501,39 +494,7 @@ function AgentProgram() {
   );
 }
 
-/** Tampilan sementara untuk non-admin selama program agen belum dibuka untuk umum. */
-function ComingSoon({ lang }: { lang: 'id' | 'en' }) {
-  return (
-    <>
-      <PageHeader title={pick(L.title, lang)} subtitle={pick(L.sub, lang)} />
-      <Page>
-        <section className="flex flex-col gap-3 rounded-[22px] bg-ink p-5 text-white">
-          <div className="flex items-center justify-between">
-            <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gold">
-              <Wallet aria-hidden size={24} className="text-ink" />
-            </span>
-            <span className="rounded-lg border border-gold/60 px-2.5 py-1 text-[11px] font-extrabold tracking-wider text-gold">{pick(L.soon, lang)}</span>
-          </div>
-          <h2 className="m-0 text-xl leading-snug font-extrabold">{pick(L.heroTitle, lang)}</h2>
-          <p className="m-0 text-[13px] leading-relaxed text-sub">{pick(L.soonDesc, lang)}</p>
-          <a
-            href={waLink("Assalamu'alaikum, saya tertarik menjadi agen Haramain Life.")}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="mt-1 flex h-12 items-center justify-center gap-2 rounded-2xl bg-gold text-sm font-extrabold text-ink no-underline"
-          >
-            <MessageCircle aria-hidden size={18} /> {pick(L.soonHelp, lang)}
-          </a>
-        </section>
-      </Page>
-    </>
-  );
-}
-
-/** Program agen baru terbuka untuk admin Roaming; pengguna lain melihat "Segera hadir". */
+/** Program agen terbuka untuk umum. */
 export default function AgentRegisterPage() {
-  const { lang } = useI18n();
-  const { adminCan, loading } = useAuth();
-  if (loading) return <PageHeader title={pick(L.title, lang)} subtitle={pick(L.sub, lang)} />;
-  return adminCan('roaming') ? <AgentProgram /> : <ComingSoon lang={lang} />;
+  return <AgentProgram />;
 }

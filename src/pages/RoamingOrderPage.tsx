@@ -3,8 +3,7 @@
  * dan linimasa status sampai paket aktif. Status diperbarui otomatis tiap 20 detik.
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Link, Navigate, useParams } from 'react-router';
-import { useAuth } from '../state/Auth';
+import { Link, useParams } from 'react-router';
 import { Check, Copy, Download, FileText, Loader2, MessageCircle, Upload, XCircle } from 'lucide-react';
 import { useI18n, pick } from '../i18n';
 import { PageHeader } from '../components/PageHeader';
@@ -103,11 +102,6 @@ function CopyBtn({ text, lang }: { text: string; lang: 'id' | 'en' }) {
 }
 
 export default function RoamingOrderPage() {
-  const { adminCan, loading } = useAuth();
-  const isAdmin = adminCan('roaming');
-  if (loading) return <PageHeader title="…" />;
-  // Sementara hanya admin (fitur belum dirilis untuk umum)
-  if (!isAdmin) return <Navigate to="/roaming" replace />;
   return <OrderView />;
 }
 
