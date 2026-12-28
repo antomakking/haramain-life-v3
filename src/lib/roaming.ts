@@ -85,8 +85,21 @@ export interface AgentCommission {
   commission_unpaid: number;
 }
 
-/** Komisi bawaan agen per nomor. */
+/** Komisi bawaan agen per nomor (kolom lama roaming_agents.commission; tidak lagi dipakai menghitung). */
 export const DEFAULT_AGENT_COMMISSION = 20000;
+
+/**
+ * Komisi agen berjenjang menurut harga paket (migrasi 0024_komisi_berjenjang.sql):
+ * harga sampai Rp 100.000 → Rp 10.000, di atas Rp 100.000 → Rp 20.000 per nomor.
+ */
+export const COMMISSION_TIER_LIMIT = 100_000;
+export const COMMISSION_LOW = 10_000;
+export const COMMISSION_HIGH = 20_000;
+export const commissionFor = (price: number) => (price <= COMMISSION_TIER_LIMIT ? COMMISSION_LOW : COMMISSION_HIGH);
+export const commissionRuleText = (lang: 'id' | 'en') =>
+  lang === 'id'
+    ? `${rupiah(COMMISSION_LOW)} per nomor untuk paket sampai ${rupiah(COMMISSION_TIER_LIMIT)}, dan ${rupiah(COMMISSION_HIGH)} per nomor untuk paket di atas ${rupiah(COMMISSION_TIER_LIMIT)}`
+    : `${rupiah(COMMISSION_LOW)} per number for packages up to ${rupiah(COMMISSION_TIER_LIMIT)}, and ${rupiah(COMMISSION_HIGH)} per number above ${rupiah(COMMISSION_TIER_LIMIT)}`;
 
 /** Kode agen: huruf besar & angka, 5–20 karakter. */
 export const normalizeAgentCode = (v: string) => v.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 20);
