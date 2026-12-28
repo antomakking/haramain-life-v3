@@ -144,6 +144,7 @@ export type EventName =
   | 'roaming_choose'
   | 'roaming_order'
   | 'roaming_proof'
+  | 'roaming_notify_admin'
   | 'store_order'
   | 'store_proof'
   | 'ebook_download';

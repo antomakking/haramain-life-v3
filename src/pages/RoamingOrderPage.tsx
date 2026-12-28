@@ -299,7 +299,7 @@ function OrderView() {
           </section>
         )}
 
-        {order.status === 'aktif' && <RoamingActivationGuide operator={order.operator} lang={lang} />}
+        {(order.status === 'diproses' || order.status === 'aktif') && <RoamingActivationGuide operator={order.operator} lang={lang} />}
 
         {err && <p className="m-0 rounded-xl bg-[#FDE2E0] px-3 py-2 text-xs font-semibold text-[#9B1C14]">{err}</p>}
 
