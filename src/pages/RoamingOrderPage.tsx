@@ -9,7 +9,7 @@ import { useI18n, pick } from '../i18n';
 import { PageHeader } from '../components/PageHeader';
 import { Card, Page, SectionTitle } from '../components/ui';
 import { trackEvent } from '../lib/analytics';
-import { BANKS, QRIS, cancelOrder, fetchOrder, payDeadline, payMethodName, proofUrl, rupiah, uploadProof, waLink, type RoamingOrder } from '../lib/roaming';
+import { BANKS, QRIS, cancelOrder, fetchOrder, payDeadline, payMethodName, proofFromAdmin, proofUrl, rupiah, uploadProof, waLink, type RoamingOrder } from '../lib/roaming';
 import { StatusChip } from './RoamingPage';
 import { RoamingActivationGuide } from '../components/RoamingActivationGuide';
 
@@ -39,6 +39,7 @@ const L = {
   uploading: { id: 'Mengunggah…', en: 'Uploading…' },
   uploadHelp: { id: 'Foto/tangkapan layar atau PDF, maks. 5 MB.', en: 'Photo/screenshot or PDF, max 5 MB.' },
   viewProof: { id: 'Lihat bukti', en: 'View receipt' },
+  proofByAdmin: { id: 'diunggah admin', en: 'uploaded by admin' },
   cancel: { id: 'Batalkan pesanan', en: 'Cancel order' },
   cancelAsk: { id: 'Batalkan pesanan ini?', en: 'Cancel this order?' },
   detail: { id: 'Rincian', en: 'Details' },
@@ -353,6 +354,7 @@ function OrderView() {
           {order.proof_path && (
             <button type="button" onClick={openProof} className="mt-2 flex cursor-pointer items-center gap-1.5 border-0 bg-transparent p-1 text-xs font-bold text-pine">
               <FileText aria-hidden size={14} /> {pick(L.viewProof, lang)}
+              {proofFromAdmin(order) && <span className="font-semibold text-muted">({pick(L.proofByAdmin, lang)})</span>}
             </button>
           )}
         </section>
