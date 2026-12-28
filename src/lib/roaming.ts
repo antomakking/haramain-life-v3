@@ -662,7 +662,12 @@ export interface WaSettings {
   enabled: boolean;
   admin_phone: string | null;
   base_url: string;
+  /** Jenis kabar yang dikirim ke pembeli (0028). Bawaan: hanya 'aktif'. */
+  buyer_kinds?: string[];
 }
+
+/** Jenis kabar ke pembeli yang bisa dipilih admin, urut sesuai alur pesanan. */
+export const WA_BUYER_KINDS = ['dibuat', 'bukti_diterima', 'bukti_ditolak', 'bayar_diterima', 'aktif', 'dibatalkan'] as const;
 
 export interface WaOutboxItem {
   id: number;
@@ -692,8 +697,12 @@ export async function adminFetchWaSettings(): Promise<WaSettings> {
   return (data as WaSettings[])[0];
 }
 
-export async function adminSaveWaSettings(enabled: boolean, adminPhone: string): Promise<WaSettings> {
-  const { data, error } = await supabase.rpc('admin_set_wa_settings', { p_enabled: enabled, p_admin_phone: adminPhone || null });
+export async function adminSaveWaSettings(enabled: boolean, adminPhone: string, buyerKinds?: string[]): Promise<WaSettings> {
+  const { data, error } = await supabase.rpc('admin_set_wa_settings', {
+    p_enabled: enabled,
+    p_admin_phone: adminPhone || null,
+    p_buyer_kinds: buyerKinds ?? null,
+  });
   if (error) throw rpcError(error);
   return (data as WaSettings[])[0];
 }
