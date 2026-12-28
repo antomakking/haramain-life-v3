@@ -1,3 +1,4 @@
+import TmpPanduan from './pages/TmpPanduan';
 import { lazy, Suspense } from 'react';
 import { Navigate, Route, Routes } from 'react-router';
 import { AppShell } from './components/AppShell';
@@ -101,6 +102,7 @@ export default function App() {
           <Route path="hotel-kuliner" element={<Lazy><HotelKulinerPage /></Lazy>} />
           <Route path="kuliner" element={<Lazy><HotelKulinerPage kind="kuliner" /></Lazy>} />
           <Route path="roaming/pesanan/:id" element={<Lazy><RoamingOrderPage /></Lazy>} />
+          <Route path="tmp-panduan" element={<TmpPanduan />} />
           <Route path="dasbor-agen" element={<Lazy><AgentDashboardPage /></Lazy>} />
           <Route path="store/pesanan/:id" element={<Lazy><StoreOrderPage /></Lazy>} />
           <Route path="kajian" element={<Lazy><KajianPage /></Lazy>} />
