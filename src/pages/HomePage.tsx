@@ -275,7 +275,7 @@ export default function HomePage() {
   const fushaDone = FUSHA_META.reduce((n, l) => n + l.units.filter((id) => unitDone(fusha, id)).length, 0);
   const { t, lang, setLang } = useI18n();
   const { city } = useAppState();
-  const { user, displayName, adminCan, isAdmin } = useAuth();
+  const { user, displayName, isAdmin } = useAuth();
   const now = useNow(1000 * 15);
   const next = nextPrayer(city, now);
   const left = remaining(next.time, now);
@@ -370,8 +370,8 @@ export default function HomePage() {
       {/* Grid menu */}
       <nav aria-label="Menu" className="grid grid-cols-4 gap-x-2.5 gap-y-[22px] px-5 pt-[26px]">
         {menus.map(({ to, label, Icon, badge: base }) => {
-          // Paket Roaming sementara hanya untuk admin; pengguna lain melihat label SEGERA.
-          const badge: Badge | undefined = to === '/roaming' ? (adminCan('roaming') ? 'new' : 'soon') : base;
+          // Paket Roaming baru dibuka untuk umum: label BARU.
+          const badge: Badge | undefined = to === '/roaming' ? 'new' : base;
           return (
           <Link key={to} to={to === '/live' ? `/live/${city}` : to} className="flex flex-col items-center gap-2">
             <span className="relative flex h-16 w-16 items-center justify-center rounded-[20px] border border-line bg-white">
