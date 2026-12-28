@@ -1,0 +1,18 @@
+{
+  "//": "Dipakai Vercel saat membangun fungsi /api. Tanpa tipe Vite/PWA (khusus aplikasi web) agar log build bersih dari galat TS2688.",
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "types": [],
+    "skipLibCheck": true,
+    "isolatedModules": true,
+    "allowJs": true,
+    "resolveJsonModule": true,
+    "allowImportingTsExtensions": true,
+    "noEmit": true,
+    "jsx": "react-jsx"
+  },
+  "include": ["./**/*.ts"]
+}
