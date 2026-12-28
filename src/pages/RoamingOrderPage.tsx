@@ -10,7 +10,7 @@ import { useI18n, pick } from '../i18n';
 import { PageHeader } from '../components/PageHeader';
 import { Card, Page, SectionTitle } from '../components/ui';
 import { trackEvent } from '../lib/analytics';
-import { BANKS, QRIS, cancelOrder, fetchOrder, proofUrl, rupiah, uploadProof, waLink, type RoamingOrder } from '../lib/roaming';
+import { BANKS, QRIS, cancelOrder, fetchOrder, payDeadline, payMethodName, proofUrl, rupiah, uploadProof, waLink, type RoamingOrder } from '../lib/roaming';
 import { StatusChip } from './RoamingPage';
 import { RoamingActivationGuide } from '../components/RoamingActivationGuide';
 
@@ -63,6 +63,15 @@ const L = {
   waiting: { id: 'Admin sedang memeriksa bukti pembayaran Anda. Status akan berubah otomatis.', en: 'An admin is checking your receipt. The status updates automatically.' },
   processing: { id: 'Pembayaran diterima. Paket sedang disiapkan untuk tanggal aktif Anda.', en: 'Payment received. Your package is being prepared for your activation date.' },
   help: { id: 'Tanya admin via WhatsApp', en: 'Ask an admin on WhatsApp' },
+  deadline: {
+    id: 'Kirim bukti bayar sebelum {t}. Lewat dari itu, pesanan batal otomatis.',
+    en: 'Send your payment receipt before {t}. After that, the order is cancelled automatically.',
+  },
+  notifyAdmin: { id: 'Kabari admin lewat WhatsApp', en: 'Tell the admin on WhatsApp' },
+  notifyHint: {
+    id: 'Agar lebih cepat diperiksa, kabari admin bahwa Anda sudah membayar.',
+    en: 'To speed up the check, let the admin know you have paid.',
+  },
 };
 
 const fmt = (iso: string | null, lang: 'id' | 'en', withTime = true) =>
@@ -203,7 +212,23 @@ function OrderView() {
             {order.operator} {order.quota} · {order.days} {lang === 'id' ? 'hari' : 'days'}
           </p>
           {order.status === 'aktif' && <p className="m-0 text-[13px] font-semibold text-pine">{pick(L.activeMsg, lang)}</p>}
-          {order.status === 'menunggu_verifikasi' && <p className="m-0 text-[13px] text-muted">{pick(L.waiting, lang)}</p>}
+          {order.status === 'menunggu_verifikasi' && (
+            <>
+              <p className="m-0 text-[13px] text-muted">{pick(L.waiting, lang)}</p>
+              <p className="m-0 mt-1 text-[12px] text-muted">{pick(L.notifyHint, lang)}</p>
+              <a
+                href={waLink(
+                  `Assalamu'alaikum, saya sudah membayar pesanan roaming ${order.code} (${order.operator} ${order.quota}) sebesar ${rupiah(order.amount)} lewat ${payMethodName(order.bank)}, dan buktinya sudah saya unggah di aplikasi Haramain Life. Mohon diperiksa.`,
+                )}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => trackEvent('roaming_notify_admin', { code: order.code })}
+                className="mt-2 flex h-11 items-center justify-center gap-2 rounded-2xl bg-pine text-[13px] font-extrabold text-white no-underline"
+              >
+                <MessageCircle aria-hidden size={16} /> {pick(L.notifyAdmin, lang)}
+              </a>
+            </>
+          )}
           {order.status === 'diproses' && <p className="m-0 text-[13px] text-muted">{pick(L.processing, lang)}</p>}
           {order.admin_note && (
             <p className="m-0 mt-1 rounded-xl bg-[#FFF1D6] px-3 py-2 text-xs text-[#5C3D00]">
@@ -220,6 +245,11 @@ function OrderView() {
               <CopyBtn text={String(order.amount)} lang={lang} />
             </div>
             <p className="m-0 text-[11px] text-sub">{pick(L.uniq, lang).replace('{c}', String(order.unique_code).padStart(3, '0'))}</p>
+            {order.status === 'menunggu_bayar' && (
+              <p className="m-0 rounded-xl bg-white/10 px-3 py-2 text-[12px] font-semibold">
+                {pick(L.deadline, lang).replace('{t}', fmt(payDeadline(order).toISOString(), lang))}
+              </p>
+            )}
             {bank ? (
               <div className="rounded-2xl bg-white/10 p-3.5">
                 <p className="m-0 text-[11px] text-sub">{pick(L.to, lang)}</p>
