@@ -538,3 +538,100 @@ export async function adminReviewApplication(input: { id: string; approve: boole
   if (error) throw rpcError(error);
   return (data as string | null) ?? null;
 }
+
+/* ---------- Pencairan komisi & rekening agen (migrasi 0025_histori_pencairan.sql) ---------- */
+
+export interface PayoutAccount {
+  bank: string | null;
+  account: string | null;
+  name: string | null;
+}
+
+export interface CommissionPayout {
+  id: string;
+  amount: number;
+  order_count: number;
+  /** Tanggal transfer (YYYY-MM-DD). */
+  paid_on: string;
+  bank: string | null;
+  account: string | null;
+  account_name: string | null;
+  reference: string | null;
+  proof_path: string | null;
+  note: string | null;
+  /** true = dicatat sebelum histori rinci ada; rincian bank kosong. */
+  legacy: boolean;
+  created_by_email?: string | null;
+  created_at: string;
+}
+
+const PAYOUT_BUCKET = 'komisi-bukti';
+
+/** Rekening pencairan milik agen yang sedang masuk. */
+export async function fetchMyPayoutAccount(): Promise<PayoutAccount | null> {
+  const { data, error } = await supabase.rpc('my_payout_account');
+  if (error) throw rpcError(error);
+  return ((data ?? []) as PayoutAccount[])[0] ?? null;
+}
+
+export async function saveMyPayoutAccount(input: { bank: string; account: string; name: string }): Promise<void> {
+  const { error } = await supabase.rpc('set_my_payout_account', { p_bank: input.bank.trim(), p_account: input.account, p_name: input.name.trim() });
+  if (error) throw rpcError(error);
+}
+
+export async function fetchMyPayouts(): Promise<CommissionPayout[]> {
+  const { data, error } = await supabase.rpc('my_commission_payouts');
+  if (error) throw rpcError(error);
+  return (data ?? []) as CommissionPayout[];
+}
+
+export async function adminFetchPayouts(agentId: string): Promise<CommissionPayout[]> {
+  const { data, error } = await supabase.rpc('admin_commission_payouts', { p_agent: agentId });
+  if (error) throw rpcError(error);
+  return (data ?? []) as CommissionPayout[];
+}
+
+export async function adminFetchAgentPayoutAccount(agentId: string): Promise<PayoutAccount | null> {
+  const { data, error } = await supabase.rpc('admin_agent_payout_account', { p_agent: agentId });
+  if (error) throw rpcError(error);
+  return ((data ?? []) as PayoutAccount[])[0] ?? null;
+}
+
+/** Catat pencairan komisi agen (jumlah dihitung database dari komisi yang belum dibayar). */
+export async function adminRecordPayout(input: {
+  agentId: string;
+  paidOn: string;
+  bank: string;
+  account: string;
+  accountName: string;
+  reference?: string;
+  note?: string;
+  proof?: File | null;
+}): Promise<CommissionPayout> {
+  let proofPath: string | null = null;
+  if (input.proof) {
+    if (input.proof.size > 5 * 1024 * 1024) throw new Error('Ukuran bukti transfer maksimal 5 MB.');
+    const ext = (input.proof.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 5) || 'jpg';
+    proofPath = `${input.agentId}/${input.paidOn}-${Date.now()}.${ext}`;
+    const up = await supabase.storage.from(PAYOUT_BUCKET).upload(proofPath, input.proof, { contentType: input.proof.type || undefined, upsert: false });
+    if (up.error) throw rpcError(up.error);
+  }
+  const { data, error } = await supabase.rpc('admin_record_commission_payout', {
+    p_agent: input.agentId,
+    p_paid_on: input.paidOn,
+    p_bank: input.bank.trim(),
+    p_account: input.account,
+    p_account_name: input.accountName.trim(),
+    p_reference: input.reference?.trim() || null,
+    p_note: input.note?.trim() || null,
+    p_proof_path: proofPath,
+  });
+  if (error) throw rpcError(error);
+  return data as CommissionPayout;
+}
+
+export async function payoutProofUrl(path: string): Promise<string> {
+  const { data, error } = await supabase.storage.from(PAYOUT_BUCKET).createSignedUrl(path, 60 * 10);
+  if (error) throw rpcError(error);
+  return data.signedUrl;
+}

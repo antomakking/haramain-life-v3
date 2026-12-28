@@ -9,6 +9,7 @@ import { Link } from 'react-router';
 import { Check, Copy, Loader2, RefreshCw, Share2, UserPlus, Wallet } from 'lucide-react';
 import { useI18n, pick } from '../i18n';
 import { PageHeader } from '../components/PageHeader';
+import { AgentPayoutSections } from '../components/AgentPayoutSections';
 import { Card, Chips, Page, SectionTitle } from '../components/ui';
 import { STATUS_LABEL, agentLink, commissionRuleText, fetchMyAgent, fetchMyAgentOrders, rupiah, type AgentOrder, type MyAgent } from '../lib/roaming';
 
@@ -264,6 +265,8 @@ export default function AgentDashboardPage() {
             {list.length === 0 ? <p className="m-0 p-4 text-sm text-muted">{pick(L.none, lang)}</p> : list.map((o) => <OrderRow key={o.id} o={o} lang={lang} />)}
           </Card>
         </section>
+
+        <AgentPayoutSections lang={lang} />
 
         <p className="m-0 px-1 text-[11px] leading-snug text-muted">{pick(L.note, lang)}</p>
       </Page>
