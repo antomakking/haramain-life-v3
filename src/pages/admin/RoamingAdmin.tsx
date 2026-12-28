@@ -34,10 +34,35 @@ const when = (iso: string | null) =>
     : '—';
 const day = (d: string) => ahad(new Intl.DateTimeFormat('id-ID', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(`${d}T00:00:00`)));
 
+/** Pesan WhatsApp ke pembeli, menyesuaikan status pesanan. */
+function buyerMessage(o: RoamingOrder): { text: string; label: string; strong: boolean } {
+  const local = `0${o.phone.slice(2)}`;
+  const link = `${window.location.origin}/roaming/pesanan/${o.id}`;
+  const head = `Assalamu'alaikum ${o.customer_name},`;
+  if (o.status === 'aktif')
+    return {
+      text: `${head} paket roaming ${o.operator} ${o.quota} untuk nomor ${local} sudah aktif (pesanan ${o.code}). Panduan aktivasi setibanya di Arab Saudi ada di ${link}`,
+      label: 'Kabari pembeli: paket aktif',
+      strong: true,
+    };
+  if (o.status === 'diproses')
+    return {
+      text: `${head} pembayaran pesanan roaming ${o.code} (${o.operator} ${o.quota}) sudah kami terima. Paket disiapkan untuk tanggal ${day(o.active_date)}. Status bisa dipantau di ${link}`,
+      label: 'Kabari pembeli: bayar diterima',
+      strong: true,
+    };
+  return {
+    text: `${head} terkait pesanan roaming ${o.code} (${o.operator} ${o.quota}) di Haramain Life:`,
+    label: 'WA pengguna',
+    strong: false,
+  };
+}
+
 function OrderCard({ o, onChange }: { o: RoamingOrder; onChange: (o: RoamingOrder) => void }) {
   const [busy, setBusy] = useState<string | null>(null);
   const [err, setErr] = useState<string | null>(null);
   const local = `0${o.phone.slice(2)}`;
+  const wa = buyerMessage(o);
 
   const act = async (status: OrderStatus, ask?: string, needNote = false) => {
     let note: string | undefined;
@@ -116,12 +141,12 @@ function OrderCard({ o, onChange }: { o: RoamingOrder; onChange: (o: RoamingOrde
           </button>
         )}
         <a
-          href={waLink(`Assalamu'alaikum ${o.customer_name}, terkait pesanan roaming ${o.code} (${o.operator} ${o.quota}) di Haramain Life:`, o.phone)}
+          href={waLink(wa.text, o.phone)}
           target="_blank"
           rel="noopener noreferrer"
-          className={`${btn} border border-line bg-white text-ink no-underline`}
+          className={`${btn} ${wa.strong ? 'border-0 bg-gold' : 'border border-line bg-white'} text-ink no-underline`}
         >
-          <MessageCircle aria-hidden size={14} /> WA pengguna
+          <MessageCircle aria-hidden size={14} /> {wa.label}
         </a>
         {(o.status === 'menunggu_verifikasi' || o.status === 'menunggu_bayar') && (
           <button

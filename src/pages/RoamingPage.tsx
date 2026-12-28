@@ -62,6 +62,7 @@ const L = {
   best: { id: 'TERLARIS', en: 'BEST VALUE' },
   perDay: { id: '≈ {x}/hari', en: '≈ {x}/day' },
   order: { id: 'Pesan', en: 'Order' },
+  loginToOrder: { id: 'Masuk untuk memesan', en: 'Sign in to order' },
   days: { id: '{n} hari', en: '{n} days' },
   steps: { id: 'Cara pesan', en: 'How it works' },
   s1: { id: 'Pilih paket sesuai operator & lama perjalanan.', en: 'Pick a package for your operator and trip length.' },
@@ -332,6 +333,8 @@ export default function RoamingPage() {
 
 function RoamingShop() {
   const { t, lang } = useI18n();
+  const { user } = useAuth();
+  const navigate = useNavigate();
   const [packages, setPackages] = useState<RoamingPackage[] | null>(null);
   const [loadErr, setLoadErr] = useState(false);
   const [orders, setOrders] = useState<RoamingOrder[]>([]);
@@ -343,11 +346,12 @@ function RoamingShop() {
     fetchPackages()
       .then(setPackages)
       .catch(() => setLoadErr(true));
-    fetchMyOrders()
-      .then(setOrders)
-      .catch(() => {});
+    if (user)
+      fetchMyOrders()
+        .then(setOrders)
+        .catch(() => {});
   };
-  useEffect(load, []);
+  useEffect(load, [user]);
 
   const list = useMemo(
     () => (packages ?? []).filter((p) => op === 'all' || p.operator === op).sort((a, b) => (op === 'all' ? a.sort - b.sort : a.price - b.price)),
@@ -445,12 +449,17 @@ function RoamingShop() {
                 <button
                   type="button"
                   onClick={() => {
-                    setChosen(p);
                     trackEvent('roaming_choose', { package: p.id });
+                    // Tamu boleh melihat paket, tetapi harus masuk dulu untuk memesan.
+                    if (!user) {
+                      navigate(`/masuk?next=${encodeURIComponent('/roaming#paket')}`);
+                      return;
+                    }
+                    setChosen(p);
                   }}
                   className="mt-2 h-10 cursor-pointer rounded-xl border-0 bg-ink text-[13px] font-extrabold text-white"
                 >
-                  {pick(L.order, lang)}
+                  {pick(user ? L.order : L.loginToOrder, lang)}
                 </button>
               </Card>
             ))}

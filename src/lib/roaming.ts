@@ -44,6 +44,8 @@ export interface RoamingOrder {
   verified_at: string | null;
   activated_at: string | null;
   cancelled_at: string | null;
+  /** Terakhir diubah (patokan batas bayar 24 jam, lihat 0022_roaming_siap_umum.sql). */
+  updated_at?: string;
   /** Kode agen yang dipakai pembeli (null = tanpa agen). Lihat migrasi 0016_agen_roaming.sql. */
   agent_code?: string | null;
   /** Komisi agen untuk pesanan ini (Rp; 0 = tanpa agen). Dihitung setelah bayar diverifikasi. */
@@ -160,6 +162,15 @@ export const OPERATORS: Operator[] = ['Telkomsel', 'Indosat', 'Tri', 'XL', 'by.U
 export const CS_WHATSAPP = '62811277271';
 
 export const rupiah = (n: number) => `Rp ${new Intl.NumberFormat('id-ID').format(n)}`;
+
+/** Pesanan tanpa bukti bayar dibatalkan otomatis setelah sekian jam (migrasi 0022). */
+export const PAY_WINDOW_HOURS = 24;
+
+/** Batas waktu kirim bukti bayar untuk pesanan yang menunggu pembayaran. */
+export function payDeadline(o: Pick<RoamingOrder, 'created_at' | 'updated_at'>): Date {
+  const base = new Date(o.updated_at ?? o.created_at).getTime();
+  return new Date(base + PAY_WINDOW_HOURS * 60 * 60 * 1000);
+}
 
 export const OPEN_STATUSES: OrderStatus[] = ['menunggu_bayar', 'menunggu_verifikasi', 'diproses'];
 
