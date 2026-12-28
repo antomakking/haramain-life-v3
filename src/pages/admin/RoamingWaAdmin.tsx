@@ -6,7 +6,7 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { Loader2, RefreshCw } from 'lucide-react';
 import { Card } from '../../components/ui';
-import { WA_KIND_LABEL, adminFetchWaOutbox, adminFetchWaSettings, adminSaveWaSettings, type WaOutboxItem, type WaSettings } from '../../lib/roaming';
+import { WA_BUYER_KINDS, WA_KIND_LABEL, adminFetchWaOutbox, adminFetchWaSettings, adminSaveWaSettings, type WaOutboxItem, type WaSettings } from '../../lib/roaming';
 
 const when = (iso: string) =>
   new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Makassar' }).format(new Date(iso));
@@ -41,13 +41,13 @@ export default function RoamingWaAdmin() {
   }, []);
   useEffect(load, [load]);
 
-  const save = async (enabled: boolean, e?: FormEvent) => {
+  const save = async (enabled: boolean, e?: FormEvent, kinds?: string[]) => {
     e?.preventDefault();
     setBusy(true);
     setErr(null);
     setMsg(null);
     try {
-      const x = await adminSaveWaSettings(enabled, phone);
+      const x = await adminSaveWaSettings(enabled, phone, kinds);
       setS(x);
       setPhone(x.admin_phone ? `0${x.admin_phone.slice(2)}` : '');
       setMsg('Tersimpan.');
@@ -74,7 +74,7 @@ export default function RoamingWaAdmin() {
         <div className="flex items-center justify-between gap-2">
           <div>
             <p className="m-0 text-[13px] font-extrabold">Kabar WA otomatis ke pembeli</p>
-            <p className="m-0 text-[11px] text-muted">Pesanan dibuat, bukti diterima/ditolak, bayar diterima, paket aktif, dan batal.</p>
+            <p className="m-0 text-[11px] text-muted">Pilih kabar yang dikirim di bawah. Bawaan: hanya saat paket aktif.</p>
           </div>
           <button
             type="button"
@@ -87,6 +87,29 @@ export default function RoamingWaAdmin() {
             <span className={`absolute top-1 size-5 rounded-full bg-white shadow transition-all ${s.enabled ? 'left-6' : 'left-1'}`} />
           </button>
         </div>
+        {s.buyer_kinds && (
+          <fieldset className="m-0 flex flex-col gap-1.5 border-0 p-0">
+            <legend className="mb-1 p-0 text-[12px] font-bold">Kabar yang dikirim ke pembeli</legend>
+            {WA_BUYER_KINDS.map((k) => {
+              const on = s.buyer_kinds?.includes(k) ?? false;
+              return (
+                <label key={k} className="flex cursor-pointer items-center gap-2 text-[12px]">
+                  <input
+                    type="checkbox"
+                    checked={on}
+                    disabled={busy}
+                    onChange={() => {
+                      const cur = s.buyer_kinds ?? [];
+                      save(s.enabled, undefined, on ? cur.filter((x) => x !== k) : [...cur, k]);
+                    }}
+                    className="size-4 accent-[#1E4A35]"
+                  />
+                  {WA_KIND_LABEL[k]}
+                </label>
+              );
+            })}
+          </fieldset>
+        )}
         <form onSubmit={(e) => save(s.enabled, e)} className="flex flex-col gap-1.5">
           <label htmlFor="wa-admin" className="text-[12px] font-bold">
             Nomor WA admin (kabar saat bukti bayar masuk)
