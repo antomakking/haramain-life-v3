@@ -655,3 +655,51 @@ export async function payoutProofUrl(path: string): Promise<string> {
   if (error) throw rpcError(error);
   return data.signedUrl;
 }
+
+/* ---------- Kabar WhatsApp otomatis (migrasi 0027_kabar_wa_otomatis.sql) ---------- */
+
+export interface WaSettings {
+  enabled: boolean;
+  admin_phone: string | null;
+  base_url: string;
+}
+
+export interface WaOutboxItem {
+  id: number;
+  code: string | null;
+  kind: string;
+  target: string;
+  status: 'menunggu' | 'mengirim' | 'terkirim' | 'gagal' | 'kedaluwarsa';
+  attempts: number;
+  last_error: string | null;
+  created_at: string;
+  sent_at: string | null;
+}
+
+export const WA_KIND_LABEL: Record<string, string> = {
+  dibuat: 'Pesanan dibuat',
+  bukti_diterima: 'Bukti diterima',
+  bukti_ditolak: 'Bukti ditolak',
+  bayar_diterima: 'Bayar diterima',
+  aktif: 'Paket aktif',
+  dibatalkan: 'Dibatalkan',
+  admin_bukti_masuk: 'Ke admin: bukti masuk',
+};
+
+export async function adminFetchWaSettings(): Promise<WaSettings> {
+  const { data, error } = await supabase.rpc('admin_wa_settings');
+  if (error) throw rpcError(error);
+  return (data as WaSettings[])[0];
+}
+
+export async function adminSaveWaSettings(enabled: boolean, adminPhone: string): Promise<WaSettings> {
+  const { data, error } = await supabase.rpc('admin_set_wa_settings', { p_enabled: enabled, p_admin_phone: adminPhone || null });
+  if (error) throw rpcError(error);
+  return (data as WaSettings[])[0];
+}
+
+export async function adminFetchWaOutbox(limit = 20): Promise<WaOutboxItem[]> {
+  const { data, error } = await supabase.rpc('admin_wa_outbox', { p_limit: limit });
+  if (error) throw rpcError(error);
+  return (data as WaOutboxItem[]) ?? [];
+}
