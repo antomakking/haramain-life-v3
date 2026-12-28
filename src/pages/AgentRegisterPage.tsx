@@ -31,7 +31,9 @@ import { PageHeader } from '../components/PageHeader';
 import { Card, Chips, Page, SectionTitle } from '../components/ui';
 import {
   AGENT_BACKGROUNDS,
-  DEFAULT_AGENT_COMMISSION,
+  COMMISSION_HIGH,
+  COMMISSION_LOW,
+  COMMISSION_TIER_LIMIT,
   fetchMyAgent,
   agentCodeOk,
   fetchMyApplication,
@@ -47,7 +49,6 @@ import {
 
 /** Angka program keagenan. Ubah di sini bila kebijakan berubah. */
 const PROGRAM = {
-  roamingCommission: DEFAULT_AGENT_COMMISSION,
   payoutDays: '1–5',
 };
 
@@ -81,6 +82,8 @@ const L = {
   commTitle: { id: 'Pembagian komisi', en: 'Commission' },
   roaming: { id: 'Paket roaming Haji & Umrah', en: 'Hajj & Umrah roaming packages' },
   perNumber: { id: 'per nomor', en: 'per number' },
+  tierLow: { id: 'paket s.d. {l}', en: 'packages up to {l}' },
+  tierHigh: { id: 'paket di atas {l}', en: 'packages above {l}' },
   active: { id: 'Aktif', en: 'Active' },
   oleh: { id: 'Oleh-oleh', en: 'Souvenirs' },
   olehValue: { id: 'Komisi persentase', en: 'Percentage commission' },
@@ -88,6 +91,7 @@ const L = {
   soon: { id: 'Segera', en: 'Soon' },
   commNotes: [
     { id: 'Harga untuk pembeli sama persis dengan harga di aplikasi. Agen tidak menambah harga.', en: 'Buyers pay exactly the in-app price. Agents add nothing on top.' },
+    { id: 'Besar komisi mengikuti harga paket, bukan total bayar dengan kode unik QRIS.', en: 'The commission follows the package price, not the total paid including the QRIS unique code.' },
     { id: 'Komisi hanya dihitung untuk transaksi lewat tautan agen. Transaksi tanpa tautan agen tidak mendapat komisi.', en: 'Commission only counts for purchases through the agent link. Purchases without it earn no commission.' },
     { id: 'Komisi dihitung setelah pembayaran diverifikasi admin. Pesanan yang dibatalkan tidak dihitung.', en: 'Commission counts once an admin verifies payment. Cancelled orders are not counted.' },
   ] as T[],
@@ -448,8 +452,14 @@ function AgentProgram() {
                 <span className="rounded-lg bg-mint px-2 py-0.5 text-[10px] font-extrabold text-pine">{pick(L.active, lang)}</span>
               </span>
               <span className="mt-1 text-[12px] font-bold text-muted">{pick(L.roaming, lang)}</span>
-              <span className="text-[19px] leading-tight font-extrabold tabular-nums">{rupiah(PROGRAM.roamingCommission)}</span>
-              <span className="text-[11px] text-muted">{pick(L.perNumber, lang)}</span>
+              <span className="text-[19px] leading-tight font-extrabold tabular-nums">{rupiah(COMMISSION_HIGH)}</span>
+              <span className="text-[11px] text-muted">
+                {pick(L.perNumber, lang)}, {pick(L.tierHigh, lang).replace('{l}', rupiah(COMMISSION_TIER_LIMIT))}
+              </span>
+              <span className="mt-1 text-[15px] leading-tight font-extrabold tabular-nums">{rupiah(COMMISSION_LOW)}</span>
+              <span className="text-[11px] text-muted">
+                {pick(L.perNumber, lang)}, {pick(L.tierLow, lang).replace('{l}', rupiah(COMMISSION_TIER_LIMIT))}
+              </span>
             </Card>
             <Card className="flex flex-col gap-1 p-4">
               <span className="flex items-center justify-between">

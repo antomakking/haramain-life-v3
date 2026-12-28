@@ -10,7 +10,7 @@ import { Check, Copy, Loader2, RefreshCw, Share2, UserPlus, Wallet } from 'lucid
 import { useI18n, pick } from '../i18n';
 import { PageHeader } from '../components/PageHeader';
 import { Card, Chips, Page, SectionTitle } from '../components/ui';
-import { STATUS_LABEL, agentLink, fetchMyAgent, fetchMyAgentOrders, rupiah, type AgentOrder, type MyAgent } from '../lib/roaming';
+import { STATUS_LABEL, agentLink, commissionRuleText, fetchMyAgent, fetchMyAgentOrders, rupiah, type AgentOrder, type MyAgent } from '../lib/roaming';
 
 const L = {
   title: { id: 'Dasbor Agen', en: 'Agent Dashboard' },
@@ -24,8 +24,8 @@ const L = {
   inactive: { id: 'Agen nonaktif: tautan Anda sementara tidak mencatat komisi. Hubungi admin.', en: 'Agent inactive: your link is not recording commission for now. Contact an admin.' },
   link: { id: 'Tautan agen Anda', en: 'Your agent link' },
   linkHelp: {
-    id: 'Bagikan tautan ini. Pembeli yang memesan lewat tautan ini tercatat atas nama Anda, {c} per nomor setelah pembayarannya diverifikasi.',
-    en: 'Share this link. Buyers who order through it are recorded under your name, {c} per number once their payment is verified.',
+    id: 'Bagikan tautan ini. Pembeli yang memesan lewat tautan ini tercatat atas nama Anda. Komisinya {c}, setelah pembayaran diverifikasi.',
+    en: 'Share this link. Buyers who order through it are recorded under your name. Commission is {c}, once their payment is verified.',
   },
   copy: { id: 'Salin', en: 'Copy' },
   copied: { id: 'Tersalin', en: 'Copied' },
@@ -241,7 +241,7 @@ export default function AgentDashboardPage() {
                 <Share2 aria-hidden size={16} /> {pick(L.share, lang)}
               </button>
             </div>
-            <p className="m-0 text-[11px] leading-snug text-muted">{pick(L.linkHelp, lang).replace('{c}', rupiah(agent.commission))}</p>
+            <p className="m-0 text-[11px] leading-snug text-muted">{pick(L.linkHelp, lang).replace('{c}', commissionRuleText(lang))}</p>
           </Card>
         </section>
 

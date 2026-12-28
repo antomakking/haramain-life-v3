@@ -53,7 +53,6 @@ function AgentForm({ edit, onDone, onCancel }: { edit?: AgentCommission; onDone:
     if (!agentCodeOk(c)) return setErr('Kode agen 5–20 huruf/angka, tanpa spasi. Contoh: ANTO01.');
     if (name.trim().length < 2) return setErr('Isi nama agen.');
     if (phone.trim() && !ph) return setErr('Nomor WA belum valid (awali 08 atau 628).');
-    if (!(cm >= 0 && cm <= 10_000_000)) return setErr('Komisi per nomor tidak valid.');
     if (email.trim() && !/^\S+@\S+\.\S+$/.test(email.trim())) return setErr('Email akun agen belum valid.');
     setBusy(true);
     setErr(null);
@@ -97,18 +96,6 @@ function AgentForm({ edit, onDone, onCancel }: { edit?: AgentCommission; onDone:
         />
         <input aria-label="Nama agen" placeholder="Nama agen" value={name} maxLength={100} onChange={(e) => setName(e.target.value)} className={`${inputCls} w-40`} />
         <input aria-label="Nomor WA agen" placeholder="No. WA (opsional)" value={phone} inputMode="tel" onChange={(e) => setPhone(e.target.value)} className={`${inputCls} w-36`} />
-        <label className="flex items-center gap-1">
-          Komisi/nomor
-          <input
-            aria-label="Komisi per nomor (Rp)"
-            type="number"
-            min={0}
-            step={1000}
-            value={commission}
-            onChange={(e) => setCommission(e.target.value)}
-            className={`${inputCls} w-24 text-right tabular-nums`}
-          />
-        </label>
         <label className="flex items-center gap-1 text-[11px]">
           <input type="checkbox" checked={active} onChange={(e) => setActive(e.target.checked)} /> Aktif
         </label>
@@ -225,7 +212,7 @@ function AgentRow({ a, onChanged, onEdit }: { a: AgentCommission; onChanged: (ms
               {a.name} {!a.active && <span className="font-semibold text-muted">· nonaktif</span>}
             </p>
             <p className="m-0 text-[11px] text-muted">
-              {rupiah(a.commission)}/nomor{a.phone ? ` · 0${a.phone.slice(2)}` : ''}
+              komisi berjenjang{a.phone ? ` · 0${a.phone.slice(2)}` : ''}
               {a.note ? ` · ${a.note}` : ''}
             </p>
             <p className={`m-0 text-[11px] ${a.user_email ? 'text-pine' : 'text-[#8A5A00]'}`}>
@@ -287,21 +274,18 @@ function AgentRow({ a, onChanged, onEdit }: { a: AgentCommission; onChanged: (ms
 /** Satu pendaftaran agen yang menunggu: setujui (buat kode) atau tolak. */
 function ApplicationRow({ p, onDone }: { p: AgentApplication; onDone: (msg: string) => void }) {
   const [code, setCode] = useState(normalizeAgentCode(p.wanted_code || p.name.split(' ')[0] || '').slice(0, 20));
-  const [commission, setCommission] = useState(String(DEFAULT_AGENT_COMMISSION));
   const [note, setNote] = useState('');
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const bg = AGENT_BACKGROUNDS.find((b) => b.value === p.background)?.id ?? p.background;
 
   const review = async (approve: boolean) => {
-    const cm = Math.round(Number(commission));
     if (approve && !agentCodeOk(code)) return setErr('Kode agen 5–20 huruf/angka, tanpa spasi.');
-    if (approve && !(cm >= 0 && cm <= 10_000_000)) return setErr('Komisi per nomor tidak valid.');
     if (!approve && !window.confirm(`Tolak pendaftaran ${p.name}?${note.trim() ? `\n\nCatatan untuk pendaftar: ${note.trim()}` : ''}`)) return;
     setBusy(true);
     setErr(null);
     try {
-      const c = await adminReviewApplication({ id: p.id, approve, code, commission: cm, note });
+      const c = await adminReviewApplication({ id: p.id, approve, code, commission: DEFAULT_AGENT_COMMISSION, note });
       onDone(approve ? `${p.name} disetujui sebagai agen ${c}. Dasbor Agen sudah terhubung ke akunnya.` : `Pendaftaran ${p.name} ditolak.`);
     } catch (x) {
       setErr((x as Error).message);
@@ -332,18 +316,7 @@ function ApplicationRow({ p, onDone }: { p: AgentApplication; onDone: (msg: stri
           onChange={(e) => setCode(normalizeAgentCode(e.target.value))}
           className={`${inputCls} w-32 font-mono uppercase`}
         />
-        <label className="flex items-center gap-1">
-          Komisi/nomor
-          <input
-            aria-label="Komisi per nomor (Rp)"
-            type="number"
-            min={0}
-            step={1000}
-            value={commission}
-            onChange={(e) => setCommission(e.target.value)}
-            className={`${inputCls} w-24 text-right tabular-nums`}
-          />
-        </label>
+        <span className="text-[11px] text-muted">Komisi berjenjang: Rp 10.000 (paket s.d. Rp 100.000), Rp 20.000 (di atasnya)</span>
       </div>
       <input aria-label="Catatan" placeholder="Catatan (opsional; tampil ke pendaftar bila ditolak)" value={note} maxLength={300} onChange={(e) => setNote(e.target.value)} className={`${inputCls} w-full`} />
       {err && <p className="m-0 text-[11px] font-semibold text-[#9B1C14]">{err}</p>}
