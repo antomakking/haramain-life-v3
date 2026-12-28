@@ -1,12 +1,13 @@
 /**
  * Panduan umum mengaktifkan & memakai paket roaming setibanya di Arab Saudi.
  * Ditampilkan di halaman pesanan setelah transaksi sukses (pembayaran diterima
- * atau paket sudah aktif), diawali gambar panduan menyalakan Roaming Data.
+ * atau paket sudah aktif), diawali panduan bergambar menyalakan Roaming Data (RoamingDataGuideArt).
  * Isi sengaja umum (berlaku semua operator); bagian khusus operator hanya
  * menyebut aplikasi resmi dan kode yang terverifikasi dari situs operator.
  */
 import { useState } from 'react';
-import { ChevronDown, Maximize2, PlaneLanding, Smartphone, Wifi } from 'lucide-react';
+import { ChevronDown, PlaneLanding, Smartphone, Wifi } from 'lucide-react';
+import { RoamingDataGuideArt } from './RoamingDataGuideArt';
 import { pick } from '../i18n';
 
 type Lang = 'id' | 'en';
@@ -34,8 +35,6 @@ const OPERATOR_TIP: Record<string, T> = {
     en: 'Check remaining quota in the myXL app.',
   },
 };
-
-const GUIDE_IMG = '/roaming/panduan-roaming-data.webp';
 
 const SECTIONS: { icon: typeof Wifi; title: T; steps: T[] }[] = [
   {
@@ -105,41 +104,7 @@ export function RoamingActivationGuide({ operator, lang }: { operator: string; l
   return (
     <section className="flex flex-col gap-2">
       <h2 className="m-0 text-base font-extrabold">{lang === 'id' ? 'Cara aktivasi di Tanah Suci' : 'How to activate in the Holy Land'}</h2>
-      <figure className="m-0 overflow-hidden rounded-[18px] border border-line bg-white">
-        <a href={GUIDE_IMG} target="_blank" rel="noopener noreferrer" className="relative block">
-          <img
-            src={GUIDE_IMG}
-            width={1024}
-            height={1024}
-            loading="lazy"
-            decoding="async"
-            alt={
-              lang === 'id'
-                ? 'Panduan bergambar menyalakan Roaming Data. Android: buka Pengaturan, pilih Jaringan & Internet, lalu aktifkan Roaming Data. iPhone: buka Pengaturan, pilih Seluler, lalu aktifkan Roaming Data.'
-                : 'Picture guide to turning on Data Roaming. Android: open Settings, choose Network & Internet, then turn on Data Roaming. iPhone: open Settings, choose Cellular, then turn on Data Roaming.'
-            }
-            className="block h-auto w-full"
-          />
-          <span className="absolute right-2 bottom-2 flex items-center gap-1 rounded-full bg-ink/80 px-2.5 py-1 text-[11px] font-bold text-white">
-            <Maximize2 aria-hidden size={12} /> {lang === 'id' ? 'Perbesar' : 'Enlarge'}
-          </span>
-        </a>
-        <figcaption className="flex flex-col gap-1 px-4 py-3 text-[13px] leading-relaxed text-ink">
-          <b>{lang === 'id' ? 'Nyalakan Roaming Data di HP' : 'Turn on Data Roaming on your phone'}</b>
-          <span>
-            <b>Android:</b>{' '}
-            {lang === 'id'
-              ? 'Pengaturan → Jaringan & Internet → Jaringan Seluler → aktifkan Roaming Data.'
-              : 'Settings → Network & Internet → Mobile network → turn on Data Roaming.'}
-          </span>
-          <span>
-            <b>iPhone:</b>{' '}
-            {lang === 'id'
-              ? 'Pengaturan → Seluler → gulir ke bawah → aktifkan Roaming Data.'
-              : 'Settings → Cellular → scroll down → turn on Data Roaming.'}
-          </span>
-        </figcaption>
-      </figure>
+      <RoamingDataGuideArt lang={lang} />
       {SECTIONS.map((s, i) => {
         const Icon = s.icon;
         const isOpen = open === i;
