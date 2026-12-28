@@ -33,6 +33,7 @@ import {
   AGENT_BACKGROUNDS,
   DEFAULT_AGENT_COMMISSION,
   fetchMyAgent,
+  agentCodeOk,
   fetchMyApplication,
   normalizeAgentCode,
   rupiah,
@@ -142,7 +143,7 @@ const L = {
   planPh: { id: 'Mis. grup WA jamaah umrah, komunitas pengajian', en: 'e.g. Umrah pilgrim WhatsApp group, study circle' },
   code: { id: 'Kode agen yang diinginkan (opsional)', en: 'Preferred agent code (optional)' },
   codePh: { id: 'Mis. BUDI01', en: 'e.g. BUDI01' },
-  codeHelp: { id: '3–20 huruf atau angka. Admin bisa menyesuaikan bila sudah dipakai.', en: '3–20 letters or numbers. An admin may adjust it if taken.' },
+  codeHelp: { id: '5–20 huruf atau angka. Admin bisa menyesuaikan bila sudah dipakai.', en: '5–20 letters or numbers. An admin may adjust it if taken.' },
   agree: {
     id: 'Saya sudah membaca dan menyetujui cara kerja, pembagian komisi, hak dan kewajiban agen, serta ketentuan pencairan dana di halaman ini.',
     en: 'I have read and agree to how it works, the commission, agent rights and obligations, and the payout terms on this page.',
@@ -151,7 +152,7 @@ const L = {
   eName: { id: 'Isi nama lengkap.', en: 'Enter your full name.' },
   ePhone: { id: 'Nomor WhatsApp belum valid (awali 08 atau 628).', en: 'WhatsApp number is not valid (start with 08 or 628).' },
   eCity: { id: 'Isi kota domisili.', en: 'Enter your city.' },
-  eCode: { id: 'Kode agen 3–20 huruf atau angka, tanpa spasi.', en: 'Agent code must be 3–20 letters or numbers, no spaces.' },
+  eCode: { id: 'Kode agen 5–20 huruf atau angka, tanpa spasi.', en: 'Agent code must be 5–20 letters or numbers, no spaces.' },
   eAgree: { id: 'Centang persetujuan terlebih dahulu.', en: 'Please tick the agreement first.' },
   sent: { id: 'Pendaftaran terkirim. Admin akan meninjaunya.', en: 'Application sent. An admin will review it.' },
   err: { id: 'Data belum bisa dimuat. Periksa koneksi lalu coba lagi.', en: 'Could not load data. Check your connection and try again.' },
@@ -213,7 +214,7 @@ function ApplyForm({ onSent, lang }: { onSent: () => void; lang: 'id' | 'en' }) 
     if (name.trim().length < 2) return setErr(pick(L.eName, lang));
     if (!ph) return setErr(pick(L.ePhone, lang));
     if (city.trim().length < 2) return setErr(pick(L.eCity, lang));
-    if (code && !/^[A-Z0-9]{3,20}$/.test(code)) return setErr(pick(L.eCode, lang));
+    if (code && !agentCodeOk(code)) return setErr(pick(L.eCode, lang));
     if (!agree) return setErr(pick(L.eAgree, lang));
     setBusy(true);
     setErr(null);
