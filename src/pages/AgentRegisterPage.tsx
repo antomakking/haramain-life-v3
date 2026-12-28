@@ -3,7 +3,7 @@
  * Menjelaskan program keagenan, cara kerja, pembagian komisi, hak & kewajiban, dan pencairan dana.
  * Pendaftaran ditinjau admin di Dasbor Admin → Roaming → Agen & komisi (0018_pendaftaran_agen.sql).
  *
- * Angka program (komisi, jadwal & minimal pencairan) ada di konstanta PROGRAM di bawah,
+ * Angka program (komisi & jadwal pencairan) ada di konstanta PROGRAM di bawah,
  * supaya mudah diubah tanpa menyentuh teks.
  */
 import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
@@ -48,7 +48,6 @@ import {
 /** Angka program keagenan. Ubah di sini bila kebijakan berubah. */
 const PROGRAM = {
   roamingCommission: DEFAULT_AGENT_COMMISSION,
-  payoutMinimum: 50_000,
   payoutDays: '1–5',
 };
 
@@ -116,7 +115,7 @@ const L = {
   pays: [
     { id: 'Komisi yang bisa dicairkan adalah komisi terverifikasi yang belum dibayar. Jumlahnya tampil di Dasbor Agen.', en: 'Payable commission is verified commission not yet paid. The amount is shown in your Agent Dashboard.' },
     { id: 'Komisi direkap dan dicairkan setiap tanggal {d} untuk transaksi bulan sebelumnya.', en: 'Commission is totalled and paid out on the {d} of each month for the previous month’s purchases.' },
-    { id: 'Minimal pencairan {m}. Bila belum mencapai minimal, komisi digabung ke pencairan bulan berikutnya.', en: 'Minimum payout is {m}. Below that, commission rolls over to the next month.' },
+    { id: 'Tanpa batas minimal: komisi berapa pun nominalnya tetap dicairkan.', en: 'No minimum: commission of any amount is paid out.' },
     { id: 'Dana ditransfer ke rekening bank atau e-wallet atas nama agen. Admin mengonfirmasi tujuan transfer lewat WhatsApp sebelum mengirim.', en: 'Funds go to a bank account or e-wallet in the agent’s name. An admin confirms the destination on WhatsApp before sending.' },
     { id: 'Setelah dibayar, status komisi di Dasbor Agen berubah menjadi "Sudah dibayar".', en: 'Once paid, the commission shows as "Paid" in your Agent Dashboard.' },
   ] as T[],
@@ -396,7 +395,7 @@ function ApplySection({ lang }: { lang: 'id' | 'en' }) {
 function AgentProgram() {
   const { lang } = useI18n();
   const formRef = useRef<HTMLElement>(null);
-  const fill = (s: string) => s.replace('{d}', PROGRAM.payoutDays).replace('{m}', rupiah(PROGRAM.payoutMinimum));
+  const fill = (s: string) => s.replace('{d}', PROGRAM.payoutDays);
 
   return (
     <>
