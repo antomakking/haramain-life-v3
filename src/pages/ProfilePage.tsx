@@ -332,7 +332,7 @@ function AgentCard() {
       <Wallet aria-hidden size={20} className="text-pine" />
       <span className="flex flex-1 flex-col text-sm">
         Dasbor Agen
-        <span className="text-[11px] font-semibold text-muted">Komisi belum dibayar {rupiah(agent.commission_unpaid)}</span>
+        <span className="text-[11px] font-semibold text-muted">{agent.commission_unpaid < 0 ? 'Potongan berikutnya' : 'Komisi belum dibayar'} {rupiah(Math.abs(agent.commission_unpaid))}</span>
       </span>
       <ChevronRight aria-hidden size={18} />
     </Link>
