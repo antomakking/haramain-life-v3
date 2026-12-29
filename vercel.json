@@ -24,7 +24,8 @@
       "maxDuration": 60
     },
     "api/struk-roaming.ts": {
-      "maxDuration": 30
+      "maxDuration": 30,
+      "includeFiles": "node_modules/@vercel/og/dist/*.{wasm,ttf}"
     }
   },
   "headers": [

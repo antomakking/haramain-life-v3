@@ -2,7 +2,7 @@
  * Susunan gambar struk pembelian paket roaming (dipakai api/struk-roaming.ts).
  * Digambar dengan @vercel/og (Satori + resvg) menjadi PNG 1080 px, warna Haramain Life.
  */
-import { FONT_400, FONT_600, FONT_800, LOGO_PNG } from './_struk-aset';
+import { FONT_400, FONT_600, FONT_800, LOGO_PNG } from './_struk-aset.js';
 
 export type StrukData = {
   code: string;

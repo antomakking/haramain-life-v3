@@ -13,7 +13,7 @@
  *   SUPABASE_URL         opsional; bawaan: URL proyek Haramain Life
  */
 import { ImageResponse } from '@vercel/og';
-import { STRUK_HEIGHT, STRUK_WIDTH, strukElement, strukFonts, type StrukData } from './_struk';
+import { STRUK_HEIGHT, STRUK_WIDTH, strukElement, strukFonts, type StrukData } from './_struk.js';
 
 declare const process: { env: Record<string, string | undefined> };
 
