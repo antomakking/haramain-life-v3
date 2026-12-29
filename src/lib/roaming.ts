@@ -313,13 +313,59 @@ export async function proofUrl(path: string): Promise<string> {
 }
 
 /* ---------- Admin ---------- */
-export async function adminFetchOrders(status: OrderStatus | 'semua' | 'perlu_tindakan'): Promise<RoamingOrder[]> {
-  let q = supabase.from('roaming_orders').select('*').order('created_at', { ascending: false }).limit(200);
-  if (status === 'perlu_tindakan') q = q.in('status', ['menunggu_verifikasi', 'diproses']);
-  else if (status !== 'semua') q = q.eq('status', status);
-  const { data, error } = await q;
+export interface OrderQuery {
+  status: OrderStatus | 'semua' | 'perlu_tindakan';
+  /** Nama, nomor HP (0…/62…/potongan angka), kode pesanan, atau kode agen. */
+  search?: string;
+  operator?: Operator | null;
+  /** Kolom yang dipakai rentang tanggal: tanggal dipesan atau tanggal paket diaktifkan. */
+  dateBy?: 'dipesan' | 'aktif';
+  /** YYYY-MM-DD, termasuk hari itu sendiri. */
+  from?: string | null;
+  to?: string | null;
+  limit?: number;
+}
+
+/** Zona waktu tampilan "Dipesan" di dasbor (Asia/Makassar, WITA). */
+const ADMIN_TZ = '+08:00';
+
+/** Syarat `or` PostgREST untuk kotak pencarian; null bila tidak ada yang dicari. */
+export function orderSearchFilter(input: string): string | null {
+  const text = input.trim().replace(/\s+/g, ' ');
+  if (!text) return null;
+  // Karakter khusus pola/kutipan diganti "_" (cocok dengan satu karakter apa pun).
+  const like = `"%${text.replace(/[%*\\"]/g, '_')}%"`;
+  const parts = [`customer_name.ilike.${like}`, `code.ilike.${like}`, `agent_code.ilike.${like}`];
+  // Nomor tersimpan sebagai 628…; terima 08…, +62 8…, dan nomor berspasi/bertanda hubung.
+  if (/^[\d\s+().-]+$/.test(text)) {
+    const digits = text.replace(/\D/g, '').replace(/^0+/, '');
+    if (digits) parts.push(`phone.like."%${digits}%"`);
+  }
+  return parts.join(',');
+}
+
+/** Daftar pesanan sesuai filter (disaring di database), beserta jumlah seluruh yang cocok. */
+export async function adminFetchOrders(f: OrderQuery): Promise<{ orders: RoamingOrder[]; total: number }> {
+  let q = supabase.from('roaming_orders').select('*', { count: 'exact' });
+  if (f.status === 'perlu_tindakan') q = q.in('status', ['menunggu_verifikasi', 'diproses']);
+  else if (f.status !== 'semua') q = q.eq('status', f.status);
+  if (f.operator) q = q.eq('operator', f.operator);
+  const search = orderSearchFilter(f.search ?? '');
+  if (search) q = q.or(search);
+  const byActive = f.dateBy === 'aktif';
+  if (byActive) {
+    if (f.from) q = q.gte('active_date', f.from);
+    if (f.to) q = q.lte('active_date', f.to);
+  } else {
+    if (f.from) q = q.gte('created_at', `${f.from}T00:00:00${ADMIN_TZ}`);
+    if (f.to) q = q.lte('created_at', `${f.to}T23:59:59.999${ADMIN_TZ}`);
+  }
+  // Rentang tanggal aktif: yang paling dekat jadwalnya di atas. Selain itu: pesanan terbaru.
+  if (byActive && (f.from || f.to)) q = q.order('active_date', { ascending: true });
+  const { data, error, count } = await q.order('created_at', { ascending: false }).limit(f.limit ?? 50);
   if (error) throw rpcError(error);
-  return (data ?? []) as RoamingOrder[];
+  const orders = (data ?? []) as RoamingOrder[];
+  return { orders, total: count ?? orders.length };
 }
 
 export async function adminCountPending(): Promise<number> {

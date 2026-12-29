@@ -1,11 +1,11 @@
 /**
- * Dasbor Admin → Roaming: verifikasi bukti transfer, unggah/ganti bukti bayar pembeli,
+ * Dasbor Admin → Roaming: cari & saring pesanan, verifikasi bukti transfer, unggah/ganti bukti bayar pembeli,
  * tandai paket aktif, batalkan, hapus pesanan uji coba (dengan mengetik ulang kode pesanan),
  * tambah paket dan atur kuota, masa aktif, harga & ketersediaan paket, serta agen & komisi.
  */
 import { ahad } from '../../lib/hari';
 import { useCallback, useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
-import { Check, FileText, Loader2, MessageCircle, Plus, RefreshCw, Trash2, Upload } from 'lucide-react';
+import { Check, FileText, Loader2, MessageCircle, Plus, RefreshCw, Search, SlidersHorizontal, Trash2, Upload } from 'lucide-react';
 import { Card, Chips } from '../../components/ui';
 import RoamingAgentAdmin from './RoamingAgentAdmin';
 import RoamingWaAdmin from './RoamingWaAdmin';
@@ -19,6 +19,7 @@ import {
   adminDeleteOrder,
   adminUpdatePackage,
   fetchPackages,
+  isoDate,
   payMethodName,
   proofFromAdmin,
   proofUrl,
@@ -501,9 +502,49 @@ function PackagesEditor() {
   );
 }
 
+const filterCls = 'h-10 w-full min-w-0 rounded-xl border border-line bg-white px-2.5 text-[13px] font-normal';
+
+type DateBy = 'dipesan' | 'aktif';
+type Period = 'semua' | 'hari_ini' | 'besok' | 'tujuh_hari' | 'bulan_ini' | 'pilih';
+const PAGE_SIZE = 50;
+
+const periodOptions = (by: DateBy): { value: Period; label: string }[] => [
+  { value: 'semua', label: 'Semua tanggal' },
+  { value: 'hari_ini', label: 'Hari ini' },
+  ...(by === 'aktif' ? [{ value: 'besok' as const, label: 'Besok' }] : []),
+  { value: 'tujuh_hari', label: by === 'aktif' ? '7 hari ke depan' : '7 hari terakhir' },
+  { value: 'bulan_ini', label: 'Bulan ini' },
+  { value: 'pilih', label: 'Pilih tanggal…' },
+];
+
+/** Rentang tanggal (YYYY-MM-DD) dari pilihan periode. */
+function periodRange(p: Period, by: DateBy, from: string, to: string): { from: string | null; to: string | null } {
+  const today = isoDate();
+  if (p === 'hari_ini') return { from: today, to: today };
+  if (p === 'besok') return { from: isoDate(1), to: isoDate(1) };
+  if (p === 'tujuh_hari') return by === 'aktif' ? { from: today, to: isoDate(6) } : { from: isoDate(-6), to: today };
+  if (p === 'bulan_ini') {
+    const [y, m] = today.split('-').map(Number);
+    return { from: `${today.slice(0, 8)}01`, to: `${today.slice(0, 8)}${new Date(y, m, 0).getDate()}` };
+  }
+  if (p === 'pilih') return { from: from || null, to: to || null };
+  return { from: null, to: null };
+}
+
 export default function RoamingAdmin() {
   const [filter, setFilter] = useState<Filter>('perlu_tindakan');
+  const [typed, setTyped] = useState('');
+  const [search, setSearch] = useState('');
+  const [showFilters, setShowFilters] = useState(false);
+  const [operator, setOperator] = useState<Operator | ''>('');
+  const [dateBy, setDateBy] = useState<DateBy>('dipesan');
+  const [period, setPeriod] = useState<Period>('semua');
+  const [from, setFrom] = useState('');
+  const [to, setTo] = useState('');
+  const [limit, setLimit] = useState(PAGE_SIZE);
   const [orders, setOrders] = useState<RoamingOrder[] | null>(null);
+  const [total, setTotal] = useState(0);
+  const [loading, setLoading] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const [showPkg, setShowPkg] = useState(false);
   const [showAgents, setShowAgents] = useState(false);
@@ -515,14 +556,61 @@ export default function RoamingAdmin() {
       .catch(() => setPendingApps(0));
   }, [showAgents]);
 
-  const load = useCallback(() => {
-    setErr(null);
-    adminFetchOrders(filter)
-      .then(setOrders)
-      .catch((e: Error) => setErr(e.message));
-  }, [filter]);
+  // Tunggu ketikan berhenti sebentar sebelum mencari ke database.
   useEffect(() => {
+    const t = window.setTimeout(() => setSearch(typed.trim()), 350);
+    return () => window.clearTimeout(t);
+  }, [typed]);
+
+  const badRange = period === 'pilih' && !!from && !!to && from > to;
+  const range = periodRange(period, dateBy, from, to);
+  const activeFilters = (operator ? 1 : 0) + (range.from || range.to ? 1 : 0);
+  const narrowed = !!search || activeFilters > 0;
+  const resetFilters = () => {
+    setTyped('');
+    setSearch('');
+    setOperator('');
+    setDateBy('dipesan');
+    setPeriod('semua');
+    setFrom('');
+    setTo('');
+  };
+
+  // Hanya jawaban permintaan terakhir yang dipakai (filter bisa berganti saat memuat).
+  const reqRef = useRef(0);
+  const load = useCallback(() => {
+    const req = ++reqRef.current;
+    setErr(null);
+    if (badRange) {
+      setOrders([]);
+      setTotal(0);
+      setLoading(false);
+      return;
+    }
+    setLoading(true);
+    adminFetchOrders({ status: filter, search, operator: operator || null, dateBy, from: range.from, to: range.to, limit })
+      .then((r) => {
+        if (req !== reqRef.current) return;
+        setOrders(r.orders);
+        setTotal(r.total);
+      })
+      .catch((e: Error) => {
+        if (req === reqRef.current) setErr(e.message);
+      })
+      .finally(() => {
+        if (req === reqRef.current) setLoading(false);
+      });
+  }, [filter, search, operator, dateBy, range.from, range.to, limit, badRange]);
+
+  // Filter berganti: kosongkan daftar dan mulai lagi dari halaman pertama.
+  const key = [filter, search, operator, dateBy, range.from, range.to].join('|');
+  const [shownKey, setShownKey] = useState(key);
+  if (shownKey !== key) {
+    setShownKey(key);
     setOrders(null);
+    setLimit(PAGE_SIZE);
+  }
+  useEffect(() => {
     load();
   }, [load]);
 
@@ -545,6 +633,99 @@ export default function RoamingAdmin() {
           <RefreshCw aria-hidden size={16} />
         </button>
       </div>
+      <div className="flex gap-2">
+        <label className="flex h-11 min-w-0 flex-1 items-center gap-2 rounded-xl border border-line bg-white px-3">
+          <Search aria-hidden size={16} className="shrink-0 text-muted" />
+          <span className="sr-only">Cari pesanan</span>
+          <input
+            type="search"
+            value={typed}
+            onChange={(e) => setTyped(e.target.value)}
+            maxLength={60}
+            autoComplete="off"
+            placeholder="Nama, nomor HP, atau kode"
+            className="h-full min-w-0 flex-1 border-0 bg-transparent text-sm outline-none"
+          />
+        </label>
+        <button
+          type="button"
+          aria-expanded={showFilters}
+          aria-controls="filter-pesanan"
+          onClick={() => setShowFilters((v) => !v)}
+          className={`flex h-11 shrink-0 cursor-pointer items-center gap-1.5 rounded-xl border px-3.5 text-[13px] font-bold ${
+            activeFilters ? 'border-ink bg-ink text-white' : 'border-line bg-white text-ink'
+          }`}
+        >
+          <SlidersHorizontal aria-hidden size={16} /> Filter{activeFilters ? ` (${activeFilters})` : ''}
+        </button>
+      </div>
+      {showFilters && (
+        <Card className="p-3.5">
+          <div id="filter-pesanan" className="grid grid-cols-2 gap-2.5 text-[12px]">
+            <label className="col-span-2 flex flex-col gap-1 font-bold">
+              Operator
+              <select value={operator} onChange={(e) => setOperator(e.target.value as Operator | '')} className={filterCls}>
+                <option value="">Semua operator</option>
+                {OPERATORS.map((o) => (
+                  <option key={o} value={o}>
+                    {o}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="flex min-w-0 flex-col gap-1 font-bold">
+              Berdasarkan
+              <select
+                value={dateBy}
+                onChange={(e) => {
+                  const by = e.target.value as DateBy;
+                  setDateBy(by);
+                  if (by === 'dipesan' && period === 'besok') setPeriod('semua');
+                }}
+                className={filterCls}
+              >
+                <option value="dipesan">Tanggal dipesan</option>
+                <option value="aktif">Tanggal aktif</option>
+              </select>
+            </label>
+            <label className="flex min-w-0 flex-col gap-1 font-bold">
+              Periode
+              <select value={period} onChange={(e) => setPeriod(e.target.value as Period)} className={filterCls}>
+                {periodOptions(dateBy).map((o) => (
+                  <option key={o.value} value={o.value}>
+                    {o.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+            {period === 'pilih' && (
+              <>
+                <label className="flex min-w-0 flex-col gap-1 font-bold">
+                  Dari
+                  <input type="date" value={from} onChange={(e) => setFrom(e.target.value)} className={filterCls} />
+                </label>
+                <label className="flex min-w-0 flex-col gap-1 font-bold">
+                  Sampai
+                  <input type="date" value={to} onChange={(e) => setTo(e.target.value)} className={filterCls} />
+                </label>
+              </>
+            )}
+            {badRange && <p className="col-span-2 m-0 font-semibold text-[#9B1C14]">Tanggal "Dari" harus sebelum "Sampai".</p>}
+          </div>
+        </Card>
+      )}
+      {orders && !err && (orders.length > 0 || narrowed) && (
+        <div className="flex min-h-6 items-center justify-between gap-2 px-1 text-[12px]">
+          <p className="m-0 text-muted" role="status">
+            {total > orders.length ? `Menampilkan ${orders.length} dari ${total} pesanan` : `${total} pesanan`}
+          </p>
+          {narrowed && (
+            <button type="button" onClick={resetFilters} className="cursor-pointer border-0 bg-transparent p-1 text-[12px] font-bold text-ink underline">
+              Hapus filter
+            </button>
+          )}
+        </div>
+      )}
       {err && (
         <p className="m-0 rounded-xl bg-[#FDE2E0] px-3 py-2 text-xs font-semibold text-[#9B1C14]">
           {err}
@@ -555,6 +736,11 @@ export default function RoamingAdmin() {
       {orders && orders.length === 0 && (
         <Card className="p-4">
           <p className="m-0 text-sm text-muted">Tidak ada pesanan pada filter ini.</p>
+          {narrowed && !badRange && filter !== 'semua' && (
+            <button type="button" onClick={() => setFilter('semua')} className="mt-3 h-10 cursor-pointer rounded-xl border border-ink bg-white px-4 text-[13px] font-bold">
+              Cari di semua status
+            </button>
+          )}
         </Card>
       )}
       {orders?.map((o) => (
@@ -562,9 +748,22 @@ export default function RoamingAdmin() {
           key={o.id}
           o={o}
           onChange={(n) => setOrders((l) => l?.map((x) => (x.id === n.id ? n : x)) ?? null)}
-          onDeleted={(id) => setOrders((l) => l?.filter((x) => x.id !== id) ?? null)}
+          onDeleted={(id) => {
+            setOrders((l) => l?.filter((x) => x.id !== id) ?? null);
+            setTotal((n) => Math.max(0, n - 1));
+          }}
         />
       ))}
+      {orders && orders.length > 0 && total > orders.length && (
+        <button
+          type="button"
+          disabled={loading}
+          onClick={() => setLimit((n) => n + PAGE_SIZE)}
+          className="flex h-11 cursor-pointer items-center justify-center gap-1.5 rounded-2xl border border-line bg-white text-sm font-bold disabled:opacity-60"
+        >
+          {loading && <Loader2 aria-hidden size={14} className="animate-spin" />} Muat {Math.min(PAGE_SIZE, total - orders.length)} pesanan lagi
+        </button>
+      )}
 
       <button
         type="button"
