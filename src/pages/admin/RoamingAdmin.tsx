@@ -21,6 +21,7 @@ import {
   payMethodName,
   proofFromAdmin,
   proofUrl,
+  receiptUrl,
   rupiah,
   waLink,
   OPERATORS,
@@ -45,7 +46,7 @@ function buyerMessage(o: RoamingOrder): { text: string; label: string; strong: b
   const head = `Assalamu'alaikum ${o.customer_name},`;
   if (o.status === 'aktif')
     return {
-      text: `${head} paket roaming ${o.operator} ${o.quota} untuk nomor ${local} sudah aktif (pesanan ${o.code}). Panduan aktivasi setibanya di Arab Saudi ada di ${link}`,
+      text: `${head} paket roaming ${o.operator} ${o.quota} untuk nomor ${local} sudah aktif (pesanan ${o.code}).${o.receipt_token ? ` Struk pembelian: ${window.location.origin}/struk/${o.receipt_token}.png.` : ''} Panduan aktivasi setibanya di Arab Saudi ada di ${link}`,
       label: 'Kabari pembeli: paket aktif',
       strong: true,
     };
@@ -183,6 +184,11 @@ function OrderCard({ o, onChange }: { o: RoamingOrder; onChange: (o: RoamingOrde
               {o.proof_path ? 'Ganti bukti' : 'Unggah bukti'}
             </button>
           </>
+        )}
+        {receiptUrl(o) && (
+          <a href={receiptUrl(o)!} target="_blank" rel="noopener noreferrer" className={`${btn} border border-line bg-white text-ink no-underline`}>
+            <FileText aria-hidden size={14} /> Struk
+          </a>
         )}
         <a
           href={waLink(wa.text, o.phone)}

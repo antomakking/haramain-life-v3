@@ -9,7 +9,7 @@ import { useI18n, pick } from '../i18n';
 import { PageHeader } from '../components/PageHeader';
 import { Card, Page, SectionTitle } from '../components/ui';
 import { trackEvent } from '../lib/analytics';
-import { BANKS, QRIS, cancelOrder, fetchOrder, payDeadline, payMethodName, proofFromAdmin, proofUrl, rupiah, uploadProof, waLink, type RoamingOrder } from '../lib/roaming';
+import { BANKS, QRIS, cancelOrder, fetchOrder, payDeadline, payMethodName, proofFromAdmin, proofUrl, receiptUrl, rupiah, uploadProof, waLink, type RoamingOrder } from '../lib/roaming';
 import { StatusChip } from './RoamingPage';
 import { RoamingActivationGuide } from '../components/RoamingActivationGuide';
 
@@ -56,6 +56,7 @@ const L = {
   t4: { id: 'Paket aktif di nomor Anda', en: 'Package active on your number' },
   cancelled: { id: 'Pesanan dibatalkan', en: 'Order cancelled' },
   adminNote: { id: 'Catatan admin', en: 'Admin note' },
+  receipt: { id: 'Lihat struk pembelian', en: 'View purchase receipt' },
   activeMsg: {
     id: 'Paket sudah aktif. Ikuti panduan aktivasi di bawah setibanya di Arab Saudi.',
     en: 'Your package is active. Follow the activation guide below when you arrive in Saudi Arabia.',
@@ -207,6 +208,16 @@ function OrderView() {
             {order.operator} {order.quota} · {order.days} {lang === 'id' ? 'hari' : 'days'}
           </p>
           {order.status === 'aktif' && <p className="m-0 text-[13px] font-semibold text-pine">{pick(L.activeMsg, lang)}</p>}
+          {receiptUrl(order) && (
+            <a
+              href={receiptUrl(order)!}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-2 flex h-11 items-center justify-center gap-2 rounded-2xl border border-gold bg-white text-[13px] font-bold text-ink no-underline"
+            >
+              <FileText aria-hidden size={16} /> {pick(L.receipt, lang)}
+            </a>
+          )}
           {order.status === 'menunggu_verifikasi' && (
             <>
               <p className="m-0 text-[13px] text-muted">{pick(L.waiting, lang)}</p>
