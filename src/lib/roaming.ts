@@ -284,6 +284,22 @@ export async function adminReplaceProof(order: RoamingOrder, file: File): Promis
   return data as RoamingOrder;
 }
 
+/**
+ * Admin menghapus pesanan (mis. uji coba) setelah mengetik ulang kode pesanan
+ * (0031_admin_hapus_pesanan_roaming.sql). Berkas bukti bayarnya ikut dihapus dari Storage.
+ */
+export async function adminDeleteOrder(order: RoamingOrder, confirmCode: string): Promise<void> {
+  const { data, error } = await supabase.rpc('admin_delete_roaming_order', { p_order: order.id, p_confirm_code: confirmCode.trim() });
+  if (error) {
+    if (/admin_delete_roaming_order|schema cache|does not exist/i.test(error.message ?? ''))
+      throw new Error('Fitur hapus belum aktif: jalankan supabase/migrations/0031_admin_hapus_pesanan_roaming.sql di SQL Editor Supabase.');
+    throw rpcError(error);
+  }
+  const files = ((data as string[] | null) ?? []).filter(Boolean);
+  // Pesanan sudah terhapus; gagal menghapus berkas tidak membatalkannya.
+  if (files.length) await supabase.storage.from('roaming-bukti').remove(files).catch(() => undefined);
+}
+
 export async function cancelOrder(id: string): Promise<RoamingOrder> {
   const { data, error } = await supabase.rpc('cancel_roaming_order', { p_order: id });
   if (error) throw rpcError(error);
