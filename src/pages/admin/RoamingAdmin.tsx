@@ -1,11 +1,11 @@
 /**
  * Dasbor Admin → Roaming: verifikasi bukti transfer, unggah/ganti bukti bayar pembeli,
- * tandai paket aktif, batalkan,
+ * tandai paket aktif, batalkan, hapus pesanan uji coba (dengan mengetik ulang kode pesanan),
  * tambah paket dan atur kuota, masa aktif, harga & ketersediaan paket, serta agen & komisi.
  */
 import { ahad } from '../../lib/hari';
 import { useCallback, useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
-import { Check, FileText, Loader2, MessageCircle, Plus, RefreshCw, Upload } from 'lucide-react';
+import { Check, FileText, Loader2, MessageCircle, Plus, RefreshCw, Trash2, Upload } from 'lucide-react';
 import { Card, Chips } from '../../components/ui';
 import RoamingAgentAdmin from './RoamingAgentAdmin';
 import RoamingWaAdmin from './RoamingWaAdmin';
@@ -16,6 +16,7 @@ import {
   adminReplaceProof,
   adminSetStatus,
   adminCreatePackage,
+  adminDeleteOrder,
   adminUpdatePackage,
   fetchPackages,
   payMethodName,
@@ -63,9 +64,13 @@ function buyerMessage(o: RoamingOrder): { text: string; label: string; strong: b
   };
 }
 
-function OrderCard({ o, onChange }: { o: RoamingOrder; onChange: (o: RoamingOrder) => void }) {
+function OrderCard({ o, onChange, onDeleted }: { o: RoamingOrder; onChange: (o: RoamingOrder) => void; onDeleted: (id: string) => void }) {
   const [busy, setBusy] = useState<string | null>(null);
   const [err, setErr] = useState<string | null>(null);
+  const [delOpen, setDelOpen] = useState(false);
+  const [delCode, setDelCode] = useState('');
+  const delMatch = delCode.trim().toUpperCase() === o.code.toUpperCase();
+  const commissionPaid = !!o.commission_paid_at;
   const local = `0${o.phone.slice(2)}`;
   const wa = buyerMessage(o);
 
@@ -238,7 +243,86 @@ function OrderCard({ o, onChange }: { o: RoamingOrder; onChange: (o: RoamingOrde
             Batalkan
           </button>
         )}
+        {!delOpen && (
+          <button
+            type="button"
+            disabled={!!busy}
+            onClick={() => {
+              setDelOpen(true);
+              setDelCode('');
+              setErr(null);
+            }}
+            className={`${btn} border-0 bg-transparent text-[#9B1C14]`}
+          >
+            <Trash2 aria-hidden size={14} /> Hapus
+          </button>
+        )}
       </div>
+      {delOpen && (
+        <div className="flex flex-col gap-2 rounded-xl border border-[#F2B8B5] bg-[#FDF3F2] p-3 text-[12px]">
+          <p className="m-0 font-extrabold text-[#9B1C14]">Hapus pesanan ini secara permanen?</p>
+          {commissionPaid ? (
+            <p className="m-0">
+              Komisi pesanan ini sudah dibayar ke agen, jadi tidak bisa dihapus agar histori pencairan tetap cocok. Gunakan Batalkan bila perlu.
+            </p>
+          ) : (
+            <>
+              <p className="m-0">
+                Pesanan, bukti bayar, dan riwayat kabar WhatsApp-nya akan terhapus dan tidak bisa dikembalikan. Pembeli tidak lagi melihat pesanan ini.
+                {o.status === 'aktif' || o.status === 'diproses' ? ' Pesanan ini sudah dibayar; pastikan memang data uji coba.' : ''}
+              </p>
+              <label className="flex flex-col gap-1">
+                <span>
+                  Ketik kode pesanan <b className="font-mono">{o.code}</b> untuk memastikan:
+                </span>
+                <input
+                  value={delCode}
+                  onChange={(e) => setDelCode(e.target.value)}
+                  autoCapitalize="characters"
+                  autoComplete="off"
+                  spellCheck={false}
+                  placeholder={o.code}
+                  aria-label={`Ketik ${o.code} untuk menghapus`}
+                  className="h-9 rounded-lg border border-line bg-white px-2 font-mono text-[12px]"
+                />
+              </label>
+            </>
+          )}
+          <div className="flex flex-wrap gap-1.5">
+            {!commissionPaid && (
+              <button
+                type="button"
+                disabled={!delMatch || !!busy}
+                onClick={async () => {
+                  setBusy('hapus');
+                  setErr(null);
+                  try {
+                    await adminDeleteOrder(o, delCode);
+                    onDeleted(o.id);
+                  } catch (x) {
+                    setErr((x as Error).message);
+                    setBusy(null);
+                  }
+                }}
+                className={`${btn} border-0 bg-[#9B1C14] text-white`}
+              >
+                {busy === 'hapus' ? <Loader2 aria-hidden size={14} className="animate-spin" /> : <Trash2 aria-hidden size={14} />} Hapus permanen
+              </button>
+            )}
+            <button
+              type="button"
+              disabled={busy === 'hapus'}
+              onClick={() => {
+                setDelOpen(false);
+                setDelCode('');
+              }}
+              className={`${btn} border border-line bg-white`}
+            >
+              Batal
+            </button>
+          </div>
+        </div>
+      )}
     </Card>
   );
 }
@@ -474,7 +558,12 @@ export default function RoamingAdmin() {
         </Card>
       )}
       {orders?.map((o) => (
-        <OrderCard key={o.id} o={o} onChange={(n) => setOrders((l) => l?.map((x) => (x.id === n.id ? n : x)) ?? null)} />
+        <OrderCard
+          key={o.id}
+          o={o}
+          onChange={(n) => setOrders((l) => l?.map((x) => (x.id === n.id ? n : x)) ?? null)}
+          onDeleted={(id) => setOrders((l) => l?.filter((x) => x.id !== id) ?? null)}
+        />
       ))}
 
       <button
