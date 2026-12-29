@@ -108,7 +108,8 @@ export default defineConfig(() => {
         workbox: {
           // Cangkang aplikasi tanpa isi pratinjau beranda (dibuat plugin prerender)
           navigateFallback: '/app.html',
-          navigateFallbackDenylist: [/^\/api\//],
+          // /struk/… = gambar struk roaming dari server (tautan lama di WA), bukan halaman aplikasi
+          navigateFallbackDenylist: [/^\/api\//, /^\/struk\//],
           globPatterns: ['**/*.{js,css,html,ico,png,svg,woff,woff2,json,xml,txt}'],
           globIgnores: ['*/**/index.html', 'assets/aistudio/**', '**/assets/aistudio/**', 'data/lokasi/**', 'data/places/**'],
           runtimeCaching: [

@@ -1,6 +1,10 @@
 {
   "rewrites": [
     {
+      "source": "/api/struk/:token([0-9a-f]{32}).png",
+      "destination": "/api/struk-roaming?t=:token"
+    },
+    {
       "source": "/struk/:token([0-9a-f]{32}).png",
       "destination": "/api/struk-roaming?t=:token"
     },
