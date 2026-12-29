@@ -7,7 +7,9 @@ import { Link, useNavigate, useParams, useSearchParams } from 'react-router';
 import {
   CalendarDays,
   CheckCircle2,
+  ChevronDown,
   ChevronRight,
+  ClipboardList,
   CreditCard,
   Loader2,
   MessageCircle,
@@ -57,6 +59,9 @@ const highlights: { Icon: LucideIcon; title: TKey; sub: TKey }[] = [
 
 const L = {
   myOrders: { id: 'Pesanan saya', en: 'My orders' },
+  ordersCount: { id: '{n} pesanan · ketuk untuk lihat', en: '{n} orders · tap to view' },
+  ordersHide: { id: '{n} pesanan · ketuk untuk tutup', en: '{n} orders · tap to hide' },
+  ordersWaiting: { id: '{n} perlu dibayar', en: '{n} to pay' },
   packages: { id: 'Pilih paket', en: 'Choose a package' },
   all: { id: 'Semua', en: 'All' },
   best: { id: 'TERLARIS', en: 'BEST VALUE' },
@@ -289,6 +294,7 @@ function RoamingShop() {
   const [orders, setOrders] = useState<RoamingOrder[]>([]);
   const [op, setOp] = useState<Operator | 'all'>('all');
   const [chosen, setChosen] = useState<RoamingPackage | null>(null);
+  const [ordersOpen, setOrdersOpen] = useState(false);
 
   const load = () => {
     setLoadErr(false);
@@ -306,7 +312,9 @@ function RoamingShop() {
     () => (packages ?? []).filter((p) => op === 'all' || p.operator === op).sort((a, b) => (op === 'all' ? a.sort - b.sort : a.price - b.price)),
     [packages, op],
   );
-  const recent = orders.filter((o) => o.status !== 'dibatalkan').slice(0, 5);
+  // Semua pesanan (kecuali yang dibatalkan) disimpan di balik tab "Pesanan saya" agar halaman tetap rapi.
+  const myOrders = orders.filter((o) => o.status !== 'dibatalkan');
+  const waiting = myOrders.filter((o) => o.status === 'menunggu_bayar').length;
 
   return (
     <>
@@ -323,30 +331,56 @@ function RoamingShop() {
           </a>
         </section>
 
-        {recent.length > 0 && (
+        {myOrders.length > 0 && (
           <section>
-            <SectionTitle>{pick(L.myOrders, lang)}</SectionTitle>
             <Card className="overflow-hidden">
-              {recent.map((o) => (
-                <Link
-                  key={o.id}
-                  to={`/roaming/pesanan/${o.id}`}
-                  className="flex items-center gap-3 border-b border-line-soft px-4 py-3 text-ink no-underline last:border-b-0"
-                >
-                  <span className="min-w-0 flex-1">
-                    <span className="block text-[13px] font-extrabold">
-                      {o.operator} {o.quota} · {pick(L.days, lang).replace('{n}', String(o.days))}
-                    </span>
-                    <span className="mt-0.5 block text-[11px] text-muted">
-                      {o.code} · {rupiah(o.amount)}
-                    </span>
-                    <span className="mt-1 block">
-                      <StatusChip status={o.status} lang={lang} />
-                    </span>
+              <button
+                type="button"
+                onClick={() => setOrdersOpen((v) => !v)}
+                aria-expanded={ordersOpen}
+                aria-controls="pesanan-saya"
+                className="flex w-full cursor-pointer items-center gap-3 border-0 bg-white px-4 py-3.5 text-left text-ink"
+              >
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-ink">
+                  <ClipboardList aria-hidden size={20} className="text-gold" />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block text-[15px] font-extrabold">{pick(L.myOrders, lang)}</span>
+                  <span className="mt-0.5 block text-[11px] text-muted">
+                    {pick(ordersOpen ? L.ordersHide : L.ordersCount, lang).replace('{n}', String(myOrders.length))}
                   </span>
-                  <ChevronRight aria-hidden size={18} className="shrink-0 text-muted" />
-                </Link>
-              ))}
+                </span>
+                {waiting > 0 && (
+                  <span className="shrink-0 rounded-lg bg-[#FFF1D6] px-2 py-0.5 text-[11px] font-extrabold text-[#8A5A00]">
+                    {pick(L.ordersWaiting, lang).replace('{n}', String(waiting))}
+                  </span>
+                )}
+                <ChevronDown aria-hidden size={20} className={`shrink-0 text-muted transition-transform ${ordersOpen ? 'rotate-180' : ''}`} />
+              </button>
+              {ordersOpen && (
+                <div id="pesanan-saya" className="border-t border-line-soft">
+                  {myOrders.map((o) => (
+                    <Link
+                      key={o.id}
+                      to={`/roaming/pesanan/${o.id}`}
+                      className="flex items-center gap-3 border-b border-line-soft px-4 py-3 text-ink no-underline last:border-b-0"
+                    >
+                      <span className="min-w-0 flex-1">
+                        <span className="block text-[13px] font-extrabold">
+                          {o.operator} {o.quota} · {pick(L.days, lang).replace('{n}', String(o.days))}
+                        </span>
+                        <span className="mt-0.5 block text-[11px] text-muted">
+                          {o.code} · {rupiah(o.amount)}
+                        </span>
+                        <span className="mt-1 block">
+                          <StatusChip status={o.status} lang={lang} />
+                        </span>
+                      </span>
+                      <ChevronRight aria-hidden size={18} className="shrink-0 text-muted" />
+                    </Link>
+                  ))}
+                </div>
+              )}
             </Card>
           </section>
         )}
