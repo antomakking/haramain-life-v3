@@ -1,5 +1,6 @@
 /**
- * GET /struk/{token}.png  (rewrite ke /api/struk-roaming?t={token}, lihat vercel.json)
+ * GET /api/struk/{token}.png  (rewrite ke /api/struk-roaming?t={token}, lihat vercel.json;
+ *     /struk/{token}.png tetap dilayani untuk tautan lama dari SQL 0029)
  * Gambar struk pembelian paket roaming (PNG 1080 px), hanya untuk pesanan berstatus aktif.
  * Dilampirkan ke kabar WA "paket aktif" lewat Fonnte (migrasi 0029) dan bisa dibuka dari
  * halaman pesanan / Dasbor Admin.

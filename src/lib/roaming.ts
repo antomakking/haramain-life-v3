@@ -60,9 +60,9 @@ export interface RoamingOrder {
   receipt_token?: string | null;
 }
 
-/** Alamat gambar struk pembelian (hanya untuk pesanan aktif), mis. /struk/abc….png. */
+/** Alamat gambar struk pembelian (hanya untuk pesanan aktif), mis. /api/struk/abc….png. */
 export function receiptUrl(o: RoamingOrder): string | null {
-  return o.status === 'aktif' && o.receipt_token ? `/struk/${o.receipt_token}.png` : null;
+  return o.status === 'aktif' && o.receipt_token ? `/api/struk/${o.receipt_token}.png` : null;
 }
 
 /** Bukti bayar yang berlaku saat ini diunggah admin (bukan pembeli). */

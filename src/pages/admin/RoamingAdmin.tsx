@@ -46,7 +46,7 @@ function buyerMessage(o: RoamingOrder): { text: string; label: string; strong: b
   const head = `Assalamu'alaikum ${o.customer_name},`;
   if (o.status === 'aktif')
     return {
-      text: `${head} paket roaming ${o.operator} ${o.quota} untuk nomor ${local} sudah aktif (pesanan ${o.code}).${o.receipt_token ? ` Struk pembelian: ${window.location.origin}/struk/${o.receipt_token}.png.` : ''} Panduan aktivasi setibanya di Arab Saudi ada di ${link}`,
+      text: `${head} paket roaming ${o.operator} ${o.quota} untuk nomor ${local} sudah aktif (pesanan ${o.code}).${o.receipt_token ? ` Struk pembelian: ${window.location.origin}/api/struk/${o.receipt_token}.png.` : ''} Panduan aktivasi setibanya di Arab Saudi ada di ${link}`,
       label: 'Kabari pembeli: paket aktif',
       strong: true,
     };
