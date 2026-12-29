@@ -1,6 +1,10 @@
 {
   "rewrites": [
     {
+      "source": "/struk/:token([0-9a-f]{32}).png",
+      "destination": "/api/struk-roaming?t=:token"
+    },
+    {
       "source": "/((?!assets/|api/|.*\\..*).*)",
       "destination": "/app.html"
     }
@@ -14,6 +18,9 @@
     },
     "api/places.ts": {
       "maxDuration": 60
+    },
+    "api/struk-roaming.ts": {
+      "maxDuration": 30
     }
   },
   "headers": [

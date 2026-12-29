@@ -56,6 +56,13 @@ export interface RoamingOrder {
   /** Bukti bayar terakhir diunggah/diganti admin (0026_admin_ganti_bukti_roaming.sql). */
   proof_by_admin?: string | null;
   proof_by_admin_at?: string | null;
+  /** Token gambar struk (0029_struk_roaming_wa.sql); struk hanya tersedia saat status aktif. */
+  receipt_token?: string | null;
+}
+
+/** Alamat gambar struk pembelian (hanya untuk pesanan aktif), mis. /struk/abc….png. */
+export function receiptUrl(o: RoamingOrder): string | null {
+  return o.status === 'aktif' && o.receipt_token ? `/struk/${o.receipt_token}.png` : null;
 }
 
 /** Bukti bayar yang berlaku saat ini diunggah admin (bukan pembeli). */
