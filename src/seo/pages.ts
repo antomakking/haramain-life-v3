@@ -43,8 +43,8 @@ export const STATIC_PAGES: Record<string, PageMeta> = {
     description: 'Tonton siaran langsung Masjid Nabawi Madinah 24 jam nonstop, lengkap dengan jadwal sholat Madinah hari ini.',
   },
   '/jadwal-shalat': {
-    title: 'Jadwal Sholat Makkah & Madinah Hari Ini (Umm Al-Qura)',
-    description: 'Jadwal shalat Masjidil Haram dan Masjid Nabawi hari ini menurut kalender Umm Al-Qura, dengan hitung mundur waktu shalat berikutnya.',
+    title: 'Jadwal Sholat Masjidil Haram & Masjid Nabawi Hari Ini (Umm Al-Qura)',
+    description: 'Jadwal sholat Masjidil Haram (Makkah) dan Masjid Nabawi (Madinah) hari ini menurut kalender Umm Al-Qura, dengan hitung mundur waktu sholat berikutnya.',
   },
   '/jadwal-shalat/kalender': {
     title: `Jadwal Sholat Makkah & Madinah ${bulanIni()}`,
@@ -55,8 +55,8 @@ export const STATIC_PAGES: Record<string, PageMeta> = {
     description: 'Temukan arah kiblat dari lokasi Anda dengan kompas sederhana di ponsel.',
   },
   '/imam': {
-    title: 'Jadwal Imam & Muadzin Masjidil Haram dan Nabawi Hari Ini',
-    description: 'Siapa imam dan muadzin yang bertugas hari ini di Masjidil Haram dan Masjid Nabawi, diperbarui setiap hari.',
+    title: 'Jadwal Imam Masjidil Haram & Masjid Nabawi Hari Ini (Subuh sampai Isya)',
+    description: 'Imam sholat Subuh sampai Isya hari ini di Masjidil Haram dan Masjid Nabawi, plus muadzin dan khatib Jumat. Diperbarui otomatis setiap hari.',
   },
   '/imam/murottal': {
     title: 'Video Murottal Imam Masjidil Haram & Nabawi',
@@ -196,6 +196,7 @@ export const PUBLIC_PATHS = [
   '/live/makkah',
   '/live/madinah',
   '/jadwal-shalat',
+  '/imam',
   '/jadwal-shalat/kalender',
   '/jadwal-shalat/kiblat',
   '/cuaca',

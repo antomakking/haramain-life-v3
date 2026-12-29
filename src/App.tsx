@@ -77,6 +77,7 @@ export default function App() {
         <Route path="doa" element={<Lazy><DuaPage /></Lazy>} />
         <Route path="doa/:cat" element={<Lazy><DuaPage /></Lazy>} />
         <Route path="roaming" element={<Lazy><RoamingPage /></Lazy>} />
+        <Route path="imam" element={<Lazy><ImamPage /></Lazy>} />
         <Route path="agen/:code" element={<Lazy><RoamingPage /></Lazy>} />
         <Route path="daftar-agen" element={<Lazy><AgentRegisterPage /></Lazy>} />
         <Route path="panduan" element={<Lazy><PanduanPage /></Lazy>} />
@@ -90,7 +91,6 @@ export default function App() {
         <Route path="ziyarah/sejarah/:city/:bab" element={<Lazy><SejarahKotaPage /></Lazy>} />
         {/* Wajib login */}
         <Route element={<RequireLogin />}>
-          <Route path="imam" element={<Lazy><ImamPage /></Lazy>} />
           <Route path="imam/murottal" element={<Lazy><MurottalPage /></Lazy>} />
           <Route path="estimasi" element={<Lazy><EstimatorPage /></Lazy>} />
           <Route path="peta" element={<Lazy><GateMapPage /></Lazy>} />
