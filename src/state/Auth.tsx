@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import type { Session, User } from '@supabase/supabase-js';
 import { getSupabase } from '../lib/supabaseLazy';
+import { AUTH_STORAGE_KEY } from '../lib/supabaseConfig';
 import { trackEvent } from '../lib/analytics';
 import { clearLocalProgress, flushProgress, hasProgressOwner, pullProgress, watchProgress } from '../lib/progressSync';
 
@@ -61,12 +62,26 @@ interface AuthValue {
 
 const AuthContext = createContext<AuthValue | null>(null);
 
-/** Sesi masuk hanya berlaku pada hari kalender yang sama (waktu perangkat). */
+/** Penanda sudah masuk (tanggal masuk), agar event "Masuk akun" hanya tercatat saat benar-benar masuk. */
 const LOGIN_DAY_KEY = 'hl-login-day';
 const today = () => {
   const d = new Date();
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 };
+
+/**
+ * Sesi yang tersimpan di perangkat, termasuk yang token aksesnya sudah kedaluwarsa. Tanpa internet
+ * Supabase tidak bisa memperbarui token dan melaporkan "tidak ada sesi", padahal sesinya masih ada.
+ * Bila sesi memang berakhir (keluar / ditolak server), Supabase sudah menghapusnya dari penyimpanan.
+ */
+function storedSession(): Session | null {
+  try {
+    const s = JSON.parse(localStorage.getItem(AUTH_STORAGE_KEY) || 'null') as Session | null;
+    return s?.refresh_token && s.user?.id ? s : null;
+  } catch {
+    return null;
+  }
+}
 function readLoginDay(): string | null {
   try {
     return localStorage.getItem(LOGIN_DAY_KEY);
@@ -105,21 +120,6 @@ function writeCachedName(userId: string | null, name: string | null) {
   }
 }
 
-/** Keluarkan pengguna bila hari sudah berganti sejak ia masuk. Mengembalikan true bila sesi diakhiri. */
-async function expireIfNewDay(session: Session | null): Promise<boolean> {
-  if (!session) return false;
-  const day = readLoginDay();
-  if (!day) {
-    writeLoginDay(today());
-    return false;
-  }
-  if (day === today()) return false;
-  writeLoginDay(null);
-  await flushProgress();
-  await (await getSupabase()).auth.signOut({ scope: 'local' });
-  return true;
-}
-
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(true);
   const [session, setSession] = useState<Session | null>(null);
@@ -131,16 +131,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     // Pustaka Supabase dimuat setelah tampilan pertama (lihat lib/supabaseLazy.ts)
     let alive = true;
     let unsubscribe: (() => void) | null = null;
+    // Pakai sesi di perangkat lebih dulu: aplikasi langsung bisa dipakai, juga tanpa internet
+    const stored = storedSession();
+    if (stored) {
+      setSession(stored);
+      setLoading(false);
+    }
     getSupabase().then((supabase) => {
       if (!alive) return;
-      supabase.auth.getSession().then(async ({ data }) => {
-        const expired = await expireIfNewDay(data.session);
+      supabase.auth.getSession().then(({ data }) => {
         if (!alive) return;
-        setSession(expired ? null : data.session);
+        setSession(data.session ?? storedSession());
         setLoading(false);
       });
       const { data } = supabase.auth.onAuthStateChange((event, s) => {
-        setSession(s);
+        setSession(s ?? storedSession());
         if (event === 'SIGNED_IN' && !readLoginDay()) {
           // Login baru (bukan pemulihan sesi): catat tanggal & event "Masuk akun" (email maupun Google).
           writeLoginDay(today());
@@ -156,20 +161,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       });
       unsubscribe = () => data.subscription.unsubscribe();
     });
-    // Periksa lagi saat aplikasi dibuka kembali dan setiap menit (melewati tengah malam).
-    const check = () => {
-      getSupabase()
-        .then((sb) => sb.auth.getSession())
-        .then(({ data: d }) => expireIfNewDay(d.session));
-    };
-    const onVisible = () => document.visibilityState === 'visible' && check();
-    document.addEventListener('visibilitychange', onVisible);
-    const timer = window.setInterval(check, 60_000);
     return () => {
       alive = false;
       unsubscribe?.();
-      document.removeEventListener('visibilitychange', onVisible);
-      window.clearInterval(timer);
     };
   }, []);
 

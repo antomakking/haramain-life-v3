@@ -6,6 +6,7 @@ import { useNow } from '../hooks/useNow';
 import { calculateManasik, type SaiMode, type TahallulMode, type ThawafFloor } from '../lib/manasik';
 import { formatMinutes, getSaudiNowDate } from '../lib/time';
 import { PageHeader } from '../components/PageHeader';
+import { crowdNow } from '../lib/crowd';
 import { trackEvent } from '../lib/analytics';
 import { Card, Chips, Page, SectionTitle } from '../components/ui';
 
@@ -60,7 +61,7 @@ function OptionList<T extends string>({
 export default function EstimatorPage() {
   const { t, lang } = useI18n();
   const tr = reactTranslations[lang];
-  useNow(30000);
+  const now = useNow(30000);
   const nowAst = getSaudiNowDate();
 
   const [hourMode, setHourMode] = useState<'now' | number>('now');
@@ -71,7 +72,8 @@ export default function EstimatorPage() {
 
   const startHour = hourMode === 'now' ? nowAst.getHours() : hourMode;
   const startMinute = hourMode === 'now' ? nowAst.getMinutes() : 0;
-  const crowd = tr.hourly_crowd.find((h) => h.hour === startHour) ?? tr.hourly_crowd[0];
+  // Jam yang sudah lewat hari ini berarti rencana untuk esok
+  const crowd = crowdNow('makkah', new Date(now.getTime() + ((startHour - nowAst.getHours() + 24) % 24) * 3600_000), lang);
   const floorItem = tr.thawaf_floors.find((f) => f.id === floor) ?? tr.thawaf_floors[0];
   const tahItem = tr.tahallul_modes.find((m) => m.id === tah) ?? tr.tahallul_modes[0];
 

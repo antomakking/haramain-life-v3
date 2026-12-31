@@ -21,6 +21,7 @@ const dict = {
   coming_soon: { id: 'Segera hadir', en: 'Coming soon' },
   see_all: { id: 'Lihat semua', en: 'See all' },
   estimate: { id: 'perkiraan', en: 'estimate' },
+  estimate_ramadan: { id: 'perkiraan Ramadan', en: 'Ramadan estimate' },
 
   // Navigasi
   nav_home: { id: 'Beranda', en: 'Home' },
@@ -43,6 +44,12 @@ const dict = {
   hl_tips_badge: { id: 'TIPS', en: 'TIPS' },
   hl_tips_title: { id: 'Waktu emas thawaf: setelah Isya hingga sebelum Subuh', en: 'Golden time for tawaf: after Isha until before Fajr' },
   hl_tips_desc: { id: 'Mataf lebih lengang, udara lebih sejuk.', en: 'Quieter Mataf and cooler air.' },
+  hl_tips_title_ramadan: { id: 'Tawaf saat Ramadan: pagi hingga menjelang Asar lebih longgar', en: 'Tawaf in Ramadan: morning until before Asr is lighter' },
+  hl_tips_desc_ramadan: { id: 'Paling padat pukul 16.00–22.00 dan 05.00–08.00.', en: 'Busiest 16:00–22:00 and 05:00–08:00.' },
+  trend_ramadan: {
+    id: 'Grafik ini pola hari biasa. Saat Ramadan, Masjidil Haram paling padat pukul 16.00–22.00 dan 05.00–08.00, lebih longgar pukul 08.00–15.00. Sepuluh malam terakhir padat sepanjang malam.',
+    en: 'This chart shows ordinary weeks. In Ramadan, Masjid al-Haram is busiest 16:00–22:00 and 05:00–08:00, lighter 08:00–15:00. The last ten nights are busy all night.',
+  },
   hl_murottal_badge: { id: 'MUROTTAL', en: 'MUROTTAL' },
   hl_murottal_title: { id: 'Dengarkan lantunan imam Haramain', en: 'Listen to the imams of the Haramain' },
   hl_murottal_desc: { id: 'Rekaman shalat di Masjidil Haram & Nabawi, pilih imam favorit Anda.', en: 'Prayer recordings from Masjidil Haram & Nabawi, pick your favourite imam.' },
@@ -167,22 +174,10 @@ const dict = {
   crowd: { id: 'Kepadatan', en: 'Crowd' },
   see_trend: { id: 'Lihat tren', en: 'See trends' },
   friday_only: { id: 'KHUSUS HARI JUMAT', en: 'FRIDAYS ONLY' },
-  khutbah_title: { id: 'Khutbah Jumat + terjemahan', en: "Jumu'ah sermon + translation" },
-  khutbah_when: { id: '{mosque} · menjelang Dzuhur', en: '{mosque} · before Dhuhr' },
+  khutbah_title: { id: 'Khutbah Jumat', en: "Jumu'ah sermon" },
+  khutbah_when: { id: '{mosque} · setelah azan Zuhur, {time} waktu Saudi', en: '{mosque} · after the Dhuhr adhan, {time} Saudi time' },
   khatib: { id: 'Khatib', en: 'Khateeb' },
-  choose_language: { id: 'Pilih bahasa terjemahan', en: 'Choose translation language' },
-  live_translation: { id: 'TERJEMAHAN LANGSUNG · {lang}', en: 'LIVE TRANSLATION · {lang}' },
-  translation_pending: {
-    id: 'Terjemahan langsung akan tampil di sini saat khutbah berlangsung.',
-    en: 'The live translation will appear here during the sermon.',
-  },
-  translation_source_soon: {
-    id: 'Sumber terjemahan resmi sedang disiapkan.',
-    en: 'Official translation source is being prepared.',
-  },
-  audio_soon: { id: 'Audio terjemahan · segera', en: 'Translation audio · soon' },
-  bigger_text: { id: 'Perbesar teks', en: 'Larger text' },
-  smaller_text: { id: 'Perkecil teks', en: 'Smaller text' },
+  khatib_unknown: { id: 'Khatib pekan ini belum diumumkan.', en: "This week's khateeb has not been announced yet." },
 
   // Imam
   imam_title: { id: 'Imam & Muadzin', en: 'Imams & Muadhins' },
