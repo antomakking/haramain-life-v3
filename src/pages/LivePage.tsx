@@ -4,23 +4,14 @@ import { ExternalLink, Mic, Play, VolumeX } from 'lucide-react';
 import { pick, useI18n } from '../i18n';
 import { useAppState } from '../state/AppState';
 import { useNow } from '../hooks/useNow';
-import { isFridayAst, nextPrayer, remaining, formatAst, type City } from '../lib/prayer';
+import { isFridayAst, nextPrayer, prayerTimesFor, remaining, formatAst, type City } from '../lib/prayer';
 import { crowdNow } from '../lib/crowd';
 import { trackEvent } from '../lib/analytics';
 import { embedUrl, loadYouTubeApi, type LiveSource } from '../lib/youtube';
-import { FRIDAY_KHATIB, STREAMS } from '../data/portal';
+import { khutbahToday, useLiveImams } from '../lib/imamSchedule';
+import { STREAMS } from '../data/portal';
 import { PageHeader } from '../components/PageHeader';
 import { Card, CityToggle, Page } from '../components/ui';
-
-const LANGS = [
-  { id: 'id', label: 'Indonesia', name: 'BAHASA INDONESIA' },
-  { id: 'en', label: 'English', name: 'ENGLISH' },
-  { id: 'ms', label: 'Melayu', name: 'BAHASA MELAYU' },
-  { id: 'ur', label: 'اردو', name: 'URDU' },
-  { id: 'tr', label: 'Türkçe', name: 'TÜRKÇE' },
-  { id: 'fr', label: 'Français', name: 'FRANÇAIS' },
-  { id: 'ar', label: 'العربية', name: 'العربية' },
-];
 
 /** true bila pengguna sudah mengetuk/mengklik halaman ini (syarat autoplay bersuara). */
 function canAutoplayWithSound(): boolean {
@@ -224,84 +215,43 @@ function LivePlayer({ city }: { city: City }) {
   );
 }
 
-function KhutbahCard({ city }: { city: City }) {
-  const { t, lang } = useI18n();
-  const [trLang, setTrLang] = useState(lang === 'en' ? 'en' : 'id');
-  const [big, setBig] = useState(false);
-  const khatib = FRIDAY_KHATIB[city];
-  const current = LANGS.find((l) => l.id === trLang) ?? LANGS[0];
-  const rtl = trLang === 'ar' || trLang === 'ur';
+/** Lama khutbah & salat Jumat sejak azan Zuhur, untuk lencana LIVE. */
+const JUMUAH_MS = 45 * 60_000;
+
+function KhutbahCard({ city, now }: { city: City; now: Date }) {
+  const { t } = useI18n();
+  const khutbah = khutbahToday(useLiveImams(), city, now);
+  const dhuhr = prayerTimesFor(city, now).find((p) => p.key === 'dhuhr')!;
+  const since = now.getTime() - dhuhr.time.getTime();
   const mosque = t(city === 'makkah' ? 'haram' : 'nabawi');
 
   return (
-    <section className="flex flex-col gap-3 rounded-[22px] bg-ink p-4" aria-label={t('khutbah_title')}>
-      <div className="flex items-start justify-between gap-2">
-        <div>
-          <div className="flex items-center gap-2">
-            <span className="rounded-md bg-live px-2 py-[3px] text-[10px] font-extrabold text-white">LIVE</span>
-            <span className="text-[11px] font-extrabold tracking-wide text-gold">{t('friday_only')}</span>
-          </div>
-          <h2 className="m-0 mt-1.5 text-[17px] font-extrabold text-white">{t('khutbah_title')}</h2>
-          <p className="m-0 mt-0.5 text-xs text-sub">{t('khutbah_when', { mosque })}</p>
-          {khatib && (
-            <p className="m-0 mt-1.5 text-xs text-white">
-              {t('khatib')}: <strong>{khatib.khateebName}</strong>
-            </p>
-          )}
-        </div>
-        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[14px] bg-ink-2">
-          <Mic aria-hidden size={22} className="text-gold" />
-        </span>
-      </div>
-
+    <section className="flex items-start justify-between gap-2 rounded-[22px] bg-ink p-4" aria-label={t('khutbah_title')}>
       <div>
-        <p className="m-0 mb-2 text-xs font-bold text-sub">{t('choose_language')}</p>
-        <div role="radiogroup" aria-label={t('choose_language')} className="flex flex-wrap gap-1.5">
-          {LANGS.map((l) => {
-            const on = l.id === trLang;
-            return (
-              <button
-                key={l.id}
-                type="button"
-                role="radio"
-                aria-checked={on}
-                onClick={() => setTrLang(l.id)}
-                className={`min-h-9 cursor-pointer rounded-[11px] px-3 text-xs font-bold ${
-                  on ? 'border-0 bg-gold text-ink' : 'border border-ink-edge bg-transparent text-white'
-                }`}
-              >
-                {l.label}
-              </button>
-            );
-          })}
+        <div className="flex items-center gap-2">
+          {since >= 0 && since < JUMUAH_MS && <span className="rounded-md bg-live px-2 py-[3px] text-[10px] font-extrabold text-white">LIVE</span>}
+          <span className="text-[11px] font-extrabold tracking-wide text-gold">{t('friday_only')}</span>
         </div>
+        <h2 className="m-0 mt-1.5 text-[17px] font-extrabold text-white">{t('khutbah_title')}</h2>
+        <p className="m-0 mt-0.5 text-xs text-sub">{t('khutbah_when', { mosque, time: dhuhr.label })}</p>
+        {khutbah ? (
+          <>
+            <p className="m-0 mt-1.5 text-[13px] text-white">
+              {t('khatib')}: <strong>{khutbah.khatib}</strong>
+            </p>
+            {khutbah.reserve && (
+              <p className="m-0 mt-0.5 text-xs text-sub">
+                {t('backup_khatib')}: {khutbah.reserve}
+              </p>
+            )}
+          </>
+        ) : (
+          <p className="m-0 mt-1.5 text-xs text-sub">{t('khatib_unknown')}</p>
+        )}
       </div>
-
-      <div aria-live="polite" className="flex flex-col gap-2 rounded-2xl bg-sand p-3.5">
-        <p className="m-0 text-[11px] font-extrabold text-muted">{t('live_translation', { lang: current.name })}</p>
-        <p dir={rtl ? 'rtl' : 'ltr'} className={`m-0 leading-normal font-semibold ${big ? 'text-lg' : 'text-[15px]'}`}>
-          {t('translation_pending')}
-        </p>
-        <p className="m-0 text-xs text-muted">{t('translation_source_soon')}</p>
-      </div>
-
-      <div className="grid grid-cols-2 gap-2">
-        <button
-          type="button"
-          disabled
-          title={t('coming_soon')}
-          className="h-11 cursor-not-allowed rounded-[14px] border border-ink-edge bg-transparent text-[12px] font-bold text-sub"
-        >
-          {t('audio_soon')}
-        </button>
-        <button
-          type="button"
-          onClick={() => setBig(!big)}
-          className="h-11 cursor-pointer rounded-[14px] border border-ink-edge bg-transparent text-[13px] font-bold text-white"
-        >
-          {big ? t('smaller_text') : t('bigger_text')}
-        </button>
-      </div>
+      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[14px] bg-ink-2">
+        <Mic aria-hidden size={22} className="text-gold" />
+      </span>
     </section>
   );
 }
@@ -332,7 +282,7 @@ export default function LivePage() {
       </PageHeader>
       <Page>
         <LivePlayer city={city} />
-        {isFridayAst(now) && <KhutbahCard city={city} />}
+        {isFridayAst(now) && <KhutbahCard city={city} now={now} />}
         <div className="grid grid-cols-2 gap-2.5">
           <Card className="p-3.5">
             <p className="m-0 text-xs font-semibold text-muted">{t('next_prayer')}</p>
@@ -346,7 +296,7 @@ export default function LivePage() {
           </Card>
           <Card className="p-3.5">
             <p className="m-0 text-xs font-semibold text-muted">
-              {t('crowd')} ({t('estimate')})
+              {t('crowd')} ({t(crowd.ramadan ? 'estimate_ramadan' : 'estimate')})
             </p>
             <p className="m-0 mt-1 text-lg font-extrabold">
               {crowd.status} · {crowd.density}%

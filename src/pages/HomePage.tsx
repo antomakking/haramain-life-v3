@@ -359,7 +359,7 @@ export default function HomePage() {
           <p className="m-0 text-xs font-bold text-[#6B4A0C]">{t('crowd_now', { mosque })}</p>
           <p className="m-0 mt-0.5 text-[17px] font-extrabold">
             {crowd.status} · {crowd.density}%{' '}
-            <span className="text-[11px] font-semibold text-[#6B4A0C]">({t('estimate')})</span>
+            <span className="text-[11px] font-semibold text-[#6B4A0C]">({t(crowd.ramadan ? 'estimate_ramadan' : 'estimate')})</span>
           </p>
           <Link to="/estimasi" className="mt-1.5 inline-flex min-h-7 items-center gap-1 text-[13px] font-extrabold">
             {t('calc_umrah')} <ArrowRight aria-hidden size={16} strokeWidth={2.4} />
@@ -460,8 +460,8 @@ export default function HomePage() {
           </Link>
           <Link to="/estimasi" className="flex w-[268px] shrink-0 flex-col gap-2 rounded-[20px] bg-ink p-4">
             <span className="self-start rounded-lg bg-gold px-[9px] py-[3px] text-[10px] font-extrabold text-ink">{t('hl_tips_badge')}</span>
-            <span className="text-base leading-snug font-extrabold text-white">{t('hl_tips_title')}</span>
-            <span className="text-xs text-sub">{t('hl_tips_desc')}</span>
+            <span className="text-base leading-snug font-extrabold text-white">{t(crowd.ramadan ? 'hl_tips_title_ramadan' : 'hl_tips_title')}</span>
+            <span className="text-xs text-sub">{t(crowd.ramadan ? 'hl_tips_desc_ramadan' : 'hl_tips_desc')}</span>
           </Link>
           <Link to="/live/makkah" className="flex w-[268px] shrink-0 flex-col gap-2 rounded-[20px] border border-line bg-white p-4">
             <span className="self-start rounded-lg bg-[#FDE2E0] px-[9px] py-[3px] text-[10px] font-extrabold text-[#9B1C14]">{t('hl_live_badge')}</span>

@@ -72,12 +72,14 @@ export function hijriLabel(date: Date, lang: string, tz: string = AST_TZ, shiftD
   }
 }
 
-function hijriMonth(date: Date): number {
+/** Tanggal & bulan Hijriah (Umm Al-Qura) hari AST tertentu, tanpa memperhitungkan pergantian saat Maghrib. */
+export function hijriParts(date: Date): { d: number; m: number } | null {
   try {
-    const parts = new Intl.DateTimeFormat('en-US-u-ca-islamic-umalqura', { month: 'numeric', timeZone: AST_TZ }).formatToParts(date);
-    return Number(parts.find((p) => p.type === 'month')?.value ?? 0);
+    const parts = new Intl.DateTimeFormat('en-US-u-ca-islamic-umalqura-nu-latn', { day: 'numeric', month: 'numeric', timeZone: AST_TZ }).formatToParts(date);
+    const num = (type: string) => parseInt(parts.find((p) => p.type === type)?.value ?? '', 10);
+    return num('day') && num('month') ? { d: num('day'), m: num('month') } : null;
   } catch {
-    return 0;
+    return null;
   }
 }
 
@@ -89,7 +91,7 @@ export function prayerTimesFor(city: City, now: Date, dayOffset = 0): PrayerEntr
   const params = CalculationMethod.UmmAlQura();
   const pt = new PrayerTimes(new Coordinates(...CITY_COORDS[city]), day, params);
   let isha = pt.isha;
-  if (hijriMonth(pt.dhuhr) === 9) {
+  if (hijriParts(pt.dhuhr)?.m === 9) {
     isha = new Date(pt.maghrib.getTime() + 120 * 60 * 1000);
   }
   const times: Record<PrayerKey, Date> = {

@@ -4,6 +4,7 @@ import { pick, useI18n, type TKey } from '../i18n';
 import { useAppState } from '../state/AppState';
 import { WEEKLY_TREND_DATA } from '../data/weeklyTrend';
 import { astDateParts } from '../lib/prayer';
+import { ramadanNight } from '../lib/crowd';
 import { PageHeader } from '../components/PageHeader';
 import { Card, CityToggle, Page, SectionTitle } from '../components/ui';
 
@@ -34,6 +35,7 @@ export default function CrowdTrendPage() {
         <CityToggle />
       </PageHeader>
       <Page>
+        {ramadanNight(city, new Date()) > 0 && <p className="m-0 rounded-2xl bg-cream px-4 py-3 text-[13px] leading-normal font-semibold">{t('trend_ramadan')}</p>}
         <Card className="p-4">
           <SectionTitle right={<span className="text-xs font-semibold text-muted">{mosque}</span>}>{t('trend_per_day')}</SectionTitle>
           <div role="radiogroup" aria-label={t('trend_per_day')} className="grid h-[200px] grid-cols-7 items-end gap-2">

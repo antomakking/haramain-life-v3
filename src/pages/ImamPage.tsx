@@ -5,7 +5,7 @@ import { useAppState } from '../state/AppState';
 import { useNow } from '../hooks/useNow';
 import { astDateParts, nextPrayer, prayerTimesFor, type City } from '../lib/prayer';
 import { DAY_KEYS, IMAM_PERIOD, IMAMS, MUADZINS, type Bi, type ImamEntry } from '../data/portal';
-import type { LiveImamSchedule } from '../data/imamSchedule';
+import { khutbahToday, useLiveImams } from '../lib/imamSchedule';
 import type { LiveMuadzinDay, LiveMuadzinWeek } from '../data/muadzinSchedule';
 import { findScholar, type ScholarProfile } from '../data/scholars';
 import { PageHeader } from '../components/PageHeader';
@@ -109,39 +109,6 @@ function ProfileSheet({ name, onClose }: { name: string; onClose: () => void }) 
   );
 }
 
-const LIVE_KEY = 'hl:imam-schedule';
-
-/** Jadwal imam mingguan terbaru dari /api/imam-schedule (disimpan sementara di perangkat). */
-function useLiveImams(): LiveImamSchedule | null {
-  const [data, setData] = useState<LiveImamSchedule | null>(() => {
-    try {
-      const raw = localStorage.getItem(LIVE_KEY);
-      return raw ? (JSON.parse(raw) as LiveImamSchedule) : null;
-    } catch {
-      return null;
-    }
-  });
-  useEffect(() => {
-    let alive = true;
-    fetch('/api/imam-schedule')
-      .then((r) => (r.ok ? r.json() : null))
-      .then((j: LiveImamSchedule | null) => {
-        if (!alive || !j || !(j.makkah || j.madinah)) return;
-        setData(j);
-        try {
-          localStorage.setItem(LIVE_KEY, JSON.stringify(j));
-        } catch {
-          /* abaikan */
-        }
-      })
-      .catch(() => {});
-    return () => {
-      alive = false;
-    };
-  }, []);
-  return data;
-}
-
 const MUADZIN_KEY = 'hl:muadzin-schedule';
 
 /** Jadwal muadzin Haram hari ini dari /api/muadzin-schedule (gambar resmi dibaca Gemini). */
@@ -191,13 +158,7 @@ export default function ImamPage() {
   const live = liveAll?.[city as City];
   const { weekday } = astDateParts(now);
   const isFriday = weekday === 5;
-  // Khatib Jumat: dipakai hanya bila diumumkan hari ini/kemarin (waktu Makkah).
-  const ksaDay = (d: Date) => new Date(d.getTime() + 3 * 3600_000).toISOString().slice(0, 10);
-  const khutbahRaw = liveAll?.friday?.[city as City];
-  const khutbah =
-    isFriday && khutbahRaw?.date && now.getTime() - new Date(khutbahRaw.date).getTime() < 36 * 3600_000 && ksaDay(new Date(khutbahRaw.date)) <= ksaDay(now)
-      ? khutbahRaw
-      : null;
+  const khutbah = khutbahToday(liveAll, city as City, now);
   const isJumuah = (key: string) => isFriday && key === 'dhuhr';
   const prayerLabel = (key: ImamEntry['prayerKey']) => (isJumuah(key) ? t('jumuah_prayer') : t(key));
   const staticImams = IMAMS[city as City];
