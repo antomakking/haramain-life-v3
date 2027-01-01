@@ -1,10 +1,13 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Link } from 'react-router';
-import { ArrowRight, BookOpenCheck, Check, ChevronDown, ExternalLink, Lightbulb, MapPin, PartyPopper, RotateCcw, SkipForward, Undo2, type LucideIcon } from 'lucide-react';
+import { ArrowRight, BookOpenCheck, Check, ChevronDown, ExternalLink, HeartHandshake, Lightbulb, MapPin, PartyPopper, RotateCcw, SkipForward, Sun, Undo2, type LucideIcon } from 'lucide-react';
 import { pick, useI18n, type TKey } from '../i18n';
 import type { Bacaan } from '../data/belajar';
-import type { Bi, Nusuk, PendampingCounter, PendampingStep } from '../data/pendamping';
+import type { HaidSection } from '../data/pendampingHaid';
+import type { Bi, Mulai, Nusuk, PendampingCounter, PendampingStep } from '../data/pendamping';
 import { usePendamping, type PendampingKind, type PendampingRun } from '../lib/pendamping';
+import { useHaid } from '../lib/pendampingHaid';
+import { useWakeLock } from '../lib/wakeLock';
 import { PageHeader } from './PageHeader';
 import { BacaanBox } from './BacaanBox';
 import { Card, Page } from './ui';
@@ -14,10 +17,14 @@ import { trackEvent, type EventName } from '../lib/analytics';
 export interface PendampingConfig {
   kind: PendampingKind;
   Icon: LucideIcon;
-  /** Daftar langkah, bisa bergantung jenis haji. */
-  steps: (nusuk: Nusuk | null) => PendampingStep[];
+  /** Daftar langkah, bisa bergantung jenis haji atau titik mulai umrah. */
+  steps: (nusuk: Nusuk | null, mulai: Mulai | null) => PendampingStep[];
   /** Pilihan jenis haji sebelum mulai. */
   nusukOptions?: { id: Nusuk; title: Bi; desc: Bi }[];
+  /** Pilihan titik mulai (umrah pertama dari miqat / umrah kedua dari Makkah). */
+  mulaiOptions?: { id: Mulai; title: Bi; desc: Bi }[];
+  /** Panduan jamaah haid, dan alasan suatu langkah ditahan selama haid. */
+  haid?: { guide: HaidSection[]; hold: (stepId: string, counts: Record<string, number>) => Bi | null };
   text: {
     title: TKey;
     sub: TKey;
@@ -187,9 +194,11 @@ function Counters({ step, run, onCount }: { step: PendampingStep; run: Pendampin
   );
 }
 
-function StepDetail({ step, run, onCheck, onCount }: {
+function StepDetail({ step, run, counting, onCheck, onCount }: {
   step: PendampingStep;
   run: PendampingRun;
+  /** Sedang menghitung tawaf/sai: layar dijaga tetap menyala. */
+  counting: boolean;
   onCheck: (i: number) => void;
   onCount: (key: string, n: number) => void;
 }) {
@@ -199,6 +208,7 @@ function StepDetail({ step, run, onCheck, onCount }: {
   return (
     <div className="flex flex-col gap-3">
       {step.counters && <Counters key={step.id} step={step} run={run} onCount={onCount} />}
+      <WakeToggle active={counting} />
 
       <div>
         <p className="m-0 mb-2 text-xs font-extrabold tracking-wide text-muted uppercase">{t('pu_checklist')}</p>
@@ -278,10 +288,140 @@ function StepDetail({ step, run, onCheck, onCount }: {
   );
 }
 
-function StartView({ cfg, count, onStart }: { cfg: PendampingConfig; count: number; onStart: (nusuk: Nusuk | null) => void }) {
+/** Pilihan tunggal di atas kartu gelap (jenis haji, titik mulai umrah). */
+function OptionGroup<T extends string>({ label, options, value, onChange }: { label: string; options: { id: T; title: Bi; desc: Bi }[]; value: T | null; onChange: (v: T) => void }) {
+  const { lang } = useI18n();
+  return (
+    <div role="radiogroup" aria-label={label} className="relative mt-4 flex flex-col gap-2">
+      <p className="m-0 text-xs font-extrabold tracking-wide text-sub uppercase">{label}</p>
+      {options.map((o) => {
+        const on = o.id === value;
+        return (
+          <button
+            key={o.id}
+            type="button"
+            role="radio"
+            aria-checked={on}
+            onClick={() => onChange(o.id)}
+            className={`flex cursor-pointer items-start gap-3 rounded-2xl border p-3 text-left ${on ? 'border-gold bg-gold/10' : 'border-ink-edge bg-transparent'}`}
+          >
+            <span aria-hidden className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 ${on ? 'border-gold' : 'border-ink-edge'}`}>
+              {on && <span className="h-2.5 w-2.5 rounded-full bg-gold" />}
+            </span>
+            <span className="min-w-0">
+              <span className="block text-sm font-extrabold text-white">{pick(o.title, lang)}</span>
+              <span className="block text-xs leading-snug text-sub">{pick(o.desc, lang)}</span>
+            </span>
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+/** Sakelar layar tetap menyala di bawah penghitung tawaf/sai. */
+function WakeToggle({ active }: { active: boolean }) {
+  const { t } = useI18n();
+  const { status, enabled, setEnabled } = useWakeLock(active);
+  if (!active) return null;
+  if (status === 'unsupported') return <p className="m-0 flex items-start gap-2 rounded-2xl bg-sand p-3 text-xs leading-snug text-muted"><Sun aria-hidden size={16} className="shrink-0" /> {t('wake_unsupported')}</p>;
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={enabled}
+      onClick={() => setEnabled(!enabled)}
+      className="flex w-full cursor-pointer items-center gap-3 rounded-2xl border border-line bg-white p-3 text-left text-ink"
+    >
+      <Sun aria-hidden size={20} className={`shrink-0 ${status === 'on' ? 'text-gold-deep' : 'text-muted'}`} />
+      <span className="min-w-0 flex-1">
+        <span className="block text-[13px] font-bold">{t('wake_title')}</span>
+        <span className="block text-xs leading-snug text-muted">{t(!enabled ? 'wake_off' : status === 'blocked' ? 'wake_blocked' : 'wake_on')}</span>
+      </span>
+      <span aria-hidden className={`flex h-6 w-11 shrink-0 items-center rounded-full p-0.5 transition-colors ${enabled ? 'justify-end bg-pine' : 'justify-start bg-line'}`}>
+        <span className="h-5 w-5 rounded-full bg-white" />
+      </span>
+    </button>
+  );
+}
+
+/** Pilihan "Saya sedang haid" beserta panduannya. */
+function HaidCard({ guide, on, onChange, onRestartTawaf }: { guide: HaidSection[]; on: boolean; onChange: (v: boolean) => void; onRestartTawaf?: () => void }) {
+  const { t, lang } = useI18n();
+  const [open, setOpen] = useState(false);
+  return (
+    <section className={`overflow-hidden rounded-2xl border bg-white ${on ? 'border-gold' : 'border-line'}`}>
+      <button
+        type="button"
+        onClick={() => setOpen(!open)}
+        aria-expanded={open}
+        className="flex w-full cursor-pointer items-center gap-3 border-0 bg-transparent p-3.5 text-left text-ink"
+      >
+        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[13px] bg-mint text-pine">
+          <HeartHandshake aria-hidden size={20} />
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block text-sm font-extrabold">{t(on ? 'haid_active' : 'haid_ask')}</span>
+          <span className="block text-xs text-muted">{t(on ? (open ? 'haid_close' : 'haid_open') : 'haid_ask_sub')}</span>
+        </span>
+        <ChevronDown aria-hidden size={18} className={`shrink-0 text-muted transition-transform ${open ? 'rotate-180' : ''}`} />
+      </button>
+      {open && (
+        <div className="flex flex-col gap-4 border-t border-line-soft p-3.5">
+          <div>
+            <h3 className="m-0 text-base font-extrabold">{t('haid_title')}</h3>
+            <p className="m-0 mt-1 text-[13px] leading-relaxed text-muted">{t('haid_lead')}</p>
+          </div>
+          {guide.map((s) => (
+            <div key={s.id}>
+              <h4 className={`m-0 mb-2 text-[13px] font-extrabold ${s.id === 'tunda' || s.id === 'pulang' ? 'text-gold-deep' : 'text-pine'}`}>{pick(s.title, lang)}</h4>
+              <ul className="m-0 flex list-disc flex-col gap-2 pl-4 text-[13px] leading-snug">
+                {s.items.map((it) => (
+                  <li key={it.text.id}>
+                    {pick(it.text, lang)}
+                    {it.ref && <span className="mt-0.5 block text-[11px] text-muted">{pick(it.ref, lang)}</span>}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+      )}
+      {(on || open) && (
+        <div className="flex flex-col gap-2 border-t border-line-soft p-3.5">
+          <button
+            type="button"
+            onClick={() => {
+              onChange(!on);
+              setOpen(false);
+            }}
+            className={`min-h-11 cursor-pointer rounded-2xl border-0 px-3 text-[13px] font-extrabold ${on ? 'bg-ink text-white' : 'bg-gold text-ink'}`}
+          >
+            {t(on ? 'haid_done' : 'haid_enable')}
+          </button>
+          {on && onRestartTawaf && (
+            <button type="button" onClick={onRestartTawaf} className="min-h-11 cursor-pointer rounded-2xl border border-line bg-white px-3 text-[13px] font-bold text-ink">
+              {t('haid_restart_tawaf')}
+            </button>
+          )}
+          <p className="m-0 text-center text-[11px] text-muted">{t('haid_private')}</p>
+        </div>
+      )}
+    </section>
+  );
+}
+
+function StartView({ cfg, count, initialMulai, haidCard, onStart }: {
+  cfg: PendampingConfig;
+  count: number;
+  initialMulai: Mulai | null;
+  haidCard: ReactNode;
+  onStart: (nusuk: Nusuk | null, mulai: Mulai | null) => void;
+}) {
   const { t, lang } = useI18n();
   const [nusuk, setNusuk] = useState<Nusuk | null>(cfg.nusukOptions?.[0]?.id ?? null);
-  const steps = cfg.steps(nusuk);
+  const [mulai, setMulai] = useState<Mulai | null>(initialMulai ?? cfg.mulaiOptions?.[0]?.id ?? null);
+  const steps = cfg.steps(nusuk, mulai);
   const Icon = cfg.Icon;
   return (
     <>
@@ -294,42 +434,20 @@ function StartView({ cfg, count, onStart }: { cfg: PendampingConfig; count: numb
         <p className="relative m-0 mt-1.5 text-[13px] leading-relaxed text-sub">{t(cfg.text.intro)}</p>
         <p className="relative m-0 mt-2 text-xs font-bold text-gold">{t(cfg.text.duration)}</p>
 
-        {cfg.nusukOptions && (
-          <div role="radiogroup" aria-label={t('ph_choose_nusuk')} className="relative mt-4 flex flex-col gap-2">
-            <p className="m-0 text-xs font-extrabold tracking-wide text-sub uppercase">{t('ph_choose_nusuk')}</p>
-            {cfg.nusukOptions.map((o) => {
-              const on = o.id === nusuk;
-              return (
-                <button
-                  key={o.id}
-                  type="button"
-                  role="radio"
-                  aria-checked={on}
-                  onClick={() => setNusuk(o.id)}
-                  className={`flex cursor-pointer items-start gap-3 rounded-2xl border p-3 text-left ${on ? 'border-gold bg-gold/10' : 'border-ink-edge bg-transparent'}`}
-                >
-                  <span aria-hidden className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 ${on ? 'border-gold' : 'border-ink-edge'}`}>
-                    {on && <span className="h-2.5 w-2.5 rounded-full bg-gold" />}
-                  </span>
-                  <span className="min-w-0">
-                    <span className="block text-sm font-extrabold text-white">{pick(o.title, lang)}</span>
-                    <span className="block text-xs leading-snug text-sub">{pick(o.desc, lang)}</span>
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-        )}
+        {cfg.nusukOptions && <OptionGroup label={t('ph_choose_nusuk')} options={cfg.nusukOptions} value={nusuk} onChange={setNusuk} />}
+        {cfg.mulaiOptions && <OptionGroup label={t('pu_choose_start')} options={cfg.mulaiOptions} value={mulai} onChange={setMulai} />}
 
         <button
           type="button"
-          onClick={() => onStart(nusuk)}
+          onClick={() => onStart(nusuk, mulai)}
           className="relative mt-4 flex min-h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-2xl border-0 bg-gold text-[15px] font-extrabold text-ink"
         >
           {t(cfg.text.start)} <ArrowRight aria-hidden size={18} />
         </button>
         {count > 0 && <p className="relative m-0 mt-3 text-center text-xs text-sub">{t(cfg.text.doneCount, { n: count })}</p>}
       </section>
+
+      {haidCard}
 
       <Card className="p-4">
         <p className="m-0 mb-3 text-xs font-extrabold tracking-wide text-muted uppercase">{t(cfg.text.overview)}</p>
@@ -350,7 +468,7 @@ function StartView({ cfg, count, onStart }: { cfg: PendampingConfig; count: numb
   );
 }
 
-function FinishView({ cfg, run, onAgain, onReview }: { cfg: PendampingConfig; run: PendampingRun; onAgain: () => void; onReview: () => void }) {
+function FinishView({ cfg, run, onAgain, onReview }: { cfg: PendampingConfig; run: PendampingRun; onAgain: (mulai?: Mulai) => void; onReview: () => void }) {
   const { t, lang } = useI18n();
   const ms = run.startedAt && run.finishedAt ? new Date(run.finishedAt).getTime() - new Date(run.startedAt).getTime() : 0;
   return (
@@ -395,7 +513,16 @@ function FinishView({ cfg, run, onAgain, onReview }: { cfg: PendampingConfig; ru
           {t('pu_review')}
         </button>
       </div>
-      <button type="button" onClick={onAgain} className="flex min-h-11 cursor-pointer items-center justify-center gap-1.5 rounded-2xl border-0 bg-transparent text-[13px] font-bold text-leaf">
+      {cfg.mulaiOptions && (
+        <button
+          type="button"
+          onClick={() => onAgain('makkah')}
+          className="flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-2xl border-0 bg-ink px-3 text-[13px] font-extrabold text-white"
+        >
+          <RotateCcw aria-hidden size={16} className="text-gold" /> {t('pu_again_makkah')}
+        </button>
+      )}
+      <button type="button" onClick={() => onAgain()} className="flex min-h-11 cursor-pointer items-center justify-center gap-1.5 rounded-2xl border-0 bg-transparent text-[13px] font-bold text-leaf">
         <RotateCcw aria-hidden size={15} /> {t(cfg.text.again)}
       </button>
     </>
@@ -406,9 +533,12 @@ export function PendampingView({ cfg }: { cfg: PendampingConfig }) {
   const { t, lang } = useI18n();
   const { store, start, setStep, skip, toggleCheck, setCount, finish, reset } = usePendamping(cfg.kind);
   const run = store.run;
-  const STEPS = useMemo(() => cfg.steps(run.nusuk), [cfg, run.nusuk]);
+  const STEPS = useMemo(() => cfg.steps(run.nusuk, run.mulai), [cfg, run.nusuk, run.mulai]);
   const [view, setView] = useState<number | null>(null);
   const [reviewing, setReviewing] = useState(false);
+  const [nextMulai, setNextMulai] = useState<Mulai | null>(null);
+  const [haidPref, setHaid] = useHaid();
+  const haid = !!cfg.haid && haidPref;
 
   const started = !!run.startedAt;
   const finished = !!run.finishedAt;
@@ -418,9 +548,16 @@ export function PendampingView({ cfg }: { cfg: PendampingConfig }) {
   const next = STEPS[shown + 1];
   const isCurrent = shown === current && !finished;
   const pending = (step.counters ?? []).filter((c) => !isOptional(c, run.nusuk) && (run.counts[c.key] ?? 0) < 7);
+  // Langkah yang sudah lewat (dikerjakan sebelum haid) tidak ditahan
+  const hold = haid && !finished && shown >= current ? (cfg.haid?.hold(step.id, run.counts) ?? null) : null;
+  const counting = isCurrent && !hold && pending.some((c) => c.kind !== 'lempar');
   const doneSteps = finished ? STEPS.length : current;
   const pct = Math.round((doneSteps / STEPS.length) * 100);
-  const nusukTitle = cfg.nusukOptions?.find((o) => o.id === run.nusuk)?.title;
+  const nusukTitle = (cfg.nusukOptions?.find((o) => o.id === run.nusuk) ?? (run.mulai === 'makkah' ? cfg.mulaiOptions?.find((o) => o.id === run.mulai) : undefined))?.title;
+  const thawaf = run.counts.thawaf ?? 0;
+  const haidCard = cfg.haid && !finished && (
+    <HaidCard key={String(haid)} guide={cfg.haid.guide} on={haid} onChange={setHaid} onRestartTawaf={started && thawaf > 0 && thawaf < 7 ? () => setCount('thawaf', 0) : undefined} />
+  );
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -433,6 +570,7 @@ export function PendampingView({ cfg }: { cfg: PendampingConfig }) {
       setView(null);
     } else {
       finish();
+      if (cfg.haid) setHaid(false);
       trackEvent(cfg.events.done, run.nusuk ? { nusuk: run.nusuk } : {});
       setView(null);
       setReviewing(false);
@@ -453,13 +591,14 @@ export function PendampingView({ cfg }: { cfg: PendampingConfig }) {
   const confirmReset = () => {
     if (window.confirm(t(cfg.text.resetConfirm))) {
       reset();
+      setNextMulai(null);
       setView(null);
       setReviewing(false);
     }
   };
 
-  const begin = (nusuk: Nusuk | null) => {
-    start(cfg.steps(nusuk).length, nusuk);
+  const begin = (nusuk: Nusuk | null, mulai: Mulai | null) => {
+    start(cfg.steps(nusuk, mulai).length, nusuk, mulai);
     trackEvent(cfg.events.start, nusuk ? { nusuk } : {});
     setView(null);
     setReviewing(false);
@@ -486,13 +625,16 @@ export function PendampingView({ cfg }: { cfg: PendampingConfig }) {
         )}
       </PageHeader>
       <Page>
-        {!started && <StartView cfg={cfg} count={store.history.length} onStart={begin} />}
+        {!started && <StartView cfg={cfg} count={store.history.length} initialMulai={nextMulai} haidCard={haidCard} onStart={begin} />}
 
         {started && finished && !reviewing && (
           <FinishView
             cfg={cfg}
             run={run}
-            onAgain={() => reset()}
+            onAgain={(mulai) => {
+              setNextMulai(mulai ?? null);
+              reset();
+            }}
             onReview={() => {
               setReviewing(true);
               setView(0);
@@ -518,11 +660,13 @@ export function PendampingView({ cfg }: { cfg: PendampingConfig }) {
               </button>
             ) : null}
 
+            {haid && haidCard}
+
             {/* Langkah yang sedang dibuka */}
             <section className="flex flex-col gap-3.5 rounded-[22px] border border-line bg-[linear-gradient(160deg,#FFFFFF_45%,#FBF0D6_100%)] p-4">
               <div className="flex items-center justify-between gap-2">
                 <span className={`rounded-full px-2.5 py-1 text-[10px] font-extrabold tracking-wide ${isCurrent ? 'bg-gold text-ink' : 'bg-mint text-pine'}`}>
-                  {isCurrent ? t('pu_now') : run.skipped.includes(step.id) ? t('ph_step_skipped') : shown < current || finished ? t('pu_step_done') : t('pu_step_later')} · {shown + 1}/
+                  {hold ? t('haid_held') : isCurrent ? t('pu_now') : run.skipped.includes(step.id) ? t('ph_step_skipped') : shown < current || finished ? t('pu_step_done') : t('pu_step_later')} · {shown + 1}/
                   {STEPS.length}
                 </span>
                 <span className={`rounded-full px-2 py-0.5 text-[10px] font-extrabold ${HUKUM_STYLE[step.hukum]}`}>{t(HUKUM_KEY[step.hukum])}</span>
@@ -535,10 +679,24 @@ export function PendampingView({ cfg }: { cfg: PendampingConfig }) {
                 </p>
                 <p className="m-0 mt-2 text-[13px] leading-relaxed text-muted">{pick(step.intro, lang)}</p>
               </div>
-              <StepDetail step={step} run={run} onCheck={(i) => toggleCheck(step.id, i)} onCount={setCount} />
+              {hold ? (
+                <p className="m-0 rounded-2xl border border-gold/40 bg-[#FBF0D6] p-3.5 text-[13px] leading-relaxed font-semibold text-ink">{pick(hold, lang)}</p>
+              ) : (
+                <StepDetail step={step} run={run} counting={counting} onCheck={(i) => toggleCheck(step.id, i)} onCount={setCount} />
+              )}
             </section>
 
-            {isCurrent && (
+            {isCurrent && hold && step.id === 'shalat' && (
+              <button
+                type="button"
+                onClick={doSkip}
+                className="flex min-h-[52px] cursor-pointer items-center justify-center gap-2 rounded-2xl border-0 bg-ink px-4 text-[15px] font-extrabold text-white"
+              >
+                {t('haid_skip_salat')} <ArrowRight aria-hidden size={18} className="text-gold" />
+              </button>
+            )}
+
+            {isCurrent && !hold && (
               <div className="flex flex-col gap-2">
                 <button
                   type="button"
@@ -560,6 +718,8 @@ export function PendampingView({ cfg }: { cfg: PendampingConfig }) {
                 )}
               </div>
             )}
+
+            {!haid && haidCard}
 
             {/* Tuntunan berikutnya */}
             {next && (

@@ -1,11 +1,14 @@
 import { Footprints } from 'lucide-react';
 import { PendampingView, type PendampingConfig } from '../components/PendampingView';
-import { PENDAMPING_UMRAH, SETELAH_UMRAH, UCAPAN_SELESAI } from '../data/pendampingUmrah';
+import { PANDUAN_HAID, haidHold } from '../data/pendampingHaid';
+import { MULAI_UMRAH, SETELAH_UMRAH, UCAPAN_SELESAI, umrahSteps } from '../data/pendampingUmrah';
 
 const CONFIG: PendampingConfig = {
   kind: 'umrah',
   Icon: Footprints,
-  steps: () => PENDAMPING_UMRAH,
+  steps: (_, mulai) => umrahSteps(mulai === 'makkah'),
+  mulaiOptions: MULAI_UMRAH,
+  haid: { guide: PANDUAN_HAID, hold: haidHold },
   text: {
     title: 'pu_title',
     sub: 'pu_sub',

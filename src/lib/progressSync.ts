@@ -1,3 +1,4 @@
+import { setHaid } from './pendampingHaid';
 import { getSupabase } from './supabaseLazy';
 
 /**
@@ -133,6 +134,8 @@ export function clearLocalProgress(keepDirty = true) {
   }
   if (!keepDirty) setDirty([]);
   if (!dirty.length) localStorage.removeItem(OWNER);
+  // Data kesehatan yang hanya ada di perangkat: jangan terlihat pengguna lain
+  setHaid(false);
   // Penanda Al-Qur'an & tadarus sudah tersimpan di akun: hapus juga bila semuanya sudah terkirim
   const q = readJson('haramain_quran') as { logs?: { synced?: boolean }[]; deleted?: unknown[]; mark?: unknown; markSynced?: boolean } | null;
   if (q && !(q.logs ?? []).some((l) => !l.synced) && !(q.deleted ?? []).length && (!q.mark || q.markSynced)) {

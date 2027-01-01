@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import type { Nusuk } from '../data/pendamping';
+import type { Mulai, Nusuk } from '../data/pendamping';
 import { notifyProgressChanged } from './progressSync';
 
 /** Progres Pendamping Umrah/Haji, disimpan di perangkat (localStorage). */
@@ -15,6 +15,8 @@ export interface PendampingRun {
   /** Langkah yang dilewati (mis. nafar awal). */
   skipped: string[];
   nusuk: Nusuk | null;
+  /** Titik mulai umrah; null pada haji dan progres lama (= miqat). */
+  mulai: Mulai | null;
   startedAt: string | null;
   finishedAt: string | null;
 }
@@ -27,7 +29,7 @@ export type PendampingKind = 'umrah' | 'haji';
 
 const KEY: Record<PendampingKind, string> = { umrah: 'haramain_pendamping_umrah', haji: 'haramain_pendamping_haji' };
 const EVT = 'haramain-pendamping';
-const emptyRun = (): PendampingRun => ({ step: 0, total: 0, checks: {}, counts: {}, skipped: [], nusuk: null, startedAt: null, finishedAt: null });
+const emptyRun = (): PendampingRun => ({ step: 0, total: 0, checks: {}, counts: {}, skipped: [], nusuk: null, mulai: null, startedAt: null, finishedAt: null });
 
 export function loadPendamping(kind: PendampingKind): PendampingStore {
   try {
@@ -83,8 +85,8 @@ export function usePendamping(kind: PendampingKind) {
 
   return {
     store,
-    start: (total: number, nusuk: Nusuk | null = null) =>
-      update((s) => ({ ...s, run: { ...emptyRun(), total, nusuk, startedAt: new Date().toISOString() } })),
+    start: (total: number, nusuk: Nusuk | null = null, mulai: Mulai | null = null) =>
+      update((s) => ({ ...s, run: { ...emptyRun(), total, nusuk, mulai, startedAt: new Date().toISOString() } })),
     setStep: (step: number) => update((s) => ({ ...s, run: { ...s.run, step } })),
     skip: (id: string, step: number) => update((s) => ({ ...s, run: { ...s.run, step, skipped: [...s.run.skipped.filter((x) => x !== id), id] } })),
     toggleCheck: (id: string, i: number) =>

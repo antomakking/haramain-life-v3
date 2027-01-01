@@ -3,6 +3,8 @@ import type { Bacaan } from './belajar';
 
 export type Bi = { id: string; en: string };
 export type Nusuk = 'tamattu' | 'ifrad' | 'qiran';
+/** Titik mulai umrah: miqat kedatangan, atau tanah halal bagi yang sudah di Makkah (umrah kedua). */
+export type Mulai = 'miqat' | 'makkah';
 
 export interface PendampingCounter {
   /** Kunci unik penyimpanan hitungan. */
